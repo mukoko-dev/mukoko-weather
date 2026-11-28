@@ -1,8 +1,8 @@
 name: Astro
 
 # The Astro app in astro/ (phase 0 of the move to Astro,
-# mukoko-dev/mukoko-weather#475): type check, unit tests, build for the
-# Cloudflare adapter, the JavaScript budget of the built pages, and the shell
+# mukoko-dev/mukoko-weather#475): type check, unit tests, the static build, the
+# JavaScript budget of the built pages, and the shell
 # checks in a real browser. Nothing here deploys anything; the Next.js app
 # still serves every route.
 #
@@ -12,9 +12,10 @@ name: Astro
 # It is path-filtered and is not a required check.
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
     paths:
       - "astro/**"
+      - "workers/web/**"
       - "src/components/**"
       - "src/lib/**"
       - "src/app/globals.css"
@@ -24,9 +25,10 @@ on:
       - "package-lock.json"
       - ".github/workflows/astro.yml"
   pull_request:
-    branches: [main, staging]
+    branches: [main]
     paths:
       - "astro/**"
+      - "workers/web/**"
       - "src/components/**"
       - "src/lib/**"
       - "src/app/globals.css"
@@ -79,9 +81,21 @@ jobs:
         working-directory: astro
         run: npm test
 
-      - name: Build (Cloudflare adapter)
+      - name: Build (static output)
         working-directory: astro
         run: npm run build
+
+      # "Rust serves it, JS only in the browser" (#579): static files only.
+      - name: Build output is static files only
+        working-directory: astro
+        run: npm run check:artefact
+
+      # The social cards are drawn by the build (src/lib/og); this checks the
+      # built files: one PNG per place, an absolute og:image on every page, and
+      # no Node module in what the browser gets.
+      - name: Cards and built head
+        working-directory: astro
+        run: npm run test:dist
 
       - name: JavaScript budget
         working-directory: astro

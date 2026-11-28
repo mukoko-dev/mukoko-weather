@@ -58,6 +58,11 @@ export const CONTROL_CLASSES = new Set([
  * map zoom controls, drag handles — counted per file, each with a reason.
  */
 const ALLOWED_EXCEPTIONS: Record<string, { count: number; reason: string }> = {
+  "src/app/help/FaqStatic.tsx": {
+    count: 1,
+    reason:
+      "FAQ question row inside a heading (the static twin of AccordionTrigger, which is a Radix trigger, not a button control)",
+  },
   "src/components/layout/PhoneMenu.tsx": {
     count: 3,
     reason:
@@ -70,6 +75,11 @@ const ALLOWED_EXCEPTIONS: Record<string, { count: number; reason: string }> = {
   "src/components/weather/DraggableSection.tsx": {
     count: 1,
     reason: "reorder drag handle — round grip, only shown while reordering",
+  },
+  "src/components/weather/HeroDataCard.tsx": {
+    count: 1,
+    reason:
+      "the data card's last row: a full-width, 49px row (Add your activities, then an arrow) inside the card, like a list row, not a pill",
   },
   "src/components/weather/CommunityLane.tsx": {
     count: 1,
