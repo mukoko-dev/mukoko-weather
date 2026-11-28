@@ -386,7 +386,7 @@ describe("Header — the phone menu is the Mzizi account menu, filled with the h
     expect(menu).toContain("if (locating) return;");
   });
 
-  it("rows are 49px and grouped under labelled sections (Account, Weather, Pages)", () => {
+  it("rows are 45px and grouped under labelled sections (Account, Weather, Pages)", () => {
     expect(acct).toContain("min-h-[var(--touch-target-min)]");
     expect(menu).toContain("ACCOUNT_MENU_ROW_CLASS");
     for (const name of ["account", "weather", "pages"]) {

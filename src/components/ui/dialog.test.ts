@@ -66,7 +66,7 @@ describe("a visible Close at the top of every modal", () => {
     expect(bar).toContain('aria-label="Close"');
     expect(bar).toContain('data-slot="dialog-close"');
     expect(bar).toContain('data-sheet-close=""');
-    // .duiker is the 49px round control; the hairline is the float border.
+    // .duiker is the 45px round control; the hairline is the float border.
     expect(bar).toContain("duiker");
     expect(bar).toContain("border-[color:var(--float-border)]");
     expect(bar).toContain("border-[length:var(--border-width-rest)]");
@@ -74,12 +74,12 @@ describe("a visible Close at the top of every modal", () => {
     expect(bar).toMatch(/<X [^>]*aria-hidden="true"/);
   });
 
-  it("is the 49px hit region of the Bundu floor", () => {
+  it("is the 45px hit region of the Bundu floor", () => {
     const duiker = css.match(/\.duiker \{([^}]*)\}/)?.[1] ?? "";
     expect(duiker).toContain("w-[var(--touch-target-min)]");
     expect(duiker).toContain("h-[var(--touch-target-min)]");
     expect(token("--touch-target-min")).toBe("var(--target-floor)");
-    expect(token("--target-floor")).toBe("49px");
+    expect(token("--target-floor")).toBe("45px");
     // The row that holds it is exactly the hit region tall.
     expect(bar).toContain("h-[var(--touch-target-min)]");
   });
@@ -97,14 +97,14 @@ describe("a visible Close at the top of every modal", () => {
     expect(fn("DialogContent")).toContain(
       "scroll-pt-[var(--sheet-bar-height)]",
     );
-    // The token is exactly the bar: 7px above the row, the 49px row, the 7px
+    // The token is exactly the bar: 7px above the row, the 45px row, the 7px
     // gap, the accent line.
     const sum =
       px(token("--gap-floor")) +
       px(token("--target-floor")) +
       px(token("--gap-floor")) +
       px(token("--minerals-accent-height"));
-    expect(sum).toBe(66);
+    expect(sum).toBe(62);
     expect(css.replace(/\s+/g, " ")).toContain(
       "--sheet-bar-height: calc( var(--gap-floor) + var(--touch-target-min) + var(--gap-floor) + var(--minerals-accent-height) );",
     );
@@ -280,7 +280,7 @@ describe("corners that follow the screen", () => {
     // this stand-in has to sit inside.
     expect(radius).toBeGreaterThanOrEqual(40);
     expect(radius).toBeLessThanOrEqual(48);
-    // Close is 49px, 7px from the corner: its far edge from the arc's centre
+    // Close is 45px, 7px from the corner: its far edge from the arc's centre
     // is sqrt(2) * (R - 7 - 24.5) + 24.5, which must not pass R.
     const half = px(token("--target-floor")) / 2;
     const gap = px(token("--gap-floor"));

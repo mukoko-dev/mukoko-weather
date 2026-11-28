@@ -140,7 +140,7 @@ interface WeatherLayerPanelProps {
 /**
  * Bottom-sheet layer chips. Every chip is labelled (no icon-only controls) and
  * single-select, so only one overlay is shown at a time. Each chip is a
- * 49px-minimum touch target (`--touch-target-min`).
+ * 45px-minimum touch target (`--touch-target-min`).
  */
 export function WeatherLayerPanel({
   activeLayer,

@@ -20,7 +20,7 @@
  * phone menu (owner rule: Mzizi registry components first). Why a `<details>`
  * popover and not the registry `bottom-sheet` / `drawer`: the menu is the
  * account menu (identity, the app's links, sign-out) that the Mzizi shell
- * standard puts at the end of the top bar, and about ten 49px rows fit a
+ * standard puts at the end of the top bar, and about ten 45px rows fit a
  * scrolling 18rem panel under the trigger; a sheet would add a second overlay
  * pattern to a screen that already has the My Weather dialog.
  *
@@ -31,7 +31,7 @@
  *    Here a visitor with no `name`/`email` gets the user icon, no identity
  *    header and a "Sign in" row (`signInHref`) instead of the sign-out form.
  * 2. `trigger`, `triggerLabel`, `triggerClassName`. The phone bottom bar's
- *    last slot is a round 49px target (`plover`; the trigger was once a round
+ *    last slot is a round 45px target (`plover`; the trigger was once a round
  *    control over the sky, and the header's action pill once carried a ⋯);
  *    upstream fixes the trigger to a 32px row with a 24px avatar and a name
  *    from `xl`. With no `triggerClassName` the upstream look
@@ -42,7 +42,7 @@
  *    splitting the name; this app already has `initialsFor` (first and last
  *    name, else the email's first letter) and a profile picture guarded by
  *    `isValidImageUrl`.
- * 4. Touch targets use `--touch-target-min` (49px, the Bundu floor).
+ * 4. Touch targets use `--touch-target-min` (45px, the Bundu floor).
  *    Upstream's coarse-pointer height is 44px (`pointer-coarse:h-11`).
  * 5. No shadow and a token radius: upstream's panel is `shadow-lg` and
  *    `rounded-md`. Mzizi separates surfaces with borders and this repo
@@ -100,13 +100,13 @@
  * 13. `panelPlacement="above"` (the phone bottom bar's account control). The
  *    panel opens UPWARD and INTO the screen. It is `absolute` with
  *    `bottom-full right-0`, and the `<details>` is `static`, so the panel is
- *    placed against the nearest positioned ancestor and not against the 49px
+ *    placed against the nearest positioned ancestor and not against the 45px
  *    trigger. In the bottom bar that ancestor is the bar: its `<nav>` is
  *    `fixed`, so the panel's bottom edge is `--float-gap` above the bar's top
  *    edge and its right edge is the bar's own, `--float-right` from the screen
  *    (the trigger is the bar's last slot, at the far right since 2026-11-11;
  *    before that it was the second slot, about 129px in, and the panel hung
- *    from the bar's left edge. Either way a panel anchored to the 49px trigger
+ *    from the bar's left edge. Either way a panel anchored to the 45px trigger
  *    itself would run off a screen edge). It is not `fixed` like the
  *    below-the-trigger panel (change 11): the bar has a `backdrop-filter`,
  *    which makes it the containing block of any `fixed` descendant, so a
@@ -168,7 +168,7 @@ export interface AccountMenuProps {
  */
 const ROW_GUTTER = "p-1"; // mzizi-spacing-exempt: gutter around full-width rows that carry the 14px text inset themselves
 
-/** One 49px row (`--touch-target-min`), for the slot and the sign-in / sign-out rows. */
+/** One 45px row (`--touch-target-min`), for the slot and the sign-in / sign-out rows. */
 export const ACCOUNT_MENU_ROW_CLASS =
   "flex min-h-[var(--touch-target-min)] w-full items-center gap-2 rounded-[var(--radius-sm)] px-[var(--inset-floor)] text-left text-base font-semibold text-text-primary transition-colors hover:bg-surface-dim focus-visible:outline-2 focus-visible:outline-primary aria-[current=page]:text-primary";
 
@@ -272,7 +272,7 @@ function AccountMenu({
   return (
     <details
       ref={ref}
-      // `above` hangs from the bar, not from this 49px box (change 13).
+      // `above` hangs from the bar, not from this 45px box (change 13).
       className={cn("group", !above && "relative")}
       data-slot="account-menu"
       onToggle={(e) => {

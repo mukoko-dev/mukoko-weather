@@ -15,7 +15,7 @@
  *    slow-load the v0.10.0 fix removes.
  * 2. The active item carries `aria-current="page"` (upstream marks it only
  *    visually).
- * 3. Items are at least `--touch-target-min` (the 49px Bundu floor) tall. Upstream items are
+ * 3. Items are at least `--touch-target-min` (the 45px Bundu floor) tall. Upstream items are
  *    `py-1` + a 21px icon + a 10px label, about 47px. Here the icon is 18px
  *    and the label 14px, with `--gap-floor` (7px) between them (upstream's
  *    `gap-1`, 4px, is under the floor), so the item is about 56px (measured in

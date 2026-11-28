@@ -130,27 +130,36 @@
   --focus-ring-offset: 2px;
   --focus-ring-width: 2px;
 
-  /* The Bundu floor (Mzizi registry 4.23.0 and 4.24.0; owner rulings of 1 to
-     4 November 2026; https://docs.mzizi.dev/foundations/bundu-floor and
-     /foundations/spacing-floor; issue #479): the minimums every surface keeps
-     on every device. They are named as the registry names them, so that when
-     mzizi-tokens-globals.css is vendored again (the next step of #479) these
-     four lines are replaced by the registry's own and nothing else moves.
-     --target-floor is the hit region of every control (7 x 7, above Apple's
-     44 pt), --inset-floor the padding between text and its container edge (the
-     inline axis for a control), --gap-floor the gap between adjacent controls,
-     labels and fields, and sibling items, --leading-floor the body line
-     height. Stage 1 of #479 applies the target and the inset (and holds the
-     float grid above the gap); --gap-floor and --leading-floor are carried
-     here so the registry swap is a straight replacement, and the sweep of
-     #479 puts them to use. bundu-floor.test.ts holds what is applied. */
-  --target-floor: 49px;
+  /* The Bundu floor, as the registry states it today (`mzizi_get_tokens`
+     family=floors; mzizi-tokens-globals.css; owner rulings of 2026-11-19 and
+     2026-11-20; https://docs.mzizi.dev/foundations/bundu-floor and
+     /foundations/spacing-floor; issue #479). The same names, so the next
+     vendoring of mzizi-tokens-globals.css replaces these lines and nothing
+     else moves.
+     --target-floor is the hit region of every control: 45px on touch (3 x 15,
+     above Apple's 44 pt and WCAG 2.5.5; it was 45px until 2026-11-19).
+     --inset-floor is the padding between text and its container edge (the
+     inline axis for a control), --gap-floor the fallback gap for a component
+     with no known layer, --space-control-between the gap between adjacent
+     controls (9px; hit regions may touch, never overlap), --space-label-gap
+     the gap between a label and its field, --leading-floor the body line
+     height.
+     Desktop: the registry lowers --target-floor to 24px on a fine pointer with
+     hover at 64rem and up (BUNDU_FLOOR.pointerFine, WCAG 2.5.8) and draws a
+     control at 36px there. This app does not take that tier yet: a control is
+     drawn at --touch-target-min (the touch floor) on every device, which is
+     above the 24px desktop floor, so nothing is under it. Taking the desktop
+     tier shrinks every desktop control; it needs the owner's word first.
+     bundu-floor.test.ts holds what is applied. */
+  --target-floor: 45px;
   --inset-floor: 14px;
   --gap-floor: 7px;
+  --space-control-between: 9px;
+  --space-label-gap: 7px;
   --leading-floor: 1.5;
 
   /* Touch & Interaction: the hit region of a control is the floor (it was
-     48px until 2026-11-04). */
+     48px until 2026-11-04 and 45px until 2026-11-19). */
   --touch-target-min: var(--target-floor);
 
   /* One grid for everything that floats over a page or a map (owner,
@@ -167,10 +176,11 @@
      these; none of them keeps an edge distance or a safe-area expression of
      its own. */
   --float-inset: 1rem;
-  --float-gap: 0.5rem;
+  --float-gap: var(--space-control-between);
   --float-pad: 0.25rem;
-  /* The grid is above the floor (1rem over --inset-floor, 0.5rem over
-     --gap-floor), never under it; bundu-floor.test.ts compares them.
+  /* The grid is at or above the floor, never under it (1rem over
+     --inset-floor; --float-gap IS --space-control-between, the 9px between
+     adjacent controls); bundu-floor.test.ts compares them.
 
      --float-border is the hairline round everything that floats: the bar, its
      targets and the map's controls (owner, 2026-11-04:
@@ -225,7 +235,7 @@
      same three on every page, owner 2026-11-11) in ONE round pill, FIXED to
      the top right of the screen and mounted once for the whole app. Its size
      comes from these tokens and from nothing else: --hadeda-width is the
-     controls (49px each) plus the gaps between them plus the padding around
+     controls (45px each) plus the gaps between them plus the padding around
      them, --hadeda-height one control plus that padding, and --hadeda-reserve
      is what the breadcrumb at the left of the phone hero's top row leaves free
      for it (the pill plus a 0.75rem gap), so the trail wraps before it reaches
@@ -345,7 +355,7 @@
      the screen radius"). CSS cannot read the device's screen radius, so this
      is a stand-in for the corner of a current phone screen (about 40 to 55px on
      iPhones, 28 to 40px on Android); 2.75rem (44px) sits inside that range and
-     is also what keeps the sheet's Close control (49px, 7px from the corner)
+     is also what keeps the sheet's Close control (45px, 7px from the corner)
      inside the curve. It is LOCAL: Mzizi's radius scale (4, 7, 12, 14, 17px and
      the pill) has no sheet or screen radius, so it is proposed upstream to
      mzizi-dev/mzizi-registry and not defined in mzizi-tokens.css. Used by the
@@ -353,7 +363,7 @@
      dialog is centred and uses --radius-card. */
   --radius-screen: 2.75rem;
   /* The pinned bar of a modal or sheet (components/ui/dialog.tsx): 7px above
-     the 49px Close row, the 7px gap, and the minerals accent line. The sheet's
+     the 45px Close row, the 7px gap, and the minerals accent line. The sheet's
      scroller keeps this much scroll padding at its top, so a card scrolled or
      focused into view (scrollIntoView, Tab) lands below the bar and not under
      it. dialog.test.ts holds the sum to the bar's own classes. */
@@ -1521,7 +1531,7 @@ body {
            transition-all;
   }
 
-  /* .duiker — round icon control (--touch-target-min, 49px) on a card surface (the duiker: small,
+  /* .duiker — round icon control (--touch-target-min, 45px) on a card surface (the duiker: small,
      quick, ducks into cover). No surface of its own, so it sits inside the
      nav island or a map overlay card. aria-current / aria-pressed light it
      with a primary tint. */
@@ -1640,7 +1650,7 @@ body {
   }
 
   /* .duiker-solid — the one primary round control in a group (map timeline
-     play/pause). Filled with the brand colour, same 49px geometry. */
+     play/pause). Filled with the brand colour, same 45px geometry. */
   .duiker-solid {
     @apply flex shrink-0 items-center justify-center rounded-full
            w-[var(--touch-target-min)] h-[var(--touch-target-min)]
@@ -1659,7 +1669,7 @@ body {
 
   /* .springhare — the map timeline range input. Native <input type=range>
      (keyboard, aria-valuetext and touch come free), restyled: a thin track,
-     a 24px thumb with a ring, and a full 49px hit area (--touch-target-min). */
+     a 24px thumb with a ring, and a full 45px hit area (--touch-target-min). */
   .springhare {
     @apply h-[var(--touch-target-min)] w-full cursor-pointer appearance-none bg-transparent
            focus-visible:outline-none;

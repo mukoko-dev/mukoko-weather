@@ -236,7 +236,7 @@ export function CurrentConditions({
             here either: the layout mounts it once, fixed to the top right of
             the screen, clear over this sky and solid after the page scrolls
             past it (see QuickActions). The row is as tall as the group's
-            controls (49px), so what follows it is always below the group. */}
+            controls (45px), so what follows it is always below the group. */}
         <div className="flex min-h-[var(--touch-target-min)] items-center justify-between gap-3 pt-1 sm:hidden">
           <Link
             href="/"

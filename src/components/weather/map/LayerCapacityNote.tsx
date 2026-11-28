@@ -21,7 +21,7 @@ const RETRY_WORDS: Record<RetryStatus, string> = {
  * The words are announced by the page's live region (see useLayerCapacity),
  * which stays mounted; this node is plain content, so it is not read twice.
  *
- * "Try again" is a Mzizi pill control (49 px minimum). While it is checking, or
+ * "Try again" is a Mzizi pill control (45 px minimum). While it is checking, or
  * has just checked, it is `aria-disabled`, not `disabled`: a disabled button
  * drops keyboard focus, and the person would lose their place. The tap is
  * ignored instead. It shows "Checking…" only while its one request is out, and

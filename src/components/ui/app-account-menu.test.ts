@@ -137,7 +137,7 @@ describe("AccountMenu — trigger variants", () => {
     );
   });
 
-  it("without a trigger class it keeps the upstream avatar row, at the Bundu floor (49px tall at every pointer, 14px inline inset)", () => {
+  it("without a trigger class it keeps the upstream avatar row, at the Bundu floor (45px tall at every pointer, 14px inline inset)", () => {
     const html = render({ name: "A", initials: "A" });
     const summary = html.match(/<summary[^>]*class="([^"]*)"/)![1];
     expect(summary).toContain("min-h-[var(--touch-target-min)]");

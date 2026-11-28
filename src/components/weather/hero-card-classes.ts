@@ -31,6 +31,6 @@ export const HERO_READINGS_CLASS =
 export const HERO_READING_CLASS =
   "min-w-0 rounded-[var(--radius-input)] bg-surface-dim px-[var(--inset-floor)] py-[var(--gap-floor)]";
 
-/** The card's last row: a 49px (the floor's target) full-width line. */
+/** The card's last row: a 45px (the floor's target) full-width line. */
 export const HERO_ROW_CLASS =
   "mt-[var(--space-stack)] flex min-h-[var(--touch-target-min)] w-full items-center gap-3 border-t border-border text-[length:var(--text-body)] leading-[var(--text-body-leading)] font-semibold text-text-primary";

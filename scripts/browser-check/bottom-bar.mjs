@@ -19,7 +19,7 @@ import { BASE, SHOTS, chromium, proxyApi, reporter, run } from "./harness.mjs";
 
 const { note, finish } = reporter();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const TOUCH_TARGET_PX = 49; // --touch-target-min
+const TOUCH_TARGET_PX = 45; // --touch-target-min
 const LANE_MIN_PX = 110; // My Location, the account control and part of a chip
 
 const WIDTHS = [

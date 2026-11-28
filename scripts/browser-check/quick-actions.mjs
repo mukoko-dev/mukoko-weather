@@ -53,7 +53,7 @@ import {
 } from "./harness.mjs";
 
 const { note, finish } = reporter();
-const TOUCH = 49; // --touch-target-min
+const TOUCH = 45; // --touch-target-min
 const PHONE = { width: 393, height: 852 };
 const DESKTOP = { width: 1280, height: 800 };
 const GROUP = "[data-quick-actions]";

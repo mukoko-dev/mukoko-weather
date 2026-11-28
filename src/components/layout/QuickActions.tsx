@@ -43,7 +43,7 @@ interface Props {
 
 /**
  * The Quick actions group: Share, Notifications, Locations. The same three
- * controls, in this order, with the same icons, names and 49px targets, on
+ * controls, in this order, with the same icons, names and 45px targets, on
  * every page (owner, 2026-11-11). Mounted ONCE for the whole app, from the
  * root layout's chrome (SiteHeader, or AppChrome on the map page that has no
  * header), so there is never a second group and never a second notifications

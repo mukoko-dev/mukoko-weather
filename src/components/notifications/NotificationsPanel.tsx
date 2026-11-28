@@ -51,7 +51,7 @@ export interface NotificationsPanelViewProps {
  * - Every alert shows what it is (Advisory or Community report), where, when
  *   it applies, what the data is as of (the forecast's time in the PLACE's
  *   zone), and its source.
- * - Controls are the shared pill buttons (`.impala-sm`, 49px tall).
+ * - Controls are the shared pill buttons (`.impala-sm`, 45px tall).
  */
 export function NotificationsPanelView({
   snapshot,
