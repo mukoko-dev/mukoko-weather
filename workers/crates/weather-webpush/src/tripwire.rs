@@ -659,10 +659,13 @@ mod sender {
     fn the_salt_is_sixteen_octets_from_the_runtime_and_nothing_else_draws_a_number() {
         let random = code(RANDOM);
         assert_eq!(
-            random.matches("get_random_values_with_u8_array(").count(),
+            random
+                .matches("get_random_values_with_array_buffer_view(")
+                .count(),
             1
         );
-        assert_present(&random, &["[0u8; 16]"]);
+        assert_absent(&random, &["get_random_values_with_u8_array("]);
+        assert_present(&random, &["Uint8Array::new_with_length(16)"]);
         for src in [SEND, TRANSPORT, WEBCRYPTO, WORKER] {
             assert_absent(
                 &code(src),
