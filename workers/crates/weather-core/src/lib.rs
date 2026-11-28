@@ -44,6 +44,7 @@ pub mod jobs;
 pub mod locations;
 pub mod met_no;
 pub mod model_grid;
+pub mod nea_current;
 pub mod normalize;
 pub mod normals;
 pub mod open_meteo;
@@ -65,6 +66,7 @@ pub mod station_service;
 pub mod status;
 pub mod tiles;
 pub mod weatherkit;
+pub mod web;
 pub mod wmo;
 
 pub use forecast::{ForecastDay, ForecastLocation, ForecastResponse, Source};
