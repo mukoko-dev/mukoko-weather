@@ -225,7 +225,7 @@ describe("LocationSkeleton — the hero's data card is the live card's box", () 
     expect(curveSrc).toContain("HERO_CURVE_CLASS");
   });
 
-  it("holds as many hour cells as the live strip, three readings, the curve's height and a 49px last row", () => {
+  it("holds as many hour cells as the live strip, three readings, the curve's height and a 45px last row", () => {
     expect(html.match(/<li class="min-w-0 text-center">/g)).toHaveLength(5);
     expect(heroSrc).toContain("HERO_STRIP_HOURS");
     expect(heroSrc).toContain("[0, 1, 2].map");

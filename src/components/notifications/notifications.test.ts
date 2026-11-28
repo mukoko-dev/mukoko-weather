@@ -221,7 +221,7 @@ describe("ToggleRow", () => {
     expect(row(true, { disabled: true })).toContain("disabled");
   });
 
-  it("is a 49px row from the shared surface, with the 14px inset and no hardcoded style", () => {
+  it("is a 45px row from the shared surface, with the 14px inset and no hardcoded style", () => {
     const src = read("../weather/ToggleRow.tsx");
     expect(row(true)).toContain("bushbuck");
     expect(src).toContain("px-[var(--inset-floor)]");
@@ -618,7 +618,7 @@ describe("the Bundu floor and the style rules, for every notifications file", ()
     }
   });
 
-  it("makes every button a shared pill control (49px tall)", () => {
+  it("makes every button a shared pill control (45px tall)", () => {
     for (const file of files) {
       const chunks = read(file).split("<button").slice(1);
       for (const chunk of chunks) {

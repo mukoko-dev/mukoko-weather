@@ -197,7 +197,7 @@ describe("CurrentConditions — top row (the mark; the Quick actions group is th
     expect(source).toContain("{breadcrumb}");
   });
 
-  it("draws the mukoko mark alone in a 49px top row on phones: no words, a full touch target, a client-side link home", () => {
+  it("draws the mukoko mark alone in a 45px top row on phones: no words, a full touch target, a client-side link home", () => {
     expect(source).toContain(
       'import { MukokoLogo } from "@/components/brand/MukokoLogo"',
     );

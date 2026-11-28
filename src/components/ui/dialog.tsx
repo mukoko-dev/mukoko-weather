@@ -68,7 +68,7 @@ interface DialogContentProps extends React.ComponentProps<
  * copy of any of this:
  *
  * - A pinned top bar: the grab pill (phones), the title, `actions` and the
- *   round Close control at the top right (`aria-label="Close"`, the 49px hit
+ *   round Close control at the top right (`aria-label="Close"`, the 45px hit
  *   region of `.duiker` and the `--float-border` hairline). Escape and an
  *   outside tap still close it too. The bar stays put while the content
  *   scrolls.
@@ -156,7 +156,7 @@ function DialogContent({
  * container, scrolls; `touch-none` makes it a handle the browser never takes
  * for a scroll, so a pull on it always moves the sheet (see sheet-drag.ts).
  *
- * In Bundu-floor terms: the row is the 49px hit region of Close, the gaps
+ * In Bundu-floor terms: the row is the 45px hit region of Close, the gaps
  * between its controls are the 7px floor, the title keeps the card inset from
  * the edge, and Close sits 7px from the corner, where it still lies inside the
  * sheet's curve (the screen radius is more than 7px plus half the control).

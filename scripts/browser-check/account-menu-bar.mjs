@@ -20,7 +20,7 @@
 import { BASE, SHOTS, chromium, proxyApi, reporter, run } from "./harness.mjs";
 
 const { note, finish } = reporter();
-const TOUCH = 49; // --touch-target-min
+const TOUCH = 45; // --touch-target-min
 const ACCOUNT = '[data-slot="mzizi-bottom-nav"] [data-slot="account-menu"]';
 const LOCATIONS = 'a[aria-label="All locations"]';
 const HOME_CHIP = '[data-slot="mzizi-bottom-nav"] a[aria-label="My Location"]';

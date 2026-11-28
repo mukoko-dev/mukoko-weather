@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * An on/off row (a switch), drawn with the same `.bushbuck` row surface as
- * `SelectRow`. The whole row is the control (a 49px hit region, the Bundu
+ * `SelectRow`. The whole row is the control (a 45px hit region, the Bundu
  * floor), the state is announced through `role="switch"` / `aria-checked` and
  * is never colour alone: the track moves and the word "On" or "Off" is printed.
  *

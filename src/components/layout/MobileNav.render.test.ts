@@ -160,7 +160,7 @@ describe("MobileNav render — one bar, one landmark", () => {
     );
   });
 
-  it("draws Map as the icon alone, in a round 49px target, named by its aria-label (owner, 2026-11-23: no text on the Map icon)", () => {
+  it("draws Map as the icon alone, in a round 45px target, named by its aria-label (owner, 2026-11-23: no text on the Map icon)", () => {
     const html = render("/");
     const map = html.match(
       /<a\b[^>]*aria-label="Weather map"[^>]*>[\s\S]*?<\/a>/,
@@ -189,7 +189,7 @@ describe("MobileNav render — one bar, one landmark", () => {
 });
 
 describe("MobileNav render — the account control, last in the lane", () => {
-  it("is the Mzizi account menu: a <details> whose summary is a round 49px target, after every place", () => {
+  it("is the Mzizi account menu: a <details> whose summary is a round 45px target, after every place", () => {
     const html = render("/", ["harare"]);
     expect(html.match(/<details\b/g)).toHaveLength(1);
     const summary = html.match(/<summary[^>]*>/)![0];
@@ -291,7 +291,7 @@ describe("MobileNav render — the account control, last in the lane", () => {
     expect(between).not.toMatch(
       /\b(relative|absolute|fixed|sticky)\b|overflow-(hidden|clip|auto|scroll)|\b(transform|filter|backdrop-|contain-|will-change)/,
     );
-    // The details is not itself positioned: the panel must not hang from the 49px trigger.
+    // The details is not itself positioned: the panel must not hang from the 45px trigger.
     const details = html.match(/<details[^>]*>/)![0];
     expect(details).not.toContain("relative");
   });

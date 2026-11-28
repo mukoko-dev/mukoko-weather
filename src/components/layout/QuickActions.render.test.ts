@@ -1,6 +1,6 @@
 /**
  * The Quick actions group rendered for real (react-dom/server): the same three
- * controls, in the same order, with the same names, icons and 49px class, on
+ * controls, in the same order, with the same names, icons and 45px class, on
  * every page, and what the page's tone and placement put on it. Effects do not
  * run on the server, so the IntersectionObserver is covered by
  * src/lib/sky-hero.test.ts and, in a real browser, by
@@ -115,7 +115,7 @@ describe("QuickActions: Share, Notifications, Locations, in that order", () => {
     }
   });
 
-  it("gives every control the same round 49px class (.bee) and a 20px icon", () => {
+  it("gives every control the same round 45px class (.bee) and a 20px icon", () => {
     const html = render();
     const controls = html.match(/<(?:a|button)\b[^>]*class="bee[^"]*"/g) ?? [];
     expect(controls).toHaveLength(3);

@@ -88,7 +88,7 @@ describe("MziziBottomNav — leading, lane, trailing", () => {
       expect(cls).toContain("max-[359px]:w-[var(--touch-target-min)]");
       expect(cls).toContain("shrink-0");
       expect(cls).toContain("px-[var(--inset-floor)]");
-      // the only minimum is the Bundu floor itself (49px), which a preset
+      // the only minimum is the Bundu floor itself (45px), which a preset
       // width never falls under; a label-sized minimum would let a long label
       // widen the button
       expect(cls).toContain("min-w-[var(--touch-target-min)]");

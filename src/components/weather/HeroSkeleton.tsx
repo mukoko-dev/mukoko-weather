@@ -40,7 +40,7 @@ const OUTLOOK_BARS_CLASS =
  * When the location hero changes shape (CurrentConditions, HeroDataCard),
  * change this file only; LocationSkeleton just renders `<HeroSkeleton />`.
  *
- * It is the hero's box, row for row. The open sky: the 49px top row on a
+ * It is the hero's box, row for row. The open sky: the 45px top row on a
  * phone (a disc where the mukoko mark is; the Quick actions group is the
  * layout's, already on screen and live while the place loads, so there is
  * nothing to stand in for), then the stack (`pt-4 pb-[26px]`): the identity grid (eyebrow
@@ -76,7 +76,7 @@ export function HeroSkeleton() {
         className="relative text-[var(--sky-fg)]"
       >
         {/* The top row, phones only (as the live one): a quiet disc where the
-            mukoko mark is, in the same 49px row. Nothing for the alerts: none
+            mukoko mark is, in the same 45px row. Nothing for the alerts: none
             is known yet, and none is drawn without one. */}
         <div className="flex min-h-[var(--touch-target-min)] items-center justify-between gap-3 pt-1 sm:hidden">
           <Shimmer className="size-8 rounded-full" />

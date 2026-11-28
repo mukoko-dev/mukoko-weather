@@ -99,7 +99,7 @@ function LaneFallback() {
  * src/components/ui/mzizi-bottom-nav.tsx) with Map pinned at the start and the
  * lane filling the rest. The lane is the places lane (PlaceLane): My Location
  * first and pinned (the second control from the left, owner 2026-11-11), then
- * one chip per saved place, scrolling sideways; each chip is a real link (49px
+ * one chip per saved place, scrolling sideways; each chip is a real link (45px
  * target, the place's name as its label, `aria-current` on the current one,
  * `location_changed` method "saved" on tap) that switches place in place.
  * The lane ends with the ACCOUNT control, at the far right (owner, 2026-11-11):

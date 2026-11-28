@@ -695,7 +695,7 @@ export function MapDashboard({ location }: MapDashboardProps) {
             aria-expanded={sheetOpen}
             aria-controls={sheetId}
             aria-label={sheetOpen ? "Collapse map layers" : "Expand map layers"}
-            // mzizi-spacing-exempt: pulls the 49px collapse control into the card's own padding so its glyph meets the card edge; it overlaps padding only, never another target
+            // mzizi-spacing-exempt: pulls the 45px collapse control into the card's own padding so its glyph meets the card edge; it overlaps padding only, never another target
             className="duiker -mr-2 -mt-1"
           >
             <ChevronDown
