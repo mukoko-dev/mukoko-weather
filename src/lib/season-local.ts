@@ -2,7 +2,7 @@
  * The season for a country on a date, with no database (issue #452).
  *
  * `getSeasonForDate` (db.ts) reads `weather.seasons`, a collection that
- * `POST /api/db-init` fills from `seed-seasons.ts`. A page whose shell must
+ * the retired `/api/db-init` filled from `seed-seasons.ts`. A page whose shell must
  * not wait on data cannot wait on that read, and the seed is the same table,
  * prebuilt: this answers from it, in the same way (the first season of the
  * country whose months include the date's month), and falls back to the

@@ -289,7 +289,6 @@ describe("CORS (B06)", () => {
     for (const closed of [
       "/api/ai",
       "/api/keys",
-      "/api/db-init",
       "/api/app-keys",
       "/api/devices",
       "/api/py/stations/ingest",

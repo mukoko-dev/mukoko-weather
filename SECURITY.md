@@ -28,8 +28,7 @@ We will acknowledge your report within 48 hours and provide an update within 7 d
 ### API Keys
 
 - **Model access** — there is no model API key in this repository's deployments. Every model call is a native Workers AI binding call in the AI Worker through the `shamwari` AI Gateway, so no Cloudflare AI or third-party model token exists on Vercel or in the browser. The Workers' secrets live in the Cloudflare Secrets Store
-- **Provider API keys (Tomorrow.io, CheckWX, ...)** — Worker secrets in the Cloudflare Secrets Store, read by the Workers only, never in the client or the repository. The legacy MongoDB copy (`weather.api_keys`, still written by `setApiKey` via `POST /api/db-init`) was read only by the deleted Python backend; nothing reads it now, and removing that write path and the collection is a tracked follow-up
-- **`DB_INIT_SECRET`** — optional server-side environment variable protecting the `/api/db-init` endpoint in production (via `x-init-secret` header)
+- **Provider API keys (Tomorrow.io, CheckWX, ...)** — Worker secrets in the Cloudflare Secrets Store, read by the Workers only, never in the client or the repository. The legacy MongoDB copy (`weather.api_keys`) was read only by the deleted Python backend; nothing reads it now and, since `/api/db-init` was removed (2026-11-29), nothing writes it; dropping the collection is a data step for the owner
 
 ### External APIs
 
@@ -99,7 +98,7 @@ We keep dependencies minimal and up to date. Key production dependencies:
 
 - `next` — framework
 - `react` / `react-dom` — UI
-- `mongodb` — database client (TypeScript, used by db-init and OG routes)
+- `mongodb` — database client (TypeScript, used by the server pages, the sitemap and the OG routes)
 - `zustand` — client-side state
 - `radix-ui` — accessible UI primitives (via shadcn/ui)
 - `chart.js` + `react-chartjs-2` — Canvas 2D chart rendering

@@ -20,7 +20,7 @@ describe("localSeason: the season for a country with no database read", () => {
   });
 
   it("answers exactly what the seed table says, for every country and month", () => {
-    // The database is filled from this table (POST /api/db-init), and the
+    // The database was filled from this table (by the retired /api/db-init), and the
     // first season whose months include the month wins, as in getSeasonFromDb.
     const countries = new Set(SEASONS.map((s) => s.countryCode));
     for (const code of countries) {
