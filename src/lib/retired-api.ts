@@ -14,3 +14,27 @@ export const RETIRED_API_DESTINATION = "/api/retired";
 
 /** The same pattern as an anchored RegExp, for the tests. */
 export const RETIRED_API_RE = /^\/api\/py\/((?!stations\/ingest$).*)$/;
+
+/**
+ * A 404 problem document (RFC 9457) for a route that was removed, whose
+ * `detail` says where the same thing is now. A program that calls a removed
+ * route gets the answer it needs to fix itself instead of the app's HTML
+ * not-found page. Only a read is worth keeping: a write never is.
+ */
+export function retiredProblem(detail: string, cacheable: boolean): Response {
+  return new Response(
+    JSON.stringify({
+      type: "about:blank",
+      title: "Not Found",
+      status: 404,
+      detail,
+    }),
+    {
+      status: 404,
+      headers: {
+        "Content-Type": "application/problem+json",
+        "Cache-Control": cacheable ? "public, max-age=300" : "no-store",
+      },
+    },
+  );
+}

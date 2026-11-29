@@ -111,6 +111,12 @@
       "phase": "3"
     },
     {
+      "pattern": "/api/locations",
+      "next_file": "src/app/api/locations/route.ts",
+      "status": "not_migrated",
+      "phase": "3"
+    },
+    {
       "pattern": "/api/missing-asset",
       "next_file": "src/app/api/missing-asset/route.ts",
       "status": "not_migrated",
