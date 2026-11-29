@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { readFileSync, readdirSync, statSync } from "fs";
+import { join, resolve } from "path";
 
 import { trackEvent, type AnalyticsEvents } from "./analytics";
 
@@ -130,5 +132,41 @@ describe("analytics", () => {
         expect(mockGtag).toHaveBeenCalledWith("event", name, props);
       }
     });
+  });
+});
+
+describe("every defined event is fired somewhere", () => {
+  // `location_saved` and `location_removed` were defined and never fired, so
+  // GA4 could not show which places people keep (found 2026-11-29). An event
+  // that nothing sends is a gap in the data that looks like a feature.
+  const root = resolve(__dirname, "..");
+
+  function sourceFiles(dir: string, out: string[] = []): string[] {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) sourceFiles(full, out);
+      else if (/\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name))
+        out.push(full);
+    }
+    return out;
+  }
+
+  it("has a trackEvent call for each name in AnalyticsEvents", () => {
+    const decl = readFileSync(join(root, "lib/analytics.ts"), "utf-8");
+    const start = decl.indexOf("export type AnalyticsEvents = {");
+    // The type closes with `};` at the start of a line; the nested object
+    // types inside it close with an indented `};`.
+    const block = decl.slice(start, decl.indexOf("\n};", start));
+    const names = [...block.matchAll(/^ {2}([a-z_]+): /gm)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(10);
+
+    const code = sourceFiles(root)
+      .filter((f) => !f.endsWith("lib/analytics.ts"))
+      .map((f) => readFileSync(f, "utf-8"))
+      .join("\n");
+    const neverFired = names.filter(
+      (n) => !new RegExp(`trackEvent\\(\\s*"${n}"`).test(code),
+    );
+    expect(neverFired).toEqual([]);
   });
 });
