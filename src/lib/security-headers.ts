@@ -18,6 +18,16 @@ const GA = [
   "https://*.analytics.google.com",
 ];
 
+/**
+ * Cloudflare Web Analytics is switched on for the whole mukoko.com zone (auto
+ * install, 2026-11-29): the edge injects `beacon.min.js` into every HTML page.
+ * The script loads from this host; the beacon reports to the page's own origin
+ * (`/cdn-cgi/rum`), so `connect-src` needs nothing for it. Without this entry
+ * the report-only policy flags the script on every page view and the beacon
+ * would be blocked the day the policy is enforced.
+ */
+const CLOUDFLARE_ANALYTICS = "https://static.cloudflareinsights.com";
+
 /** Other hosts GA4 / Google Tag use for measurement and pixels. */
 const GA_EXTRA = [
   "https://*.googletagmanager.com",
@@ -29,7 +39,7 @@ export const CSP_DIRECTIVES: Record<string, string[]> = {
   "default-src": ["'self'"],
   // Next.js emits inline bootstrap scripts and the theme/JSON-LD scripts; a
   // nonce rollout is the enforce-phase work.
-  "script-src": ["'self'", "'unsafe-inline'", GA[0]],
+  "script-src": ["'self'", "'unsafe-inline'", GA[0], CLOUDFLARE_ANALYTICS],
   // Fonts are self-hosted through next/font (src/app/layout.tsx): no Google
   // Fonts origin is needed.
   "style-src": ["'self'", "'unsafe-inline'"],

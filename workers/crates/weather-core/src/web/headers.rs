@@ -75,6 +75,7 @@ fn directives() -> Vec<(&'static str, Vec<&'static str>)> {
                 "'self'",
                 "'unsafe-inline'",
                 "https://www.googletagmanager.com",
+                "https://static.cloudflareinsights.com",
             ],
         ),
         ("style-src", vec!["'self'", "'unsafe-inline'"]),
