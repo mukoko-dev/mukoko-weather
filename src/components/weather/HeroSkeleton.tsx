@@ -3,18 +3,11 @@
 import { useRef } from "react";
 import { Shimmer } from "@/components/ui/shimmer";
 import { useRegisterSkyHero } from "@/lib/sky-hero";
-import { HERO_STRIP_HOURS } from "@/lib/hero-card";
 import {
-  HERO_CAPTION,
   HERO_CARD_CLASS,
   HERO_CURVE_CLASS,
   HERO_CURVE_HEIGHT_CLASS,
-  HERO_FIGURE,
-  HERO_READINGS_CLASS,
-  HERO_READING_CLASS,
   HERO_ROW_CLASS,
-  HERO_STRIP_CELL_CLASS,
-  HERO_STRIP_CLASS,
 } from "@/components/weather/hero-card-classes";
 
 /**
@@ -45,11 +38,10 @@ const OUTLOOK_BARS_CLASS =
  * layout's, already on screen and live while the place loads, so there is
  * nothing to stand in for), then the stack (`pt-4 pb-[26px]`): the identity grid (eyebrow
  * line, name and country at the left, the 56px glyph in its own column), the
- * numeral (Display), the condition (H5), the H/L/Feels line (Body Large) and
- * the outlook (Body, two lines). Then the data card under it: the five-hour
- * strip, the curve's box, the three readings and the activities row, from the
- * same class strings as the live card (hero-card-classes.ts), and the
- * breadcrumb's row under it. Every sky row
+ * numeral (Display), the condition (H5), the H/L line (Body Large) and the
+ * outlook (Body, two lines). Then the data card under it: the curve's box and
+ * the activities row, from the same class strings as the live card
+ * (hero-card-classes.ts), and the breadcrumb's row under it. Every sky row
  * carries the REAL `--text-*` size and leading around an `em`-sized bar, so
  * each row is exactly as tall as the text it stands in for and the hero does
  * not change size when the content arrives. The sky has no card or plate:
@@ -119,34 +111,10 @@ export function HeroSkeleton() {
       </section>
       {/* The data card: the live card's surface and rows, with bars. */}
       <div data-skeleton="hero-card" className={HERO_CARD_CLASS}>
-        <ol className={HERO_STRIP_CLASS}>
-          {Array.from({ length: HERO_STRIP_HOURS }, (_, i) => (
-            <li key={i} className={HERO_STRIP_CELL_CLASS}>
-              <span className={`block ${HERO_CAPTION}`}>
-                <Shimmer className="mx-auto h-[0.7em] w-9" />
-              </span>
-              <span className={`block ${HERO_FIGURE}`}>
-                <Shimmer className="mx-auto h-[0.7em] w-8" />
-              </span>
-            </li>
-          ))}
-        </ol>
         <div
           className={`${HERO_CURVE_CLASS} ${HERO_CURVE_HEIGHT_CLASS} relative`}
         >
           <Shimmer className="absolute inset-x-0 top-[30%] bottom-[28%] rounded-[var(--radius-input)]" />
-        </div>
-        <div className={HERO_READINGS_CLASS}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className={HERO_READING_CLASS}>
-              <p className={HERO_CAPTION}>
-                <Shimmer className="h-[0.7em] w-10" />
-              </p>
-              <p className={HERO_FIGURE}>
-                <Shimmer className="h-[0.7em] w-12" />
-              </p>
-            </div>
-          ))}
         </div>
         <div className={HERO_ROW_CLASS}>
           <Shimmer className="h-[0.7em] w-40" />

@@ -1,18 +1,18 @@
 /**
- * Pure helpers for the hero's data card (HeroDataCard): the five-hour strip,
- * the 24-hour temperature curve and the three readings (Feels, Wind, UV).
+ * Pure helpers for the hero's data card (HeroDataCard): the 24-hour
+ * temperature curve. (The five-hour strip and the Feels, Wind and UV readings
+ * were taken out of the card: the Conditions cards under it own those, so each
+ * fact is on the first screen once.)
  *
- * Kept free of React and the store so the hour slicing, the curve geometry and
- * the readings can be unit-tested in Node. Every hour is read in the PLACE's
+ * Kept free of React and the store so the hour slicing and the curve geometry
+ * can be unit-tested in Node. Every hour is read in the PLACE's
  * UTC offset (the same rule as the Conditions card and the outlook), never the
  * viewer's zone. A series that is missing, too short or already in the past
  * gives `[]` / `null`, never NaN, so the card can leave a row out instead of
  * drawing an empty or broken one.
  */
 
-import type { CurrentWeather, HourlyWeather } from "./weather";
-import { uvLevel } from "./weather";
-import { formatWindSpeed } from "./i18n";
+import type { HourlyWeather } from "./weather";
 import { currentHourIndex } from "./hero";
 import {
   currentWallHourMs,
@@ -24,8 +24,6 @@ import {
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 
-/** Hours in the strip: "Now" and the next four. */
-export const HERO_STRIP_HOURS = 5;
 /** Hours the curve spans from the current hour (it draws one more point). */
 export const HERO_CURVE_HOURS = 24;
 /** A curve needs at least this many readable points (3 hours) to be a curve. */
@@ -99,49 +97,6 @@ function readableRun(
     run.push({ time, temperature: raw });
   }
   return run;
-}
-
-// ---------------------------------------------------------------------------
-// The five-hour strip
-// ---------------------------------------------------------------------------
-
-export interface HeroStripHour {
-  /** The slot's ISO time, unique within the strip (a React key). */
-  time: string;
-  /** "Now", then the place's clock: "15:00". */
-  label: string;
-  /** Unrounded °C; print it with `formatDegrees`. */
-  temperature: number;
-}
-
-/**
- * "Now" and the next hours (five by default), read in the place's time.
- * `nowTemperature` (the hero numeral) is the temperature of the first hour, so
- * "Now" and the big number never disagree. Empty when the series is missing,
- * stale or has fewer than two readable hours: the card then has no strip.
- */
-export function heroHourStrip(
-  hourly: HourlyWeather | null | undefined,
-  now: Date,
-  offsetSeconds?: number | null,
-  nowTemperature?: number | null,
-  count: number = HERO_STRIP_HOURS,
-): HeroStripHour[] {
-  const start = heroSeriesStart(hourly, now, offsetSeconds);
-  if (start === null || !hourly) return [];
-  const offset = resolveOffsetSeconds(offsetSeconds, now);
-  const hours: HeroStripHour[] = [];
-  for (const { time, temperature } of readableRun(
-    hourly,
-    start,
-    count,
-    nowTemperature,
-  )) {
-    const label = hours.length === 0 ? "Now" : locationClockLabel(time, offset);
-    if (!label) break;
-    hours.push({ time, label, temperature });
-  }
-  return hours.length >= 2 ? hours : [];
 }
 
 // ---------------------------------------------------------------------------
@@ -465,67 +420,4 @@ export function heroDayCurve(
     low: lowDot,
     ariaLabel: `${sentence}.`,
   };
-}
-
-// ---------------------------------------------------------------------------
-// The three readings
-// ---------------------------------------------------------------------------
-
-export type HeroReadingKey = "feels" | "wind" | "uv";
-
-export interface HeroReading {
-  key: HeroReadingKey;
-  label: string;
-  /** The figure: "27°", "12", "9". */
-  value: string;
-  /** What follows the figure, smaller: "km/h", "Very High". */
-  unit: string | null;
-}
-
-/**
- * Split a formatted quantity ("12 km/h") at its first space into the figure
- * and the unit, so the unit can be set smaller. No space: all of it is the
- * figure.
- */
-function splitUnit(text: string): [string, string | null] {
-  const at = text.search(/\s/);
-  if (at <= 0) return [text, null];
-  return [text.slice(0, at), text.slice(at + 1).trim() || null];
-}
-
-/**
- * Feels, Wind and UV for the card's readings row. A reading with no finite
- * value is left out (never "NaN"), so a payload missing one still shows the
- * others, and one missing all of them shows no row.
- */
-export function heroReadings(
-  current: Partial<
-    Pick<CurrentWeather, "apparent_temperature" | "wind_speed_10m" | "uv_index">
-  >,
-): HeroReading[] {
-  const readings: HeroReading[] = [];
-  if (isFiniteNumber(current.apparent_temperature)) {
-    readings.push({
-      key: "feels",
-      label: "Feels",
-      value: formatDegrees(current.apparent_temperature),
-      unit: null,
-    });
-  }
-  if (isFiniteNumber(current.wind_speed_10m)) {
-    const [value, unit] = splitUnit(formatWindSpeed(current.wind_speed_10m));
-    readings.push({ key: "wind", label: "Wind", value, unit });
-  }
-  if (isFiniteNumber(current.uv_index)) {
-    readings.push({
-      key: "uv",
-      label: "UV",
-      // One decimal, as the UV tile prints it (9.5, not 10): the card and the
-      // tile must show the same number. The band word is read from the raw
-      // value, the same one the tile reads.
-      value: String(Math.round(Math.max(0, current.uv_index) * 10) / 10),
-      unit: uvLevel(current.uv_index).label,
-    });
-  }
-  return readings;
 }

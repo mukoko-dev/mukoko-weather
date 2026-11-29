@@ -6,12 +6,10 @@ import {
   curveLabelSpan,
   formatDegrees,
   heroDayCurve,
-  heroHourStrip,
-  heroReadings,
   heroSeriesStart,
   roundTemp,
 } from "./hero-card";
-import { uvLevel, type HourlyWeather } from "./weather";
+import type { HourlyWeather } from "./weather";
 
 /** Harare is UTC+2 all year. */
 const OFFSET = 7200;
@@ -100,68 +98,6 @@ describe("heroSeriesStart", () => {
     const zoned = hourlyOf(DAY_TEMPS);
     zoned.time = zoned.time.map((t) => `${t}:00+02:00`);
     expect(heroSeriesStart(zoned, NOW, OFFSET)).toBe(14);
-  });
-});
-
-describe("heroHourStrip", () => {
-  it("is Now and the next four hours, labelled in the place's clock", () => {
-    const strip = heroHourStrip(hourlyOf(DAY_TEMPS), NOW, OFFSET, 27.6);
-    expect(strip.map((h) => h.label)).toEqual([
-      "Now",
-      "15:00",
-      "16:00",
-      "17:00",
-      "18:00",
-    ]);
-    // "Now" is the hero numeral, the rest are the series.
-    expect(strip[0].temperature).toBe(27.6);
-    expect(strip[1].temperature).toBe(DAY_TEMPS[15]);
-    expect(new Set(strip.map((h) => h.time)).size).toBe(5);
-  });
-
-  it("takes the first hour from the series when there is no current temperature", () => {
-    const strip = heroHourStrip(hourlyOf(DAY_TEMPS), NOW, OFFSET);
-    expect(strip[0].temperature).toBe(DAY_TEMPS[14]);
-    const nan = heroHourStrip(hourlyOf(DAY_TEMPS), NOW, OFFSET, Number.NaN);
-    expect(nan[0].temperature).toBe(DAY_TEMPS[14]);
-  });
-
-  it("is empty when hourly is missing, stale or has a single hour", () => {
-    expect(heroHourStrip(undefined, NOW, OFFSET, 20)).toEqual([]);
-    expect(heroHourStrip(hourlyOf([]), NOW, OFFSET, 20)).toEqual([]);
-    expect(
-      heroHourStrip(hourlyOf([1, 2], "2026-11-10T00:00"), NOW, OFFSET, 20),
-    ).toEqual([]);
-    const one = hourlyOf([20], "2026-11-17T14:00");
-    expect(heroHourStrip(one, NOW, OFFSET, 20)).toEqual([]);
-  });
-
-  it("is shorter, not padded, when fewer than five hours remain", () => {
-    const short = hourlyOf([21, 22, 23], "2026-11-17T14:00");
-    expect(heroHourStrip(short, NOW, OFFSET).map((h) => h.label)).toEqual([
-      "Now",
-      "15:00",
-      "16:00",
-    ]);
-  });
-
-  it("stops at the first unreadable hour instead of skipping it", () => {
-    const gappy = hourlyOf([21, 22, null, 24, 25], "2026-11-17T14:00");
-    const strip = heroHourStrip(gappy, NOW, OFFSET);
-    expect(strip.map((h) => h.label)).toEqual(["Now", "15:00"]);
-    expect(JSON.stringify(strip)).not.toContain("null");
-  });
-
-  it("keeps negative temperatures as they are", () => {
-    const cold = hourlyOf([-4.4, -5.1, -6.6, -7, -7.4], "2026-11-17T14:00");
-    const strip = heroHourStrip(cold, NOW, OFFSET, -4.4);
-    expect(strip.map((h) => formatDegrees(h.temperature))).toEqual([
-      "-4°",
-      "-5°",
-      "-7°",
-      "-7°",
-      "-7°",
-    ]);
   });
 });
 
@@ -405,75 +341,5 @@ describe("curveLabelAnchor", () => {
   it("allows for a larger text size", () => {
     expect(curveLabelAnchor(90, 12, 320, 1)).toBe("middle");
     expect(curveLabelAnchor(90, 12, 320, 2)).toBe("start");
-  });
-});
-
-describe("heroReadings", () => {
-  const current = {
-    apparent_temperature: 26.6,
-    wind_speed_10m: 12.4,
-    uv_index: 8.6,
-  };
-
-  it("is Feels, Wind and UV, in that order, with the WHO band word", () => {
-    const readings = heroReadings(current);
-    expect(readings.map((r) => r.key)).toEqual(["feels", "wind", "uv"]);
-    expect(readings[0]).toMatchObject({ label: "Feels", value: "27°" });
-    expect(readings[1]).toMatchObject({
-      label: "Wind",
-      value: "12",
-      unit: "km/h",
-    });
-    expect(readings[2]).toMatchObject({
-      label: "UV",
-      value: "8.6",
-      unit: "Very High",
-    });
-  });
-
-  it("prints the UV with the tile's precision: 9.5, not 10", () => {
-    expect(heroReadings({ uv_index: 9.5 })[0].value).toBe("9.5");
-    expect(heroReadings({ uv_index: 10.2 })[0].value).toBe("10.2");
-    // A whole UV has no ".0", as in the tile.
-    expect(heroReadings({ uv_index: 10 })[0].value).toBe("10");
-    // The band word is the raw value's, the same one the tile reads.
-    expect(heroReadings({ uv_index: 10.6 })[0]).toMatchObject({
-      value: "10.6",
-      unit: uvLevel(10.6).label,
-    });
-  });
-
-  it("names the band of the same UV the card prints", () => {
-    expect(heroReadings({ uv_index: 0 })[0]).toMatchObject({
-      value: "0",
-      unit: "Low",
-    });
-    expect(heroReadings({ uv_index: 4 })[0].unit).toBe("Moderate");
-    expect(heroReadings({ uv_index: 6.4 })[0].unit).toBe("High");
-    expect(heroReadings({ uv_index: 12 })[0].unit).toBe("Extreme");
-  });
-
-  it("prints a cold Feels with its minus sign", () => {
-    expect(heroReadings({ apparent_temperature: -3.4 })[0].value).toBe("-3°");
-  });
-
-  it("leaves a reading out when its value is missing or not finite", () => {
-    expect(
-      heroReadings({ ...current, wind_speed_10m: Number.NaN }).map(
-        (r) => r.key,
-      ),
-    ).toEqual(["feels", "uv"]);
-    expect(heroReadings({})).toEqual([]);
-    expect(
-      heroReadings({
-        apparent_temperature: undefined,
-        wind_speed_10m: Number.POSITIVE_INFINITY,
-        uv_index: Number.NaN,
-      }),
-    ).toEqual([]);
-  });
-
-  it("never prints NaN", () => {
-    expect(JSON.stringify(heroReadings(current))).not.toContain("NaN");
   });
 });

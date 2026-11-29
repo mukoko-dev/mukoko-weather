@@ -10,7 +10,6 @@ import { CardHitArea } from "@/components/ui/card-hit-area";
 import { fetchSuitabilityRules } from "@/lib/suitability-cache";
 import { getReportTypeInfo, unverifiedLabel } from "@/lib/report-types";
 import { loadReports } from "@/lib/reports-api";
-import { useAppStore } from "@/lib/store";
 import type { WeatherData } from "@/lib/weather";
 import { weatherOffsetSeconds } from "@/lib/location-time";
 import type { SuitabilityRuleDoc } from "@/lib/db";
@@ -138,7 +137,6 @@ export function CommunityLane({
 }: CommunityLaneProps) {
   const headingId = useId();
   const panelId = useId();
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
 
   const [rules, setRules] = useState<Map<string, SuitabilityRuleDoc> | null>(
     null,
@@ -222,27 +220,9 @@ export function CommunityLane({
   const openGroup: PinGroup | undefined =
     openIndex !== null ? pinGroups.get(openIndex) : undefined;
 
-  if (activities.length === 0) {
-    return (
-      <section aria-labelledby={headingId} className="baobab space-y-3">
-        <h2 id={headingId} className="giraffe">
-          Community lane
-        </h2>
-        <p className="gazelle">
-          Choose the activities you care about and this lane shows, hour by
-          hour, when each one is workable over the next day, with what
-          neighbours report along the way.
-        </p>
-        <button
-          type="button"
-          onClick={() => openMyWeather("activities")}
-          className="kudu-sm"
-        >
-          Pick activities
-        </button>
-      </section>
-    );
-  }
+  // No activities picked: no lane. The hero card's "Add your activities" row
+  // is the page's one invitation (the dashboard does not mount the lane then).
+  if (activities.length === 0) return null;
 
   return (
     <section

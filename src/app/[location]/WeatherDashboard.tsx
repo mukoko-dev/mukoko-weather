@@ -41,7 +41,6 @@ import { LazySection } from "@/components/weather/LazySection";
 import { PlaceKnowledgeRows } from "@/components/weather/PlaceKnowledgeRows";
 import { ChartErrorBoundary } from "@/components/weather/ChartErrorBoundary";
 import { CommunityLane } from "@/components/weather/CommunityLane";
-import { ActivityInvite } from "@/components/weather/ActivityInvite";
 import { CommunityLaneSkeleton } from "@/components/weather/CommunityLaneSkeleton";
 import {
   SectionSkeleton,
@@ -88,7 +87,6 @@ import type { WeatherLocation } from "@/lib/locations";
 import type { AISummaryUser } from "@/components/weather/AISummary";
 import { type Activity, ACTIVITIES } from "@/lib/activities";
 import { InfoRow } from "@/components/ui/info-row";
-import { SectionHeader } from "@/components/ui/section-header";
 import { SupportBanner } from "@/components/weather/SupportBanner";
 import { WeatherBackdrop } from "@/components/weather/WeatherBackdrop";
 import { EnsoOutlook } from "@/components/weather/EnsoOutlook";
@@ -683,10 +681,9 @@ export function WeatherDashboard({
                                       weatherCode: weather.current.weather_code,
                                       isDay: weather.current.is_day,
                                     }}
-                                    footer={<SeasonBadge season={season} />}
                                     heading={{
                                       headingId: "hourly-scroll-heading",
-                                      title: "Conditions",
+                                      title: "Next 24 hours",
                                       action: {
                                         label: "Full forecast →",
                                         href: `/${location.slug}/forecast`,
@@ -723,7 +720,10 @@ export function WeatherDashboard({
                             </DraggableSection>
                           );
                         case "communityLane":
-                          return (
+                          // Nothing to show until activities are picked: the
+                          // hero card's "Add your activities" row is the
+                          // page's one invitation to pick them.
+                          return selectedActivities.length === 0 ? null : (
                             <DraggableSection
                               key="communityLane"
                               id="communityLane"
@@ -799,21 +799,6 @@ export function WeatherDashboard({
                               </LazySection>
                             </DraggableSection>
                           );
-                        case "activityInvite":
-                          // Once activities are picked their advice lives in
-                          // the Community lane's sheet, so the page carries no
-                          // long section; only the invitation remains.
-                          return selectedActivities.length === 0 ? (
-                            <DraggableSection
-                              key="activityInvite"
-                              id="activityInvite"
-                              reordering={reordering}
-                            >
-                              <ChartErrorBoundary name="activity invitation">
-                                <ActivityInvite />
-                              </ChartErrorBoundary>
-                            </DraggableSection>
-                          ) : null;
                         case "agriculture":
                           return (
                             <DraggableSection
@@ -1056,11 +1041,12 @@ export function WeatherDashboard({
                           value={location.nominatimAddress.displayName}
                         />
                       )}
-                      <InfoRow
-                        label="Season"
-                        value={`${season.localName} (${season.name})`}
-                      />
                     </dl>
+                    {/* The season and what it means for the place: here, with
+                        the place's facts, not under the hourly strip. */}
+                    <div className="mt-[var(--space-stack)] flex justify-center">
+                      <SeasonBadge season={season} />
+                    </div>
                     <ChartErrorBoundary name="place knowledge">
                       <PlaceKnowledgeRows
                         key={location.slug}

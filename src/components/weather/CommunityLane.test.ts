@@ -35,9 +35,10 @@ describe("CommunityLane structure", () => {
     expect(source).toContain(".slice(0, LANE_MAX_ACTIVITIES)");
   });
 
-  it("opens My Weather on the activities tab when nothing is picked", () => {
-    expect(source).toContain('openMyWeather("activities")');
-    expect(source).toContain("Pick activities");
+  it("draws no lane, and no second invitation, when nothing is picked (the hero card's row is the page's one)", () => {
+    expect(source).toContain("if (activities.length === 0) return null;");
+    expect(source).not.toContain("Pick activities");
+    expect(source).not.toContain('openMyWeather("activities")');
   });
 
   it("loads rules through the shared suitability cache and reports from the API", () => {

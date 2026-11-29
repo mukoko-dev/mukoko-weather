@@ -126,7 +126,6 @@ export const DEFAULT_SECTION_ORDER = [
   "communityLane",
   "atmospheric",
   "reports",
-  "activityInvite",
   "agriculture",
   "aiSummary",
   "aiChat",

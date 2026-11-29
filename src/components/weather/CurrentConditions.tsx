@@ -18,7 +18,6 @@ import { fetchSuitabilityRules } from "@/lib/suitability-cache";
 import type { SuitabilityRuleDoc } from "@/lib/db";
 import {
   activityDotClass,
-  formatFeelsLike,
   formatHighLowParts,
   heroActivityClause,
   heroLocalTime,
@@ -117,16 +116,15 @@ export function CurrentConditions({
   const isDay = current.is_day === 1;
   const family = skyFamily(current.weather_code, isDay);
   const temperature = Math.round(current.temperature_2m);
-  // Guard empty daily arrays — the formatters return null instead of "H:NaN°"
-  // or "Feels NaN°"; each part is left out on its own.
+  // Guard empty daily arrays — the formatter returns null instead of "H:NaN°";
+  // each part is left out on its own.
   const highLow = formatHighLowParts(
     daily?.temperature_2m_max?.[0],
     daily?.temperature_2m_min?.[0],
   );
-  const detailParts = [
-    ...(highLow ?? []),
-    formatFeelsLike(current.apparent_temperature),
-  ].filter((part): part is string => part !== null);
+  // The high and low only. Feels like has its own tile in Conditions, so the
+  // hero does not print a second "Feels" number beside it.
+  const detailParts = highLow ?? [];
   // homeLocation is a store field added by another agent; read it defensively
   // so this component works whether or not the field exists yet.
   const homeLocation = useAppStore(

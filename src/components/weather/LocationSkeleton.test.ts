@@ -194,41 +194,29 @@ describe("LocationSkeleton — the hero's data card is the live card's box", () 
   const liveSrc = read("HeroDataCard.tsx");
   const curveSrc = read("HeroDayCurve.tsx");
 
-  it("draws the card under the sky, in the same surface, strip, curve, readings and row classes the live card reads", () => {
+  it("draws the card under the sky, in the same surface, curve and row classes the live card reads", () => {
     expect(html.indexOf('data-skeleton="hero"')).toBeLessThan(
       html.indexOf('data-skeleton="hero-card"'),
     );
     for (const name of [
       "HERO_CARD_CLASS",
-      "HERO_STRIP_CLASS",
-      "HERO_STRIP_CELL_CLASS",
       "HERO_CURVE_CLASS",
-      "HERO_READINGS_CLASS",
-      "HERO_READING_CLASS",
       "HERO_ROW_CLASS",
-      "HERO_CAPTION",
-      "HERO_FIGURE",
     ]) {
       expect(cardSrc, name).toContain(`export const ${name}`);
       expect(heroSrc, name).toContain(name);
     }
     // The live card reads the very same strings (one source, so no drift).
-    for (const name of [
-      "HERO_CARD_CLASS",
-      "HERO_STRIP_CLASS",
-      "HERO_READINGS_CLASS",
-      "HERO_READING_CLASS",
-      "HERO_ROW_CLASS",
-    ]) {
+    for (const name of ["HERO_CARD_CLASS", "HERO_ROW_CLASS"]) {
       expect(liveSrc, name).toContain(name);
     }
     expect(curveSrc).toContain("HERO_CURVE_CLASS");
   });
 
-  it("holds as many hour cells as the live strip, three readings, the curve's height and a 45px last row", () => {
-    expect(html.match(/<li class="min-w-0 text-center">/g)).toHaveLength(5);
-    expect(heroSrc).toContain("HERO_STRIP_HOURS");
-    expect(heroSrc).toContain("[0, 1, 2].map");
+  it("holds the curve's height and a 45px last row, and no hour strip or readings (the live card has none)", () => {
+    expect(html).not.toMatch(/<li class="min-w-0 text-center">/);
+    expect(heroSrc).not.toContain("HERO_STRIP");
+    expect(heroSrc).not.toContain("HERO_READING");
     expect(heroSrc).toContain("HERO_CURVE_HEIGHT_CLASS");
     expect(cardSrc).toContain("min-h-[var(--touch-target-min)]");
     expect(cardSrc).toContain("h-[7.25rem]");
