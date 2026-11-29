@@ -1,7 +1,8 @@
 /**
  * Seed data for the `seasons` MongoDB collection.
  *
- * Read only by `POST /api/db-init` (one-time bootstrap) and tests.
+ * Read only by tests: the `/api/db-init` bootstrap that synced it was removed
+ * 2026-11-29.
  * At runtime, callers use getSeasonForDate() from db.ts which queries MongoDB
  * and falls back to the synchronous ZW logic for unknown countries.
  *

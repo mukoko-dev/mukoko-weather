@@ -124,7 +124,6 @@ locations.
 | `WEATHER_SERVICE_API_KEY`         |    No    | Server-only. The service key `mukoko-weather-internal` checks (sent by the `/api/ai` proxy; never to the browser). Vercel holds no Cloudflare AI token; the model is set by the AI Worker                                                                                |
 | `NYUCHI_API_URL`                  |    No    | Server-only. Nyuchi API gateway origin (`https://api.nyuchi.com`) for `/api/app-keys` and `/api/couch/session` (the latter hands it to the browser as the only host the CouchDB sync replicates with). Unset = those routes answer `503`                                 |
 | `NYUCHI_APP_KEYS_API_KEY`         |    No    | Server-only secret. This app's internal gateway key `nyk_….nys_…`, scoped `identity app-keys weather` only. Exchanges each user's own WorkOS token for a person token (`/api/app-keys`) and for the CouchDB sync grant (`/api/couch/session`); never `NEXT_PUBLIC_*`     |
-| `DB_INIT_SECRET`                  |    No    | Protects `/api/db-init` in production (`x-init-secret` header)                                                                                                                                                                                                           |
 | `NEXT_PUBLIC_WEATHER_API_URL`     |    No    | Origin of the Rust weather Worker. Unset = the production default `https://weather-api.mukoko.com`, and the app holds no fallback for any route (there is no Python backend). `https` only (plain `http` for localhost)                                                  |
 | `OPEN_METEO_BASE_URL`             |    No    | Server-only. Origin of a self-hosted Open-Meteo (`infra/open-meteo/`, not deployed); `/v1/forecast` is appended. Unset = the public API. `https` only (plain `http` for localhost). Only the server-side direct-fetch fallback reads it; the Workers call the public API |
 | `OPEN_METEO_AQ_BASE_URL`          |    No    | Server-only. Origin of the self-hosted air-quality (CAMS) API; `/v1/air-quality` is appended. Unset = the public API. Nothing reads it today (the Workers call the public host)                                                                                          |
@@ -256,8 +255,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the search and caching internals, and
 CI runs lint → typecheck → TypeScript tests
 ([`ci.yml`](.github/workflows/ci.yml)), the Rust Workers' format, clippy (native and wasm32), tests and bundle builds
 ([`workers.yml`](.github/workflows/workers.yml)), with a separate markdown/YAML lint gate
-that the org ruleset runs on every PR, Claude review on PRs, and a
-post-deploy DB seed sync ([`db-init.yml`](.github/workflows/db-init.yml)).
+that the org ruleset runs on every PR, and Claude review on PRs.
 
 ## Design
 

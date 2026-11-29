@@ -145,7 +145,7 @@ const nextConfig: NextConfig = {
       },
       // CORS (B06): `*` (no credentials) only on the embed endpoints (the
       // documented public read API is the Rust API Worker, which carries the
-      // same policy). /api/ai, /api/keys, /api/db-init are same-origin; the
+      // same policy). /api/ai and /api/keys are same-origin; the
       // Workers answer their own CORS. Policy data: CORS_POLICY in
       // src/lib/security-headers.ts.
       ...CORS_POLICY.open.map((source) => ({
