@@ -27,9 +27,21 @@ describe("WeatherDashboard — section ordering (Google Weather pattern)", () =>
     expect(source).not.toContain("<SunTimes");
   });
 
-  it("links the hourly scroll preview to the full /forecast sub-route", () => {
-    expect(source).toContain("Full forecast →");
+  it("links the hourly strip to the full /forecast sub-route", () => {
+    expect(source).toContain("24-hour forecast →");
     expect(source).toContain("`/${location.slug}/forecast`");
+  });
+
+  it("draws the Next 7 days card right after the hourly strip, through the error boundary", () => {
+    const hourly = source.indexOf('case "hourlyScroll"');
+    const week = source.indexOf('case "weekAhead"');
+    const current = source.indexOf('case "current"');
+    expect(week).toBeGreaterThan(hourly);
+    expect(week).toBeLessThan(source.indexOf('case "communityLane"'));
+    expect(current).toBeGreaterThan(-1);
+    expect(source).toMatch(
+      /<ChartErrorBoundary name="next 7 days">\s*<WeekAheadCard\s+daily=\{weather\.daily\}\s+slug=\{location\.slug\}/,
+    );
   });
 
   it("has no activity-invitation section: the hero card's row is the page's one invitation", () => {
