@@ -11,7 +11,7 @@ import {
   HOURLY_PLACEHOLDER_COUNT,
   LocationSkeleton,
   TILE_PLACEHOLDER_COUNT,
-  TYPICAL_SEASON_NOTE,
+  WEEK_PLACEHOLDER_COUNT,
 } from "./LocationSkeleton";
 import { TYPICAL_OUTLOOK } from "./HeroSkeleton";
 
@@ -98,10 +98,23 @@ describe("LocationSkeleton — sized by typical copy", () => {
     expect(heroSrc).toContain("[-webkit-mask-image:repeating-linear-gradient(");
   });
 
-  it("sizes the season line with a note of typical length (19 to 51 chars)", () => {
-    expect(TYPICAL_SEASON_NOTE.length).toBeGreaterThanOrEqual(19);
-    expect(TYPICAL_SEASON_NOTE.length).toBeLessThanOrEqual(51);
-    expect(html).toContain(TYPICAL_SEASON_NOTE);
+  it("has no season line in the hourly card (the season is in the About card now)", () => {
+    expect(html).not.toContain("Warming temperatures");
+    expect(html).not.toContain("Wet season");
+  });
+
+  it("holds a day row for each of the week's seven days, between the hourly card and the tiles", () => {
+    expect(html.match(/data-skeleton="week-day"/g)).toHaveLength(
+      WEEK_PLACEHOLDER_COUNT,
+    );
+    expect(WEEK_PLACEHOLDER_COUNT).toBe(7);
+    const order = [
+      'data-skeleton="conditions"',
+      'data-skeleton="week-ahead"',
+      'data-skeleton="tile"',
+    ].map((token) => html.indexOf(token));
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 });
 

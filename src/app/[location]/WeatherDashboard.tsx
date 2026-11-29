@@ -37,6 +37,7 @@ import { CurrentConditions } from "@/components/weather/CurrentConditions";
 import { AtmosphericSummary } from "@/components/weather/AtmosphericSummary";
 import { HourlyScrollCards } from "@/components/weather/HourlyScrollCards";
 import { SeasonBadge } from "@/components/weather/SeasonBadge";
+import { WeekAheadCard } from "@/components/weather/WeekAheadCard";
 import { LazySection } from "@/components/weather/LazySection";
 import { PlaceKnowledgeRows } from "@/components/weather/PlaceKnowledgeRows";
 import { ChartErrorBoundary } from "@/components/weather/ChartErrorBoundary";
@@ -685,12 +686,27 @@ export function WeatherDashboard({
                                       headingId: "hourly-scroll-heading",
                                       title: "Next 24 hours",
                                       action: {
-                                        label: "Full forecast →",
+                                        label: "24-hour forecast →",
                                         href: `/${location.slug}/forecast`,
                                       },
                                     }}
                                   />
                                 </section>
+                              </ChartErrorBoundary>
+                            </DraggableSection>
+                          );
+                        case "weekAhead":
+                          return (
+                            <DraggableSection
+                              key="weekAhead"
+                              id="weekAhead"
+                              reordering={reordering}
+                            >
+                              <ChartErrorBoundary name="next 7 days">
+                                <WeekAheadCard
+                                  daily={weather.daily}
+                                  slug={location.slug}
+                                />
                               </ChartErrorBoundary>
                             </DraggableSection>
                           );

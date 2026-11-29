@@ -776,6 +776,7 @@ describe("sectionOrder", () => {
     expect([...DEFAULT_SECTION_ORDER]).toEqual([
       "current",
       "hourlyScroll",
+      "weekAhead",
       "communityLane",
       "atmospheric",
       "reports",
@@ -805,6 +806,7 @@ describe("mergeSectionOrder (Bug 2 — union stored order with defaults)", () =>
     expect(merged).toEqual([
       "current",
       "hourlyScroll",
+      "weekAhead",
       "communityLane",
       "atmospheric",
       "reports",
@@ -883,6 +885,7 @@ describe("mergeSectionOrder — the retired activityInsights section", () => {
     const stored = [
       "current",
       "hourlyScroll",
+      "weekAhead",
       "communityLane",
       "atmospheric",
       "reports",
@@ -955,10 +958,11 @@ describe("selectedForecastModel", () => {
 });
 
 describe("sectionOrder — Community Lane placement", () => {
-  it("places the community lane right after the hourly strip", () => {
+  it("places the week ahead right after the hourly strip, and the community lane right after that", () => {
     const order = [...DEFAULT_SECTION_ORDER] as string[];
-    const lane = order.indexOf("communityLane");
-    expect(lane).toBe(order.indexOf("hourlyScroll") + 1);
+    const week = order.indexOf("weekAhead");
+    expect(week).toBe(order.indexOf("hourlyScroll") + 1);
+    expect(order.indexOf("communityLane")).toBe(week + 1);
   });
 
   it("has no activity-invitation section: the hero card's row is the page's one invitation", () => {
