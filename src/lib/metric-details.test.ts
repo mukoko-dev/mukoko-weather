@@ -105,6 +105,15 @@ describe("metric details", () => {
     expect(p.feelsLike).toBe(28);
   });
 
+  it("reads pressure at sea level for a place above it", () => {
+    const hourly = weather().hourly;
+    const [flat] = metricSeries(hourly, 0, NOW);
+    const [high] = metricSeries(hourly, 0, NOW, 1490);
+    // The same station value reads higher once reduced to sea level.
+    expect(high.pressure).toBeGreaterThan(flat.pressure);
+    expect(metricSeries(hourly, 0, NOW, 0)[0].pressure).toBe(flat.pressure);
+  });
+
   it("derives a dew point when the model does not supply one", () => {
     const [p] = metricSeries(weather().hourly, 0, NOW);
     expect(p.dewPoint).toBeGreaterThan(10);

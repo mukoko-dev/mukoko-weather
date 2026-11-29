@@ -730,6 +730,34 @@ describe("pressureInsight", () => {
     expect(r.trend).toBe("falling");
   });
 
+  it("reads a highland place at sea level, so the dial and the trend use the barometer's scale", () => {
+    // Harare: the feed says 859.6 hPa at the station (1,490 m); a sea-level
+    // barometer says about 1,016. The dial runs 960 to 1,050, so 860 was off it.
+    const p = fill(HOURS, 859.6);
+    p[11] = 860.5; // 3 h ago
+    p[17] = 858.7; // 3 h ahead
+    const w = {
+      ...makeWeather({
+        current: { surface_pressure: 859.6, temperature_2m: 25.9 },
+        hourly: { surface_pressure: p },
+      }),
+      elevation: 1490,
+    };
+    const r = pressureInsight(w, NOW);
+    expect(r.hPa).toBeGreaterThanOrEqual(1012);
+    expect(r.hPa).toBeLessThanOrEqual(1020);
+    // 1.8 hPa over 6 h at the station is a 2.1 hPa fall at sea level: falling.
+    expect(r.trend).toBe("falling");
+  });
+
+  it("leaves a place at sea level exactly as the feed gives it", () => {
+    const w = {
+      ...makeWeather({ current: { surface_pressure: 1013 } }),
+      elevation: 0,
+    };
+    expect(pressureInsight(w, NOW).hPa).toBe(1013);
+  });
+
   it("reports unavailable data", () => {
     const w = emptyWeather();
     const r = pressureInsight(

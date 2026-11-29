@@ -677,6 +677,12 @@ export function WeatherDashboard({
                                       weather.utc_offset_seconds
                                     }
                                     variant={skyCard ? "sky" : "card"}
+                                    now={{
+                                      temperature:
+                                        weather.current.temperature_2m,
+                                      weatherCode: weather.current.weather_code,
+                                      isDay: weather.current.is_day,
+                                    }}
                                     footer={<SeasonBadge season={season} />}
                                     heading={{
                                       headingId: "hourly-scroll-heading",

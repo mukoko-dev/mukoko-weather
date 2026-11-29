@@ -92,9 +92,10 @@ export function MetricDetailModal({
             data.hourly,
             resolveOffsetSeconds(data.utc_offset_seconds, now),
             now,
+            data.elevation,
           )
         : [],
-    [kind, data.hourly, data.utc_offset_seconds, now],
+    [kind, data.hourly, data.utc_offset_seconds, data.elevation, now],
   );
   const chart = kind ? METRIC_CHART[kind] : null;
   const uvDays = useMemo(
