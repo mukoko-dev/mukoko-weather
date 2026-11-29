@@ -520,7 +520,10 @@ export function heroReadings(
     readings.push({
       key: "uv",
       label: "UV",
-      value: String(Math.max(0, Math.round(current.uv_index))),
+      // One decimal, as the UV tile prints it (9.5, not 10): the card and the
+      // tile must show the same number. The band word is read from the raw
+      // value, the same one the tile reads.
+      value: String(Math.round(Math.max(0, current.uv_index) * 10) / 10),
       unit: uvLevel(current.uv_index).label,
     });
   }

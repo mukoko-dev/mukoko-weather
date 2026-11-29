@@ -6,6 +6,7 @@ import { weatherCodeToInfo, type HourlyWeather } from "@/lib/weather";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { SectionHeader } from "@/components/ui/section-header";
 import { useHydrated } from "@/lib/use-hydrated";
+import { withNowReading, type NowReading } from "@/lib/hourly-now";
 import {
   currentHourIndex,
   locationClockLabel,
@@ -33,6 +34,12 @@ interface Props {
   variant?: "sky" | "card";
   /** Quiet line at the foot of the card (the season). */
   footer?: ReactNode;
+  /**
+   * The current reading (the hero's numeral and sky). The first cell is
+   * labelled "Now", so it shows this, not the forecast for the hour: the
+   * hero and this strip then never name two different "now" temperatures.
+   */
+  now?: NowReading;
 }
 
 /**
@@ -47,6 +54,7 @@ export function HourlyScrollCards({
   heading,
   variant = "card",
   footer,
+  now,
 }: Props) {
   // The start of the strip is chosen from the current instant (`new Date()`)
   // read in the LOCATION's offset, which the server can't match at SSR time
@@ -99,11 +107,20 @@ export function HourlyScrollCards({
         >
           {hours.map((time, i) => {
             const idx = start + i;
-            const info = weatherCodeToInfo(hourly.weather_code[idx]);
-            const isDay = hourly.is_day[idx];
-            const temp = Math.round(hourly.temperature_2m[idx]);
-            const timeLabel =
-              hydrated && i === 0 ? "Now" : locationClockLabel(time, offset);
+            const isNow = hydrated && i === 0;
+            // The "Now" cell is the current reading (see `withNowReading`).
+            const cell = withNowReading(
+              {
+                temperature: hourly.temperature_2m[idx],
+                weatherCode: hourly.weather_code[idx],
+                isDay: hourly.is_day[idx],
+              },
+              isNow ? now : null,
+            );
+            const info = weatherCodeToInfo(cell.weatherCode);
+            const isDay = cell.isDay;
+            const temp = Math.round(cell.temperature);
+            const timeLabel = isNow ? "Now" : locationClockLabel(time, offset);
             return (
               <div
                 key={time}

@@ -69,8 +69,12 @@ describe("HourlyScrollCards — deterministic render (no #418)", () => {
     );
   });
 
-  it('only shows the "Now" label after hydration', () => {
-    expect(source).toMatch(/hydrated && i === 0\s*\?\s*"Now"/);
+  it('only shows the "Now" label (and the current reading in it) after hydration', () => {
+    // `isNow` is the one switch for both: before hydration the first cell is
+    // the series' own first hour, so the server and first client HTML match.
+    expect(source).toMatch(/const isNow = hydrated && i === 0/);
+    expect(source).toMatch(/isNow\s*\?\s*"Now"/);
+    expect(source).toMatch(/isNow \? now : null/);
   });
 
   it("is a client component (uses the browser clock)", () => {
@@ -151,5 +155,22 @@ describe("HourlyScrollCards — the sky card is findable by the backdrop", () =>
     expect(source).toContain(
       'data-sky-card={variant === "sky" ? "" : undefined}',
     );
+  });
+});
+
+describe('HourlyScrollCards — one "now" on the page', () => {
+  it("shows the current reading in the cell labelled Now, not the hour's forecast", () => {
+    expect(source).toContain("withNowReading");
+  });
+
+  it("the dashboard hands the strip the same current reading the hero shows", () => {
+    const dashboard = readFileSync(
+      resolve(__dirname, "../../app/[location]/WeatherDashboard.tsx"),
+      "utf-8",
+    );
+    expect(dashboard).toMatch(
+      /temperature:\s*weather\.current\.temperature_2m/,
+    );
+    expect(dashboard).toMatch(/weatherCode:\s*weather\.current\.weather_code/);
   });
 });

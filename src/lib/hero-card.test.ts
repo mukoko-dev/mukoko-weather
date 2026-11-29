@@ -11,7 +11,7 @@ import {
   heroSeriesStart,
   roundTemp,
 } from "./hero-card";
-import type { HourlyWeather } from "./weather";
+import { uvLevel, type HourlyWeather } from "./weather";
 
 /** Harare is UTC+2 all year. */
 const OFFSET = 7200;
@@ -426,8 +426,20 @@ describe("heroReadings", () => {
     });
     expect(readings[2]).toMatchObject({
       label: "UV",
-      value: "9",
+      value: "8.6",
       unit: "Very High",
+    });
+  });
+
+  it("prints the UV with the tile's precision: 9.5, not 10", () => {
+    expect(heroReadings({ uv_index: 9.5 })[0].value).toBe("9.5");
+    expect(heroReadings({ uv_index: 10.2 })[0].value).toBe("10.2");
+    // A whole UV has no ".0", as in the tile.
+    expect(heroReadings({ uv_index: 10 })[0].value).toBe("10");
+    // The band word is the raw value's, the same one the tile reads.
+    expect(heroReadings({ uv_index: 10.6 })[0]).toMatchObject({
+      value: "10.6",
+      unit: uvLevel(10.6).label,
     });
   });
 
