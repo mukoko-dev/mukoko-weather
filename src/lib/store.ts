@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { updatePreferences, initRxDBBridge, getDeviceId } from "./rxdb/bridge";
+import { trackEvent } from "./analytics";
 import {
   holdStorageForFirstScreen,
   isStorageHeld,
@@ -417,6 +418,8 @@ export const useAppStore = create<AppState>()((set) => ({
       }
       const next = [...state.savedLocations, slug];
       if (!_suppressRxDBWrites) updatePreferences({ savedLocations: next });
+      // Only a place that was really added: a duplicate or the cap returned above.
+      trackEvent("location_saved", { slug });
       return { savedLocations: next };
     }),
   removeLocation: (rawSlug) =>
@@ -432,6 +435,9 @@ export const useAppStore = create<AppState>()((set) => ({
           savedLocations: next,
           locationLabels: remainingLabels,
         });
+      // Only when something was removed: an unknown slug leaves the list as it was.
+      if (next.length !== state.savedLocations.length)
+        trackEvent("location_removed", { slug });
       return { savedLocations: next, locationLabels: remainingLabels };
     }),
   locationNames: {},

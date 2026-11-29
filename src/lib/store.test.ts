@@ -27,6 +27,8 @@ vi.mock("./rxdb/bridge", () => ({
   _resetBridge: vi.fn(),
 }));
 
+vi.mock("./analytics", () => ({ trackEvent: vi.fn() }));
+
 vi.mock("./rxdb/replication", () => ({
   startReplication: vi.fn().mockResolvedValue(undefined),
   stopReplication: vi.fn().mockResolvedValue(undefined),
@@ -246,6 +248,45 @@ describe("savedLocations", () => {
       c("bulawayo"),
       c("mutare"),
     ]);
+  });
+
+  it("fires location_saved once for a place that was really added", async () => {
+    const { trackEvent } = await import("./analytics");
+    vi.mocked(trackEvent).mockClear();
+    useAppStore.getState().saveLocation("bulawayo");
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith("location_saved", {
+      slug: c("bulawayo"),
+    });
+    // Already saved: no second event.
+    useAppStore.getState().saveLocation("bulawayo");
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it("fires no location_saved at the cap", async () => {
+    const { trackEvent } = await import("./analytics");
+    vi.mocked(trackEvent).mockClear();
+    useAppStore.setState({
+      savedLocations: Array.from(
+        { length: MAX_SAVED_LOCATIONS },
+        (_, i) => `loc-${i}`,
+      ),
+    });
+    useAppStore.getState().saveLocation("one-more");
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+
+  it("fires location_removed only when a place was removed", async () => {
+    const { trackEvent } = await import("./analytics");
+    vi.mocked(trackEvent).mockClear();
+    useAppStore.setState({ savedLocations: [c("harare"), c("bulawayo")] });
+    useAppStore.getState().removeLocation("bulawayo");
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith("location_removed", {
+      slug: c("bulawayo"),
+    });
+    useAppStore.getState().removeLocation("unknown");
+    expect(trackEvent).toHaveBeenCalledTimes(1);
   });
 
   it("saveLocation triggers RxDB persistence", async () => {
