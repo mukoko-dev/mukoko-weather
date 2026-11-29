@@ -147,34 +147,24 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(night).not.toBe(day);
   });
 
-  it("shows H:/L:/Feels as three wrapping parts", () => {
+  it("shows H:/L: as two wrapping parts, and no Feels (the Conditions tile has it)", () => {
     const html = render();
-    expect(html).toContain(
-      "<span>H:28°</span><span>L:13°</span><span>Feels 27°</span>",
-    );
+    expect(html).toContain("<span>H:28°</span><span>L:13°</span>");
+    expect(html).not.toContain("Feels");
     expect(html).toContain("flex-wrap");
   });
 
-  it("omits H/L when missing and Feels when missing, each on its own, never NaN or zero", () => {
+  it("omits H/L when missing, never NaN or zero", () => {
     const noDaily = render({}, { daily: undefined });
     expect(noDaily).not.toMatch(/H:/);
-    expect(noDaily).toContain("<span>Feels 27°</span>");
     expect(noDaily).not.toContain("NaN");
-    const noFeels = render({ apparent_temperature: Number.NaN });
-    expect(noFeels).toContain("<span>H:28°</span><span>L:13°</span>");
-    expect(noFeels).not.toContain("Feels 27");
-    expect(noFeels).not.toContain("NaN");
-    const neither = render(
-      { apparent_temperature: Number.NaN },
-      { daily: undefined },
-    );
-    expect(neither).not.toContain("tabular-nums text-[var(--sky-fg-dim)]");
+    // With no high and low there is no detail line at all.
+    expect(noDaily).not.toContain("tabular-nums text-[var(--sky-fg-dim)]");
   });
 
   it("prints a cold day with its minus signs", () => {
     const html = render({ temperature_2m: -3.2, apparent_temperature: -7.6 });
     expect(html).toContain('<span aria-hidden="true">-3°</span>');
-    expect(html).toContain("Feels -8°");
     expect(html).not.toContain("NaN");
   });
 
@@ -298,27 +288,25 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(html).toContain("uppercase");
   });
 
-  it("opens the data card under the sky: a labelled section with the first-paint strip, readings and the activities row last", () => {
+  it("opens the data card under the sky: a labelled section with the curve's reserved box and the activities row last", () => {
     const html = render({}, { hourly, utcOffsetSeconds: 7200 });
     const card = cardOf(html);
     expect(card).toContain('aria-labelledby="hero-card-heading"');
     expect(card).toContain(
-      '<h3 id="hero-card-heading" class="sr-only">Next hours and readings for Harare</h3>',
+      '<h3 id="hero-card-heading" class="sr-only">Temperature over the next 24 hours in Harare</h3>',
     );
-    // Before the clock: "Now" with the numeral's temperature, the other four
-    // hours hold their width, hidden.
-    expect(card).toContain(">Now<");
-    expect(card.match(/<li\b/g)).toHaveLength(5);
-    expect(card.match(/<li aria-hidden="true"/g)).toHaveLength(4);
-    // Feels / Wind / UV.
-    expect(card).toContain("<dt");
-    expect(card).toContain(">Feels<");
-    expect(card).toContain(">Wind<");
-    expect(card).toContain(">UV<");
-    expect(card).toContain(">High<");
+    // Before the clock the curve holds its height, hidden, so the card does
+    // not grow when it is drawn.
+    const box = card.search(/<svg[^>]*aria-hidden="true"/);
+    expect(box).toBeGreaterThan(-1);
+    // The hour strip and the Feels / Wind / UV readings are not here: the
+    // Conditions cards under the hero own them.
+    expect(card).not.toContain("<ol");
+    expect(card).not.toMatch(/<li[\s>]/);
+    expect(card).not.toContain("<dl");
     // The activities row is the last thing in the card.
     const row = card.indexOf("Add your activities");
-    expect(row).toBeGreaterThan(card.indexOf(">UV<"));
+    expect(row).toBeGreaterThan(box);
     expect(card.slice(row)).not.toMatch(/<(li|dl|dt|dd|ol|svg)\b/);
   });
 
@@ -332,39 +320,31 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(card).toContain('<span aria-hidden="true">→</span>');
   });
 
-  it("without an hourly forecast the hours and the curve are absent, not empty boxes, and the rest stays", () => {
+  it("without an hourly forecast the curve is absent, not an empty box, and the row stays", () => {
     const html = render();
     const card = cardOf(html);
     expect(card).not.toContain("<ol");
-    expect(card).not.toContain("<li");
+    expect(card).not.toMatch(/<li[\s>]/);
     expect(card).not.toMatch(/<svg[^>]*viewBox/);
-    expect(card).toContain(">Feels<");
     expect(card).toContain("Add your activities");
     expect(html).not.toContain("NaN");
     expect(html).not.toContain("undefined");
   });
 
-  it("leaves a reading out when the payload lacks it, and the whole row when it lacks all three", () => {
-    const some = cardOf(render({ wind_speed_10m: Number.NaN }));
-    expect(some).toContain(">Feels<");
-    expect(some).not.toContain(">Wind<");
-    const none = cardOf(
-      render({
-        apparent_temperature: Number.NaN,
-        wind_speed_10m: Number.NaN,
-        uv_index: Number.NaN,
-      }),
-    );
-    expect(none).not.toContain("<dl");
-    expect(none).not.toContain("NaN");
+  it("does not print Feels, Wind or UV, however complete the payload: the Conditions tiles own them", () => {
+    const card = cardOf(render());
+    for (const word of [">Feels<", ">Wind<", ">UV<", "Feels "]) {
+      expect(card).not.toContain(word);
+    }
+    expect(card).not.toContain("<dl");
+    expect(card).not.toContain("NaN");
   });
 
   it("is a surface made from the Mzizi tokens: card surface, line, radius, tabular figures, the floor's gaps", () => {
     const card = cardOf(render());
     expect(card).toContain("acacia");
-    expect(card).toContain("tabular-nums");
-    expect(card).toContain("rounded-[var(--radius-input)]");
-    expect(card).toContain("gap-[var(--gap-floor)]");
+    expect(card).toContain("pb-[var(--gap-floor)]");
+    expect(card).toContain("min-h-[var(--touch-target-min)]");
     expect(card).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|style=/);
   });
 });

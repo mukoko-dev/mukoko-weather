@@ -32,12 +32,22 @@ describe("WeatherDashboard — section ordering (Google Weather pattern)", () =>
     expect(source).toContain("`/${location.slug}/forecast`");
   });
 
-  it("renders the activity invitation before AISummary", () => {
-    const activityPos = source.indexOf('case "activityInvite"');
-    const aiPos = source.indexOf('label="ai-summary"');
-    expect(activityPos).toBeGreaterThan(-1);
-    expect(aiPos).toBeGreaterThan(-1);
-    expect(activityPos).toBeLessThan(aiPos);
+  it("has no activity-invitation section: the hero card's row is the page's one invitation", () => {
+    expect(source).not.toContain('case "activityInvite"');
+    expect(source).not.toContain("<ActivityInvite");
+  });
+
+  it("names the hourly strip for what it is, 'Next 24 hours', so 'Conditions' is the tiles' name alone", () => {
+    expect(source).toContain('title: "Next 24 hours"');
+    expect(source).not.toMatch(
+      /headingId: "hourly-scroll-heading",\s*title: "Conditions"/,
+    );
+  });
+
+  it("draws the Community lane only once activities are picked", () => {
+    expect(source).toMatch(
+      /case "communityLane":[\s\S]*?selectedActivities\.length === 0 \? null/,
+    );
   });
 
   it("renders AtmosphericSummary eagerly after CurrentConditions (not lazy)", () => {
@@ -117,11 +127,9 @@ describe("WeatherDashboard — activity advice sheet", () => {
     expect(source).not.toMatch(/<ActivityInsights\b/);
   });
 
-  it("shows only the small invitation, and only while nothing is selected", () => {
-    expect(source).toContain('case "activityInvite"');
-    expect(source).toMatch(
-      /selectedActivities\.length === 0 \? \([\s\S]*?<ActivityInvite \/>/,
-    );
+  it("does not mount the small invitation as a section (ActivityInsights keeps it for the sheet)", () => {
+    expect(source).not.toContain('case "activityInvite"');
+    expect(source).not.toContain("<ActivityInvite");
   });
 
   it("imports the sheet lazily and renders it only after a first open", () => {
@@ -278,11 +286,12 @@ describe("WeatherDashboard — layout control placement (bottom of page)", () =>
     expect(firstOpen).toBeGreaterThan(source.indexOf("</DndContext>"));
   });
 
-  it("renders the season pill as the Conditions card footer, not in the hero or above the grid", () => {
-    const hourlyIdx = source.indexOf("<HourlyScrollCards");
-    const footerIdx = source.indexOf("footer={<SeasonBadge");
-    expect(footerIdx).toBeGreaterThan(hourlyIdx);
-    expect(footerIdx).toBeLessThan(source.indexOf("<CurrentConditions"));
+  it("renders the season pill with the place's facts in the About card, not under the hourly strip, in the hero or above the grid", () => {
+    const aboutIdx = source.indexOf("About {location.name}");
+    const badgeIdx = source.indexOf("<SeasonBadge season={season}");
+    expect(aboutIdx).toBeGreaterThan(-1);
+    expect(badgeIdx).toBeGreaterThan(aboutIdx);
+    expect(source).not.toContain("footer={<SeasonBadge");
     expect(source).not.toMatch(/<div className="mb-3">\s*<SeasonBadge/);
   });
 

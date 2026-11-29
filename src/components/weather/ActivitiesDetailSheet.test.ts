@@ -98,9 +98,13 @@ describe("ActivityInsights split", () => {
     expect(invite).not.toMatch(
       /from "(chart\.js|react-chartjs-2|lucide-react)"/,
     );
-    expect(read("src/app/[location]/WeatherDashboard.tsx")).toContain(
+    // The location page does not mount the invitation any more: the hero
+    // card's "Add your activities" row is its one invitation. The advice
+    // sheet's empty state (ActivityInsights) still does, lazily.
+    expect(read("src/app/[location]/WeatherDashboard.tsx")).not.toContain(
       'from "@/components/weather/ActivityInvite"',
     );
+    expect(insights).toContain('from "./ActivityInvite"');
   });
 
   it("lets the host replace the Edit action", () => {

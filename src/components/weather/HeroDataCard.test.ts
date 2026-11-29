@@ -93,21 +93,18 @@ const farming: HeroActivityLine = {
 };
 
 describe("HeroDataCard — with the clock known", () => {
-  it("holds Now and the next four hours in the place's time, then the curve, the readings and the activities row", () => {
+  it("holds the curve, then the activities row: no hour strip and no readings row", () => {
     const html = render();
-    const hours = html.match(/<ol[\s\S]*?<\/ol>/)?.[0] ?? "";
-    expect(hours.match(/<li\b/g)).toHaveLength(5);
-    for (const label of [">Now<", ">15:00<", ">16:00<", ">17:00<", ">18:00<"]) {
-      expect(hours).toContain(label);
-    }
-    // "Now" is the numeral's temperature, not the series'.
-    expect(hours).toMatch(/>Now<\/span><span[^>]*>28°<\/span>/);
-    expect(hours).not.toContain("aria-hidden");
-    const order = ["<ol", "<svg", "<dl", "Add your activities"].map((token) =>
+    const order = ["<svg", "Add your activities"].map((token) =>
       html.indexOf(token),
     );
     expect(order.every((i) => i > -1)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    // The hour-by-hour strip is "Next 24 hours" (Conditions, under the hero)
+    // and Feels, Wind and UV are its tiles: the hero's card repeats neither.
+    expect(html).not.toContain("<ol");
+    expect(html).not.toMatch(/<li[\s>]/);
+    expect(html).not.toContain("<dl");
   });
 
   it("draws the curve with its sentence as the accessible name, a now dot and tick labels at the caption size token", () => {
@@ -124,37 +121,33 @@ describe("HeroDataCard — with the clock known", () => {
     expect(svg).not.toMatch(/NaN|undefined|Infinity/);
   });
 
-  it("shows Feels, Wind and UV with the band word", () => {
+  it("does not repeat Feels, Wind or UV: the Conditions tiles own them", () => {
     const html = render();
-    expect(html).toContain(">Feels<");
-    expect(html).toContain("<span>27°</span>");
-    expect(html).toContain("<span>12</span>");
-    expect(html).toContain(">km/h<");
-    expect(html).toContain("<span>9</span>");
-    expect(html).toContain(">Very High<");
+    for (const word of [">Feels<", ">Wind<", ">UV<", ">km/h<", ">Very High<"]) {
+      expect(html).not.toContain(word);
+    }
   });
 
   it("is a labelled section whose heading is screen-reader only", () => {
     const html = render();
     expect(html).toContain('aria-labelledby="hero-card-heading"');
     expect(html).toContain(
-      '<h3 id="hero-card-heading" class="sr-only">Next hours and readings for Harare</h3>',
+      '<h3 id="hero-card-heading" class="sr-only">Temperature over the next 24 hours in Harare</h3>',
     );
   });
 
-  it("with hourly data missing, shows no hours and no curve (not empty boxes) and keeps the readings and the row", () => {
+  it("with hourly data missing, shows no curve (not an empty box) and keeps the row", () => {
     for (const hourly of [undefined, hourlyOf([])]) {
       const html = render({ hourly });
       expect(html).not.toContain("<ol");
       expect(html).not.toMatch(/<svg[^>]*viewBox/);
       expect(html).not.toContain("<li");
-      expect(html).toContain(">Feels<");
       expect(html).toContain("Add your activities");
       expect(html).not.toMatch(/NaN|undefined/);
     }
   });
 
-  it("with an hourly forecast that ended before now, shows no hours and no curve rather than old hours as 'Now'", () => {
+  it("with an hourly forecast that ended before now, shows no curve rather than old hours as 'Now'", () => {
     const html = render({ hourly: hourlyOf(DAY, "2026-11-10T00:00") });
     expect(html).not.toContain("<ol");
     expect(html).not.toMatch(/<svg[^>]*viewBox/);
@@ -177,7 +170,6 @@ describe("HeroDataCard — with the clock known", () => {
       current: { ...current, temperature_2m: -4.2, apparent_temperature: -9 },
       hourly: cold,
     });
-    expect(html).toContain("<span>-9°</span>");
     expect(html).toContain("-4° now");
     expect(html).toContain("minus 4 degrees now at 14:00");
     expect(html).not.toMatch(/NaN|undefined/);
@@ -231,18 +223,13 @@ describe("HeroDataCard — source", () => {
   const card = read("HeroDataCard.tsx");
   const curve = read("HeroDayCurve.tsx");
 
-  it("opens the same place the activities invitation opens: My Weather, Activities tab", () => {
+  it("opens My Weather on the Activities tab: the page's one invitation to pick activities", () => {
     expect(card).toContain('openMyWeather("activities")');
-    expect(read("ActivityInvite.tsx")).toContain('openMyWeather("activities")');
   });
 
-  it("reads the shared helpers: no second copy of the hour slicing, the UV band or the wind format", () => {
-    expect(card).toContain("heroHourStrip(");
-    expect(card).toContain("heroReadings(");
+  it("reads the shared helpers: no second copy of the hour slicing", () => {
     expect(curve).toContain("heroDayCurve(");
     const lib = read("../../lib/hero-card.ts");
-    expect(lib).toContain("uvLevel(");
-    expect(lib).toContain("formatWindSpeed(");
     expect(lib).toContain("currentHourIndex(");
     expect(lib).toContain("locationClockLabel(");
     expect(card + curve).not.toMatch(/getHours|getUTCHours|toLocaleTimeString/);
@@ -271,8 +258,16 @@ describe("HeroDataCard — source", () => {
     expect(card).toContain("reserve={now === null && hasHourly}");
   });
 
-  it("reserves the strip's width before the clock with the first cell real", () => {
-    expect(card).toContain("strip === null");
-    expect(card).toContain("Array.from({ length: HERO_STRIP_HOURS }");
+  it("does not carry the hour strip or the readings (they are the Conditions cards')", () => {
+    for (const gone of [
+      "heroHourStrip",
+      "heroReadings",
+      "HERO_STRIP",
+      "HERO_READING",
+      "uvLevel",
+      "formatWindSpeed",
+    ]) {
+      expect(card).not.toContain(gone);
+    }
   });
 });

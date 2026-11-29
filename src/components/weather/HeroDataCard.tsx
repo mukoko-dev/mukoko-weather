@@ -2,24 +2,9 @@
 
 import { useMemo } from "react";
 import { useAppStore } from "@/lib/store";
-import {
-  HERO_STRIP_HOURS,
-  formatDegrees,
-  heroHourStrip,
-  heroReadings,
-} from "@/lib/hero-card";
 import type { CurrentWeather, HourlyWeather } from "@/lib/weather";
 import { HeroDayCurve, type HeroCurveSource } from "./HeroDayCurve";
-import {
-  HERO_CAPTION,
-  HERO_CARD_CLASS,
-  HERO_FIGURE,
-  HERO_READINGS_CLASS,
-  HERO_READING_CLASS,
-  HERO_ROW_CLASS,
-  HERO_STRIP_CELL_CLASS,
-  HERO_STRIP_CLASS,
-} from "./hero-card-classes";
+import { HERO_CARD_CLASS, HERO_ROW_CLASS } from "./hero-card-classes";
 
 /** The activity the visitor picked, as the hero's clause line reads it. */
 export interface HeroActivityLine {
@@ -45,11 +30,15 @@ interface Props {
 }
 
 /**
- * The hero's data card: the ONE surface under the open sky. It holds what you
- * scan or tap: the next five hours, the 24-hour curve, Feels / Wind / UV, and
- * the activities row last. Every part leaves itself out when its data is
- * missing, so the card is never an empty box; the sky above it carries the
- * place, the numeral, the condition and the outlook and is never a card.
+ * The hero's data card: the ONE surface under the open sky. It holds the
+ * 24-hour curve and, last, the activities row. Every part leaves itself out
+ * when its data is missing, so the card is never an empty box; the sky above
+ * it carries the place, the numeral, the condition, the high and low and the
+ * outlook and is never a card.
+ *
+ * It does not repeat what the Conditions cards below it own: the hour-by-hour
+ * strip ("Next 24 hours") and Feels, Wind and UV (the tiles). A fact is on the
+ * first screen once, so no two numbers on it can disagree.
  */
 export function HeroDataCard({
   current,
@@ -62,14 +51,8 @@ export function HeroDataCard({
 }: Props) {
   const hasHourly = Boolean(hourly?.time?.length);
   const nowTemperature = current.temperature_2m;
-  const nowKnown = Number.isFinite(nowTemperature);
 
   // null = the place's clock is not known yet (before mount).
-  const strip = useMemo(
-    () =>
-      now ? heroHourStrip(hourly, now, utcOffsetSeconds, nowTemperature) : null,
-    [now, hourly, utcOffsetSeconds, nowTemperature],
-  );
   const curveSource = useMemo<HeroCurveSource | null>(
     () =>
       now
@@ -77,7 +60,6 @@ export function HeroDataCard({
         : null,
     [now, hourly, utcOffsetSeconds, nowTemperature],
   );
-  const readings = heroReadings(current);
 
   return (
     <section
@@ -86,72 +68,10 @@ export function HeroDataCard({
       className={HERO_CARD_CLASS}
     >
       <h3 id="hero-card-heading" className="sr-only">
-        Next hours and readings for {placeName}
+        Temperature over the next 24 hours in {placeName}
       </h3>
 
-      {/* The next hours. Before the clock is known the first cell ("Now",
-          the numeral's own temperature) is real and the rest hold their
-          width, so nothing moves when the hours arrive. */}
-      {strip === null
-        ? hasHourly &&
-          nowKnown && (
-            <ol className={HERO_STRIP_CLASS}>
-              {Array.from({ length: HERO_STRIP_HOURS }, (_, i) => (
-                <li
-                  key={i}
-                  aria-hidden={i === 0 ? undefined : true}
-                  className={HERO_STRIP_CELL_CLASS}
-                >
-                  <span className={`block text-text-secondary ${HERO_CAPTION}`}>
-                    {i === 0 ? "Now" : <>&nbsp;</>}
-                  </span>
-                  <span className={`block ${HERO_FIGURE}`}>
-                    {i === 0 ? formatDegrees(nowTemperature) : <>&nbsp;</>}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )
-        : strip.length > 0 && (
-            <ol className={HERO_STRIP_CLASS}>
-              {strip.map((hour) => (
-                <li key={hour.time} className={HERO_STRIP_CELL_CLASS}>
-                  <span className={`block text-text-secondary ${HERO_CAPTION}`}>
-                    {hour.label}
-                  </span>
-                  <span className={`block ${HERO_FIGURE}`}>
-                    {formatDegrees(hour.temperature)}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-
       <HeroDayCurve source={curveSource} reserve={now === null && hasHourly} />
-
-      {readings.length > 0 && (
-        <dl className={HERO_READINGS_CLASS}>
-          {readings.map((reading) => (
-            <div key={reading.key} className={HERO_READING_CLASS}>
-              <dt className={`text-text-secondary ${HERO_CAPTION}`}>
-                {reading.label}
-              </dt>
-              <dd
-                className={`flex flex-wrap items-baseline gap-x-1 ${HERO_FIGURE}`}
-              >
-                <span>{reading.value}</span>
-                {reading.unit && (
-                  <span
-                    className={`font-normal text-text-secondary ${HERO_CAPTION}`}
-                  >
-                    {reading.unit}
-                  </span>
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
 
       <ActivitiesRow hasSelection={hasSelection} activityLine={activityLine} />
     </section>

@@ -105,8 +105,9 @@ describe('CurrentConditions — open sky (the owner-approved "open sky with a da
     expect(source).toContain("flex-wrap");
   });
 
-  it("adds the H / L / Feels line and the one-sentence outlook to the sky, through the shared helpers", () => {
-    expect(source).toContain("formatFeelsLike(current.apparent_temperature)");
+  it("adds the H / L line and the one-sentence outlook to the sky, through the shared helpers; Feels like is the Conditions tile's, not printed here", () => {
+    expect(source).not.toContain("formatFeelsLike");
+    expect(source).not.toContain("apparent_temperature");
     expect(source).toContain("heroOutlook(hourly, now, utcOffsetSeconds)");
     // Held at two lines until the client clock is known, so the card below
     // does not move when the sentence arrives.

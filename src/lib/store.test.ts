@@ -721,7 +721,6 @@ describe("sectionOrder", () => {
     expect(sectionOrder).toContain("hourlyScroll");
     expect(sectionOrder).toContain("current");
     expect(sectionOrder).toContain("atmospheric");
-    expect(sectionOrder).toContain("activityInvite");
     expect(sectionOrder).toContain("aiSummary");
     expect(sectionOrder.length).toBeGreaterThan(5);
   });
@@ -780,7 +779,6 @@ describe("sectionOrder", () => {
       "communityLane",
       "atmospheric",
       "reports",
-      "activityInvite",
       "agriculture",
       "aiSummary",
       "aiChat",
@@ -810,7 +808,6 @@ describe("mergeSectionOrder (Bug 2 — union stored order with defaults)", () =>
       "communityLane",
       "atmospheric",
       "reports",
-      "activityInvite",
       "agriculture",
       "aiSummary",
       "aiChat",
@@ -877,11 +874,12 @@ describe("mergeSectionOrder (Bug 2 — union stored order with defaults)", () =>
 });
 
 describe("mergeSectionOrder — the retired activityInsights section", () => {
-  // The long "My Activities" section moved into the Community lane's sheet.
-  // A layout saved before that (localStorage or a synced copy) still lists
-  // its old id; it must be ignored without a crash or a gap, and the small
-  // invitation must appear at its default place.
-  it("drops a stored activityInsights and slots activityInvite in at its default position", () => {
+  // The long "My Activities" section moved into the Community lane's sheet,
+  // and the small invitation section was retired after it (the hero card's
+  // row is the page's one invitation). A layout saved before either (local
+  // storage or a synced copy) still lists those ids; they must be ignored
+  // without a crash or a gap.
+  it("drops a stored activityInsights and activityInvite without a gap", () => {
     const stored = [
       "current",
       "hourlyScroll",
@@ -889,6 +887,7 @@ describe("mergeSectionOrder — the retired activityInsights section", () => {
       "atmospheric",
       "reports",
       "activityInsights",
+      "activityInvite",
       "agriculture",
       "aiSummary",
       "aiChat",
@@ -896,6 +895,7 @@ describe("mergeSectionOrder — the retired activityInsights section", () => {
     ];
     const merged = mergeSectionOrder(stored);
     expect(merged).not.toContain("activityInsights");
+    expect(merged).not.toContain("activityInvite");
     expect(merged).toEqual([...DEFAULT_SECTION_ORDER]);
   });
 
@@ -932,7 +932,7 @@ describe("mergeSectionOrder — the retired activityInsights section", () => {
       expect(() => useAppStore.getState().hydrateSectionOrder()).not.toThrow();
       const order = useAppStore.getState().sectionOrder;
       expect(order).not.toContain("activityInsights");
-      expect(order).toContain("activityInvite");
+      expect(order).not.toContain("activityInvite");
       expect(JSON.parse(store.get("mukoko-section-order")!)).toEqual(order);
     } finally {
       vi.unstubAllGlobals();
@@ -955,11 +955,14 @@ describe("selectedForecastModel", () => {
 });
 
 describe("sectionOrder — Community Lane placement", () => {
-  it("places the community lane right after the hourly strip, before the activity invitation", () => {
+  it("places the community lane right after the hourly strip", () => {
     const order = [...DEFAULT_SECTION_ORDER] as string[];
     const lane = order.indexOf("communityLane");
     expect(lane).toBe(order.indexOf("hourlyScroll") + 1);
-    expect(lane).toBeLessThan(order.indexOf("activityInvite"));
+  });
+
+  it("has no activity-invitation section: the hero card's row is the page's one invitation", () => {
+    expect(DEFAULT_SECTION_ORDER).not.toContain("activityInvite");
   });
 });
 
