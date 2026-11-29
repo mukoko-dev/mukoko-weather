@@ -81,12 +81,6 @@
       "phase": "3"
     },
     {
-      "pattern": "/api/db-init",
-      "next_file": "src/app/api/db-init/route.ts",
-      "status": "not_migrated",
-      "phase": "3"
-    },
-    {
       "pattern": "/api/devices",
       "next_file": "src/app/api/devices/route.ts",
       "status": "not_migrated",
