@@ -30,6 +30,18 @@
 
 import { workerUrl, type WorkerRoute } from "../weather-api";
 
+/**
+ * The batch size of the preferences PULL. RxDB ends a pull round only when a
+ * batch comes back SMALLER than this, and asks again at once when it is exactly
+ * as big (`downstreamResyncOnce` in replication-protocol/downstream.js). The
+ * device profile is ONE document, so the handler returns at most one: with a
+ * batch size of 1 that is a "full batch" every time and the pull repeated for as
+ * long as the tab was open (measured on the live site, 2026-11-30: about three
+ * `GET /v1/devices/{id}` a second, 173 in a minute; #639). Anything above 1
+ * ends the round after one read.
+ */
+export const PREFS_PULL_BATCH_SIZE = 100;
+
 export const DEVICE_SYNC_BACKOFF_BASE_MS = 30_000;
 export const DEVICE_SYNC_BACKOFF_MAX_MS = 15 * 60_000;
 /** Ceiling for one request to the Worker. */
