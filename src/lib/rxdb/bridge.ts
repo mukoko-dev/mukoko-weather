@@ -54,6 +54,8 @@ function generateDeviceId(): string {
 }
 
 let _deviceId: string | null = null;
+/** This page session generated the id (it was not in storage). */
+let _deviceIdMinted = false;
 
 /**
  * Get or create the device ID. Stored in localStorage for cross-session persistence,
@@ -72,11 +74,21 @@ export function getDeviceId(): string {
 
   const id = generateDeviceId();
   _deviceId = id;
+  _deviceIdMinted = true;
 
   if (typeof localStorage !== "undefined") {
     localStorage.setItem(LEGACY_DEVICE_ID_KEY, id);
   }
   return id;
+}
+
+/**
+ * True when THIS page session generated the device id. No profile can exist on
+ * the Worker for an id that did not exist a moment ago, so the profile client
+ * creates it first instead of asking (a GET that can only answer 404).
+ */
+export function deviceIdWasMintedThisSession(): boolean {
+  return _deviceIdMinted;
 }
 
 // ---------------------------------------------------------------------------
@@ -386,4 +398,5 @@ export function _resetBridge(): void {
     _subscription = null;
   }
   _deviceId = null;
+  _deviceIdMinted = false;
 }

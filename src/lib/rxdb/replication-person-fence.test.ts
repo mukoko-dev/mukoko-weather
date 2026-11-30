@@ -30,7 +30,10 @@ vi.mock("./collections", () => ({
   }),
   suitabilityRulesCollection: async () => null,
 }));
-vi.mock("./bridge", () => ({ getDeviceId: () => "device-1" }));
+vi.mock("./bridge", () => ({
+  getDeviceId: () => "device-1",
+  deviceIdWasMintedThisSession: () => false,
+}));
 vi.mock("../weather-api", () => ({
   fetchWorker: async () => new Response("", { status: 404 }),
 }));

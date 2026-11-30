@@ -48,7 +48,11 @@ const json = (status: number, body: unknown = {}) =>
     headers: { "Content-Type": "application/json" },
   });
 
-function client(fetcher: typeof fetch, clock = { t: 1_000_000 }) {
+function client(
+  fetcher: typeof fetch,
+  clock = { t: 1_000_000 },
+  isNewDevice = false,
+) {
   return {
     clock,
     c: createDeviceProfileClient({
@@ -56,9 +60,82 @@ function client(fetcher: typeof fetch, clock = { t: 1_000_000 }) {
       fetcher,
       now: () => clock.t,
       localPrefs: async () => PREFS,
+      isNewDevice,
     }),
   };
 }
+
+describe("device profile sync: an id this session just generated", () => {
+  it("pull: creates the profile first and sends no GET that could only answer 404", async () => {
+    const w = fakeWorker((call) =>
+      call.method === "POST"
+        ? json(201, { deviceId: ID })
+        : json(200, { preferences: { theme: "dark" } }),
+    );
+    const { c } = client(w.fetcher, undefined, true);
+
+    expect(await c.pull()).toBeNull(); // the server now equals this device
+    expect(w.calls.map((x) => x.method)).toEqual(["POST"]);
+    expect(w.calls[0].body).toEqual({ deviceId: ID, preferences: PREFS });
+
+    // Once it exists, the next pull is a plain read.
+    const next = await c.pull();
+    expect(w.calls.map((x) => x.method)).toEqual(["POST", "GET"]);
+    expect(next).toEqual({ preferences: { theme: "dark" } });
+  });
+
+  it("push: the first push is the create, carrying the preferences, with no PATCH; the next is a PATCH", async () => {
+    const w = fakeWorker((call) =>
+      call.method === "POST" ? json(201, { deviceId: ID }) : json(200),
+    );
+    const { c } = client(w.fetcher, undefined, true);
+
+    await c.push(PREFS);
+    expect(w.calls.map((x) => x.method)).toEqual(["POST"]);
+    expect(w.calls[0].body).toEqual({ deviceId: ID, preferences: PREFS });
+
+    await c.push(PREFS);
+    expect(w.calls.map((x) => x.method)).toEqual(["POST", "PATCH"]);
+  });
+
+  it("a push and a pull that start together share one create", async () => {
+    const w = fakeWorker((call) =>
+      call.method === "POST" ? json(201, { deviceId: ID }) : json(200),
+    );
+    const { c } = client(w.fetcher, undefined, true);
+
+    await Promise.all([c.pull(), c.push(PREFS)]);
+    expect(w.calls.filter((x) => x.method === "POST")).toHaveLength(1);
+    expect(w.calls.filter((x) => x.method !== "POST")).toHaveLength(0);
+  });
+
+  it("a create that fails (500) backs off, then tries the create again, never a GET", async () => {
+    let creates = 0;
+    const w = fakeWorker((call) => {
+      if (call.method === "POST") {
+        creates += 1;
+        return creates === 1 ? json(500) : json(201, { deviceId: ID });
+      }
+      return json(200, { preferences: { theme: "dark" } });
+    });
+    const { c, clock } = client(w.fetcher, undefined, true);
+
+    expect(await c.pull()).toBeNull();
+    expect(await c.pull()).toBeNull(); // backing off: nothing is sent
+    expect(w.calls.map((x) => x.method)).toEqual(["POST"]);
+
+    clock.t += DEVICE_SYNC_BACKOFF_BASE_MS + 1;
+    expect(await c.pull()).toBeNull();
+    expect(w.calls.map((x) => x.method)).toEqual(["POST", "POST"]);
+  });
+
+  it("an id that already existed still reads first (nothing changes for it)", async () => {
+    const w = fakeWorker(() => json(200, { preferences: { theme: "dark" } }));
+    const { c } = client(w.fetcher, undefined, false);
+    await c.pull();
+    expect(w.calls.map((x) => x.method)).toEqual(["GET"]);
+  });
+});
 
 describe("device profile sync: a profile the Worker does not hold", () => {
   it("pull: a 404 creates the profile once with the caller's deviceId and the local preferences", async () => {
