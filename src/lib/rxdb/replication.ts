@@ -22,6 +22,7 @@ import { deviceIdWasMintedThisSession, getDeviceId } from "./bridge";
 import { isPersonSyncActive } from "../person-preferences-state";
 import {
   createDeviceProfileClient,
+  PREFS_PULL_BATCH_SIZE,
   type DevicePrefsBody,
 } from "./device-profile";
 import type { PreferencesDocType } from "./schemas";
@@ -151,7 +152,9 @@ async function startPrefsReplication(): Promise<void> {
           return { documents: [], checkpoint: null };
         }
       },
-      batchSize: 1,
+      // More than the one document the handler returns, so a round ends after
+      // one read instead of repeating (see PREFS_PULL_BATCH_SIZE).
+      batchSize: PREFS_PULL_BATCH_SIZE,
       // Polling-only replication — no real-time stream. RxDB requires the
       // stream$ property to exist; EMPTY (completes immediately) satisfies
       // the Observable contract without the unsafe `as never` cast.

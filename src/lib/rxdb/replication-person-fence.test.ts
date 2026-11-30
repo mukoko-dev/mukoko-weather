@@ -50,6 +50,7 @@ const serverProfile = vi.hoisted(() => ({
   },
 }));
 vi.mock("./device-profile", () => ({
+  PREFS_PULL_BATCH_SIZE: 100,
   createDeviceProfileClient: () => ({
     push: async () => undefined,
     pull: async () => serverProfile,
