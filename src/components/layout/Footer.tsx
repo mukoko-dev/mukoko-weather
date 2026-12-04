@@ -156,7 +156,7 @@ export function SiteFooter() {
           <div className={col}>
             <p className={heading}>Ecosystem</p>
             <a
-              href="https://nyuchi.com"
+              href="https://www.nyuchi.com"
               target="_blank"
               rel="noopener noreferrer"
               className={link}
@@ -235,7 +235,7 @@ export function SiteFooter() {
           <p className="text-base text-text-tertiary">
             &copy; {year} Mukoko Africa — a division of{" "}
             <a
-              href="https://nyuchi.com"
+              href="https://www.nyuchi.com"
               target="_blank"
               rel="noopener noreferrer"
               className="dik-dik transition-colors hover:text-text-secondary"

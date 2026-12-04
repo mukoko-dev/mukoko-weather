@@ -291,7 +291,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 Licensed under the [MIT Licence](LICENSE).
 
 **Mukoko Weather** is a product of **Mukoko Africa**, a division of **Nyuchi
-Africa (PVT) Ltd**. Developed by [Nyuchi Web Services](https://nyuchi.com).
+Africa (PVT) Ltd**. Developed by [Nyuchi Web Services](https://www.nyuchi.com).
 
 - **Issues:** [GitHub Issues](https://github.com/nyuchi/mukoko-weather/issues)
 - **Support:** [support@mukoko.com](mailto:support@mukoko.com) · **General:** [hi@mukoko.com](mailto:hi@mukoko.com) · **Legal:** [legal@nyuchi.com](mailto:legal@nyuchi.com)

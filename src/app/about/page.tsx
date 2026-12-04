@@ -76,7 +76,7 @@ export default function AboutPage() {
               product of{" "}
               <strong className="text-text-primary">Mukoko Africa</strong>, a
               division of{" "}
-              <a href="https://nyuchi.com" className="sunbird" rel="noopener">
+              <a href="https://www.nyuchi.com" className="sunbird" rel="noopener">
                 Nyuchi Africa (PVT) Ltd
               </a>
               .

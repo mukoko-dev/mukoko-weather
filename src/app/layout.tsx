@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     "mukoko weather",
     "Nyuchi Africa",
   ],
-  authors: [{ name: "Nyuchi Web Services", url: "https://nyuchi.com" }],
+  authors: [{ name: "Nyuchi Web Services", url: "https://www.nyuchi.com" }],
   creator: "Mukoko Africa",
   publisher: "Nyuchi Africa (PVT) Ltd",
   alternates: {
