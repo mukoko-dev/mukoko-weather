@@ -79,7 +79,11 @@ const FOOTER_SECTIONS = [
   {
     title: "Company",
     links: [
-      { label: "Nyuchi Africa", href: "https://www.nyuchi.com", external: true },
+      {
+        label: "Nyuchi Africa",
+        href: "https://www.nyuchi.com",
+        external: true,
+      },
       { label: "Support", href: "mailto:support@mukoko.com" },
       {
         label: "Privacy",
