@@ -121,6 +121,13 @@ describe("analytics", () => {
         alert_kind_toggled: { kind: "frost", enabled: true },
         alert_report_started: { kind: "flooding" },
         modal_opened: { modal: "weather-report" },
+        metric_detail_opened: { metric: "uv" },
+        hourly_scrolled: {},
+        forecast_opened: { source: "week_ahead" },
+        activities_invite_clicked: { source: "hero" },
+        push_enabled: { granted: true },
+        push_disabled: {},
+        share: { surface: "place" },
       };
 
       for (const [name, props] of Object.entries(events)) {

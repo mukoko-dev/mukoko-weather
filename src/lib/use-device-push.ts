@@ -10,6 +10,7 @@ import {
   type PushRowInput,
 } from "./notification-delivery";
 import { recordPermission } from "./device-state";
+import { trackEvent } from "./analytics";
 import {
   detectEnv,
   disablePush,
@@ -92,6 +93,7 @@ export function useDevicePush(): {
         if (result === "disabled" || result === "not-subscribed") {
           setSubscribed(false);
         }
+        if (result === "disabled") trackEvent("push_disabled", {});
         finish(result === "error" ? "error" : result);
       });
       return;
@@ -105,6 +107,11 @@ export function useDevicePush(): {
       const outcome = permissionToRecord(result);
       if (outcome) recordPermission("notifications", outcome);
       if (result === "enabled") setSubscribed(true);
+      // Only an answer is counted: a closed prompt, an iOS tab that must be
+      // added to the Home Screen first and an error are not a choice.
+      if (result === "enabled" || result === "denied") {
+        trackEvent("push_enabled", { granted: result === "enabled" });
+      }
       // The permission may have changed: read the browser again.
       setRecheck((n) => n + 1);
       finish(result);

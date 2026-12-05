@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppStore } from "@/lib/store";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * A quiet, in-context invitation to pick activities. This replaced the old
@@ -25,7 +26,10 @@ export function ActivityInvite() {
       </p>
       <button
         type="button"
-        onClick={() => openMyWeather("activities")}
+        onClick={() => {
+          trackEvent("activities_invite_clicked", { source: "card" });
+          openMyWeather("activities");
+        }}
         className="impala-sm mt-3"
       >
         Choose activities

@@ -14,6 +14,7 @@
  */
 
 import { sanitizeEventProps } from "./location-privacy";
+import type { MetricKind } from "./metric-details";
 
 // ── Type-safe event definitions ─────────────────────────────────────────────
 
@@ -70,6 +71,26 @@ export type AnalyticsEvents = {
       | "activities"
       | "notifications";
   };
+  /** A Conditions tile opened its detail sheet (#366) */
+  metric_detail_opened: { metric: MetricKind | "air_quality" };
+  /** The hourly strip was scrolled sideways (once each time it is on screen) */
+  hourly_scrolled: Record<string, never>;
+  /** A forecast card's link to the full forecast was followed */
+  forecast_opened: { source: "week_ahead" | "hourly" };
+  /** The invitation to pick activities was tapped */
+  activities_invite_clicked: { source: "hero" | "card" };
+  /**
+   * The browser answered the request to turn alerts on (#289): `granted` is
+   * false when the person blocked it. Shared name and shape with #438.
+   */
+  push_enabled: { granted: boolean };
+  /** Alerts were turned off on this device */
+  push_disabled: Record<string, never>;
+  /**
+   * The Share control was tapped (the sheet can still be dismissed, so this is
+   * intent, not a completed share). Shared name and shape with #438.
+   */
+  share: { surface: "place" | "forecast" | "app" };
 };
 
 // ── Core tracking function ──────────────────────────────────────────────────

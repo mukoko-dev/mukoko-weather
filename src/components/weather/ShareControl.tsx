@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ShareIcon } from "@/lib/weather-icons";
+import { trackEvent, type AnalyticsEvents } from "@/lib/analytics";
 import type { SkyHeroPlace } from "@/lib/sky-hero";
 
 const BASE_URL = "https://weather.mukoko.com";
@@ -64,6 +65,18 @@ export function buildShareData(
   return { title: page.title || SITE_TITLE, url: address };
 }
 
+/**
+ * What was shared, as the event names it: the place's forecast page, the
+ * place's page, or any other page of the app. By path, never by place.
+ */
+export function shareSurface(
+  place: SkyHeroPlace | null | undefined,
+  pathname: string,
+): AnalyticsEvents["share"]["surface"] {
+  if (!place) return "app";
+  return /\/forecast\/?$/.test(pathname) ? "forecast" : "place";
+}
+
 interface Props {
   /** The place on screen, if any. Without one the control shares the page. */
   place?: SkyHeroPlace | null;
@@ -93,6 +106,9 @@ export function ShareControl({ place }: Props) {
   }, [copyFailed]);
 
   function handleShare() {
+    trackEvent("share", {
+      surface: shareSurface(place, window.location.pathname),
+    });
     const shareData = buildShareData(place, {
       href: window.location.href,
       title: document.title,

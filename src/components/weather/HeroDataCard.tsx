@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useAppStore } from "@/lib/store";
+import { trackEvent } from "@/lib/analytics";
 import type { CurrentWeather, HourlyWeather } from "@/lib/weather";
 import { HeroDayCurve, type HeroCurveSource } from "./HeroDayCurve";
 import { HERO_CARD_CLASS, HERO_ROW_CLASS } from "./hero-card-classes";
@@ -112,7 +113,10 @@ function ActivitiesRow({
   return (
     <button
       type="button"
-      onClick={() => openMyWeather("activities")}
+      onClick={() => {
+        trackEvent("activities_invite_clicked", { source: "hero" });
+        openMyWeather("activities");
+      }}
       className={`${row} justify-between text-left hover:text-primary`}
     >
       <span>Add your activities</span>

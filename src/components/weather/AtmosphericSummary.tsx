@@ -22,6 +22,7 @@ import {
   wallClockMs,
 } from "@/lib/location-time";
 import { SectionHeader } from "@/components/ui/section-header";
+import { trackEvent } from "@/lib/analytics";
 import { CardHitArea } from "@/components/ui/card-hit-area";
 import { LazySection } from "./LazySection";
 import { ChartErrorBoundary } from "./ChartErrorBoundary";
@@ -145,7 +146,15 @@ export function EdgeTile({
   detailLabel?: string;
   onOpenDetail?: () => void;
 }) {
-  const open = metric && onOpen ? () => onOpen(metric) : onOpenDetail;
+  // Every tile opens through here, so this is the one place a detail view is
+  // counted (the air-quality tile has no MetricKind, hence its own name).
+  const opener = metric && onOpen ? () => onOpen(metric) : onOpenDetail;
+  const open = opener
+    ? () => {
+        trackEvent("metric_detail_opened", { metric: metric ?? "air_quality" });
+        opener();
+      }
+    : undefined;
   const label = metric ? `${METRIC_TITLES[metric]} details` : detailLabel;
   const interactive = Boolean(open && label);
   return (
