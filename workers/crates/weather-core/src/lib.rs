@@ -65,6 +65,7 @@ pub mod station_latest;
 pub mod station_service;
 pub mod status;
 pub mod tiles;
+pub mod verification;
 pub mod weatherkit;
 pub mod web;
 pub mod wmo;
