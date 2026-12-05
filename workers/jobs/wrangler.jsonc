@@ -2,7 +2,8 @@
 // No route and no workers.dev address. Cron Triggers only plan; each plan
 // goes on the `weather-jobs` queue and the consumer below does the work.
 //
-// No secrets. Vars: WARM_PLACES, RETENTION_DAYS, RAW_RETENTION_DAYS.
+// No secrets. Vars: WARM_PLACES, RETENTION_DAYS, RAW_RETENTION_DAYS,
+// VERIFY_ENABLED.
 // OWNER: replace the placeholder D1 id (the same database as
 // forecast/wrangler.jsonc), and create the queues (workers/README.md,
 // "Owner steps"). Deploy after mukoko-weather-forecast.
@@ -27,8 +28,13 @@
       "*/15 * * * *",
       // Place history: 23:30 in Harare, one place_daily row per seed place.
       "30 21 * * *",
-      // Maintenance: station_daily rollup, retention to R2, raw cleanup.
+      // Maintenance: station_daily rollup, retention to R2, raw cleanup, and
+      // the METAR pairing of the forecast verification (#634).
       "15 2 * * *",
+      // Forecast verification (#634): the forecast for 18 airports at the 00Z
+      // and 12Z slots. 36 forecast calls a day. Plans nothing while
+      // VERIFY_ENABLED is not "true".
+      "5 0,12 * * *",
     ],
   },
   "vars": {
@@ -38,6 +44,9 @@
     "RETENTION_DAYS": "90",
     // Raw uploads in R2 (raw/YYYY/MM/DD/) older than this are deleted.
     "RAW_RETENTION_DAYS": "365",
+    // Forecast verification (#634). Off until the owner has applied D1
+    // migration 0004_forecast_verification.sql; then set to "true".
+    "VERIFY_ENABLED": "false",
   },
   "services": [{ "binding": "FORECAST", "service": "mukoko-weather-forecast" }],
   "d1_databases": [

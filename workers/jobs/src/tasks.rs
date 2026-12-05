@@ -1,12 +1,21 @@
 //! What each queued job does.
 
+use std::time::Duration;
+
+use chrono::{DateTime, Utc};
 use serde_json::Value;
+use weather_core::aviation::decode_awc_metars;
 use weather_core::jobs::{
     archive_key, day_bounds_ms, parse_date, place_daily_row, Job, ARCHIVE_ROWS_PER_MESSAGE,
 };
 use weather_core::places::resolve_seed;
+use weather_core::verification::{
+    awc_history_url, history_hours, observe, slot_is_fresh, snapshots, verification_airport,
+    GIVE_UP_AFTER_HOURS, PAIR_AFTER_MIN,
+};
 use weather_core::Place;
-use weather_edge::{now, now_ms, service};
+use weather_edge::{get_with_timeout, now, now_ms, service, FetchError};
+use worker::wasm_bindgen::JsValue;
 use worker::{console_log, D1PreparedStatement, Env, Error, Response, Result};
 
 use crate::{enqueue, DB, FORECAST, RAW_BUCKET};
@@ -23,6 +32,8 @@ pub fn kind(job: &Job) -> &'static str {
         Job::Archive { .. } => "archive",
         Job::RawCleanup { .. } => "raw_cleanup",
         Job::RateEvents { .. } => "rate_events",
+        Job::VerifyForecast { .. } => "verify_forecast",
+        Job::VerifyObserve { .. } => "verify_observe",
     }
 }
 
@@ -34,6 +45,8 @@ pub async fn run(env: &Env, job: &Job) -> Result<()> {
         Job::Archive { cutoff_ms } => archive(env, *cutoff_ms).await,
         Job::RawCleanup { prefix } => raw_cleanup(env, prefix).await,
         Job::RateEvents { before_ms } => rate_events(env, *before_ms).await,
+        Job::VerifyForecast { icaos, issued_ms } => verify_forecast(env, icaos, *issued_ms).await,
+        Job::VerifyObserve { icaos } => verify_observe(env, icaos).await,
     }
 }
 
@@ -250,5 +263,187 @@ async fn rate_events(env: &Env, before_ms: i64) -> Result<()> {
         .bind(&[(before_ms as f64).into()])?
         .run()
         .await?;
+    Ok(())
+}
+
+/// A number for a D1 bind: `NULL` when there is none. (`undefined`, which is
+/// what an `Option` converts to, is not a type D1 accepts.)
+fn num(v: Option<f64>) -> JsValue {
+    v.map_or(JsValue::NULL, JsValue::from)
+}
+
+fn from_ms(ms: f64) -> Option<DateTime<Utc>> {
+    DateTime::from_timestamp_millis(ms as i64)
+}
+
+/// Record the forecast for each airport at the 00Z or 12Z slot (#634). The
+/// first forecast recorded for a slot stays: a retry never replaces it with a
+/// later one. Retried only when nothing could be recorded.
+async fn verify_forecast(env: &Env, icaos: &[String], issued_ms: i64) -> Result<()> {
+    let Some(issued) = DateTime::from_timestamp_millis(issued_ms) else {
+        return Ok(());
+    };
+    if !slot_is_fresh(issued, now()) {
+        // A queue that backed up for hours would read a forecast that is not
+        // the one a person had at the slot, and label it with the slot's lead.
+        console_log!("jobs: verify forecast skipped, the slot is stale");
+        return Ok(());
+    }
+    let db = env.d1(DB)?;
+    let mut statements: Vec<D1PreparedStatement> = Vec::new();
+    let mut asked = 0;
+    for icao in icaos {
+        let Some(airport) = verification_airport(icao) else {
+            continue;
+        };
+        asked += 1;
+        let q = format!("/weather?lat={}&lon={}&refresh=1", airport.lat, airport.lon);
+        let Some(mut resp) = ask_forecast(env, &q).await? else {
+            continue;
+        };
+        let provider = resp
+            .headers()
+            .get("X-Weather-Provider")?
+            .unwrap_or_else(|| "unknown".to_owned());
+        // The seasonal estimate is not a forecast.
+        if provider == "fallback" {
+            continue;
+        }
+        let Ok(data) = resp.json::<Value>().await else {
+            continue;
+        };
+        for s in snapshots(&airport.icao, issued, &provider, &data) {
+            statements.push(
+                db.prepare(
+                    "INSERT OR IGNORE INTO forecast_verification \
+                     (icao, issued_at, lead_h, valid_at, provider, f_temp, f_humidity, \
+                      f_wind_kmh, f_cloud_pct, f_rain_prob, f_precip_mm) \
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                )
+                .bind(&[
+                    s.icao.as_str().into(),
+                    (s.issued_ms as f64).into(),
+                    (s.lead_hours as f64).into(),
+                    (s.valid_ms as f64).into(),
+                    s.provider.as_str().into(),
+                    num(s.temp_c),
+                    num(s.humidity_pct),
+                    num(s.wind_kmh),
+                    num(s.cloud_pct),
+                    num(s.rain_prob_pct),
+                    num(s.precip_mm),
+                ])?,
+            );
+        }
+    }
+    let rows = statements.len();
+    if rows > 0 {
+        db.batch(statements).await?;
+    }
+    console_log!("jobs: verify forecast recorded {rows} rows for {asked} airports");
+    if rows == 0 && asked > 0 {
+        return Err(Error::RustError("no forecast could be recorded".into()));
+    }
+    Ok(())
+}
+
+/// The METARs of one airport for the last `hours` hours. `Ok(vec![])` is "none
+/// reported" (a 204); `Err` is a failed request.
+async fn metar_history(
+    icao: &str,
+    hours: i64,
+) -> std::result::Result<Vec<weather_core::aviation::MetarObs>, ()> {
+    match get_with_timeout(&awc_history_url(icao, hours), None, Duration::from_secs(10)).await {
+        Ok(resp) if resp.status_code() == 204 => Ok(Vec::new()),
+        Ok(mut resp) if resp.status_code() == 200 => resp
+            .json::<Value>()
+            .await
+            .map(|body| decode_awc_metars(&body))
+            .map_err(|_| ()),
+        Ok(_) | Err(FetchError::Timeout) | Err(FetchError::Network(_)) => Err(()),
+    }
+}
+
+/// Pair each airport's recorded forecasts with the METARs that followed
+/// (#634): those whose valid time is an hour old, and not yet four days old.
+/// An airport whose history cannot be fetched waits for the next day's run.
+/// Retried only when every airport that needed a fetch failed.
+async fn verify_observe(env: &Env, icaos: &[String]) -> Result<()> {
+    let db = env.d1(DB)?;
+    let now = now();
+    let newest_valid = (now - chrono::Duration::minutes(PAIR_AFTER_MIN)).timestamp_millis();
+    let oldest_valid = (now - chrono::Duration::hours(GIVE_UP_AFTER_HOURS)).timestamp_millis();
+    let (mut paired, mut fetched, mut failed) = (0, 0, 0);
+    for icao in icaos {
+        if verification_airport(icao).is_none() {
+            continue;
+        }
+        let rows: Vec<Value> = db
+            .prepare(
+                "SELECT issued_at, lead_h, valid_at FROM forecast_verification \
+                 WHERE icao = ?1 AND o_at IS NULL AND valid_at <= ?2 AND valid_at > ?3 \
+                 ORDER BY valid_at",
+            )
+            .bind(&[
+                icao.as_str().into(),
+                (newest_valid as f64).into(),
+                (oldest_valid as f64).into(),
+            ])?
+            .all()
+            .await?
+            .results()?;
+        let Some(first) = rows
+            .first()
+            .and_then(|r| r["valid_at"].as_f64())
+            .and_then(from_ms)
+        else {
+            continue;
+        };
+        fetched += 1;
+        let Ok(metars) = metar_history(icao, history_hours(first, now)).await else {
+            failed += 1;
+            continue;
+        };
+        let mut updates: Vec<D1PreparedStatement> = Vec::new();
+        for row in &rows {
+            let (Some(issued), Some(lead), Some(valid)) = (
+                row["issued_at"].as_f64(),
+                row["lead_h"].as_f64(),
+                row["valid_at"].as_f64().and_then(from_ms),
+            ) else {
+                continue;
+            };
+            let Some(o) = observe(valid, &metars) else {
+                continue;
+            };
+            updates.push(
+                db.prepare(
+                    "UPDATE forecast_verification SET o_at = ?4, o_temp = ?5, o_humidity = ?6, \
+                     o_wind_kmh = ?7, o_cloud_pct = ?8, o_rain = ?9, o_raw = ?10 \
+                     WHERE icao = ?1 AND issued_at = ?2 AND lead_h = ?3 AND o_at IS NULL",
+                )
+                .bind(&[
+                    icao.as_str().into(),
+                    issued.into(),
+                    lead.into(),
+                    (o.at_ms as f64).into(),
+                    num(o.temp_c),
+                    num(o.humidity_pct),
+                    num(o.wind_kmh),
+                    num(o.cloud_pct),
+                    num(o.rain.map(|r| if r { 1.0 } else { 0.0 })),
+                    o.raw.as_str().into(),
+                ])?,
+            );
+        }
+        paired += updates.len();
+        if !updates.is_empty() {
+            db.batch(updates).await?;
+        }
+    }
+    console_log!("jobs: verify observe paired {paired} rows, {failed}/{fetched} fetches failed");
+    if fetched > 0 && failed == fetched {
+        return Err(Error::RustError("no METAR history could be fetched".into()));
+    }
     Ok(())
 }

@@ -549,6 +549,28 @@ Apple Weather (`apple_weatherkit`) as a forecast model: a pick in My Weather and
 
 The Apple account steps are an **owner step** (CONTRIBUTING.md, "Apple WeatherKit"); never create the key or the secrets from code in this repo.
 
+## Forecast verification ([#634](https://github.com/mukoko-dev/mukoko-weather/issues/634))
+
+"What is the forecast worth?" needs more than one snapshot. Twice a day `mukoko-weather-jobs` records the forecast the app serves (the hourly blend of `/weather`, not `current`) for 18 fixed airports at +6, +24 and +48 hours, and the next day pairs each row with the METAR that actually happened, in one D1 table, `forecast_verification` (`d1/migrations/0004_forecast_verification.sql`). About 108 rows a day, kept indefinitely: it is the dataset the scoreboard is published from.
+
+| Part                                                                                                                                        | Where                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| The method, its caveats, the airport list, how a METAR becomes temperature, humidity, wind, cloud and a rain flag, how a forecast is paired | `weather_core::verification` (pure, native tests; the method text is its module doc, and is what gets published) |
+| `5 0,12 * * *` (`Tick::Verify`): record the forecast for each airport at the slot                                                           | `jobs` (`verify_forecast`); 36 forecast calls a day                                                              |
+| The pairing, on the existing `15 2 * * *` maintenance tick                                                                                  | `jobs` (`verify_observe`); one aviationweather.gov request per airport that has unpaired rows                    |
+
+**It is dark.** Both jobs plan nothing unless the var `VERIFY_ENABLED` is `true`, and it ships as `false`, because the table is a migration and a deploy applies none (see "Deploying the Workers"). **Owner steps, in order:**
+
+1. Apply the migration: `npx wrangler d1 migrations apply mukoko-weather --remote -c jobs/wrangler.jsonc`.
+2. Set `VERIFY_ENABLED` to `"true"` in `jobs/wrangler.jsonc` and deploy `jobs` (a PR, as for any var).
+3. After the next 00:05 or 12:05 UTC, `SELECT icao, lead_h, COUNT(*) FROM forecast_verification GROUP BY 1, 2` should show 18 airports and three leads; the day after, `o_at IS NOT NULL` rows appear.
+
+What was decided, and why: the first forecast recorded for a slot is kept (a retry never replaces it with a later one), and a run more than three hours after its slot is skipped, so a lead is always the lead it says. Only one station is asked of aviationweather.gov at a time, because a request for several is cut at 400 reports in all (about ten hours) and history is wanted. A forecast no METAR answers stays in the table unpaired, so the share that could be checked is itself published. The seasonal estimate (`fallback`) is never recorded.
+
+**Zimbabwe is thin, and that is a finding.** Of the country's airports only Harare (FVRG) reports about hourly; Victoria Falls, Masvingo and Kariba report a few times a day, Bulawayo not at all (aviationweather.gov, five days to 2026-12-05). A scoreboard built on METARs says little about Bulawayo, and METAR-anchored current conditions (#633) can only help Harare.
+
+**Not built yet** (#634): the weekly rollup and the published page (items 2 and 3), and the humidity and wind bias and rain-probability calibration (item 4), which waits for two weeks of data and the owner's sign-off, because it changes the numbers a person sees.
+
 ## MongoDB from a Worker
 
 Workers cannot use the `mongodb` crate, and the Atlas Data API was shut down on 30 September 2025, so `crates/weather-mongo` speaks the wire protocol itself over `worker::Socket` (outbound TLS): `OP_MSG`, SCRAM-SHA-256 and a small BSON codec. The logic is tested natively (the BSON specification examples, the RFC 7677 SCRAM vector, and a scripted server that runs the whole login), but it has not yet been run against a live cluster: use the probe below as the first check.
