@@ -15,6 +15,7 @@ import {
   buildShareData,
   pageAddress,
   shareLabel,
+  shareSurface,
 } from "./ShareControl";
 
 const source = readFileSync(resolve(__dirname, "ShareControl.tsx"), "utf-8");
@@ -172,5 +173,30 @@ describe("ShareControl: behaviour", () => {
   it("links a place to https://weather.mukoko.com/{slug}", () => {
     expect(source).toContain('const BASE_URL = "https://weather.mukoko.com"');
     expect(source).toContain("`${BASE_URL}/${place.slug}`");
+  });
+});
+
+describe("shareSurface: what the share event names", () => {
+  const harare = { name: "Harare", slug: "harare" };
+
+  it("is the place for a place's own page", () => {
+    expect(shareSurface(harare, "/harare")).toBe("place");
+  });
+
+  it("is the forecast for a place's forecast page, with or without a trailing slash", () => {
+    expect(shareSurface(harare, "/harare/forecast")).toBe("forecast");
+    expect(shareSurface(harare, "/harare/forecast/")).toBe("forecast");
+  });
+
+  it("is the app for any page with no place on screen", () => {
+    expect(shareSurface(null, "/help")).toBe("app");
+    expect(shareSurface(undefined, "/")).toBe("app");
+  });
+
+  it("is sent when the control is tapped, and carries the surface, never the place", () => {
+    expect(source).toContain('trackEvent("share", {');
+    expect(source).toContain(
+      "surface: shareSurface(place, window.location.pathname)",
+    );
   });
 });

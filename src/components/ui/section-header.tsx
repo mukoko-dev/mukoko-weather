@@ -47,6 +47,7 @@ function SectionHeader({
           <Link
             href={action.href}
             prefetch={false}
+            onClick={action.onClick}
             className="dikdik min-h-[var(--touch-target-min)]"
           >
             {action.label}

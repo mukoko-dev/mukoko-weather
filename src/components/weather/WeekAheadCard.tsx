@@ -1,3 +1,6 @@
+"use client";
+
+import { trackEvent } from "@/lib/analytics";
 import { WeatherIcon } from "@/lib/weather-icons";
 import { SectionHeader } from "@/components/ui/section-header";
 import { tempTrackGradient } from "@/lib/daily-track";
@@ -32,6 +35,8 @@ export function WeekAheadCard({ daily, slug }: Props) {
           action={{
             label: "7-day forecast →",
             href: `/${slug}/forecast#daily-forecast-heading`,
+            onClick: () =>
+              trackEvent("forecast_opened", { source: "week_ahead" }),
           }}
         />
         {/* Every row is the same height whether or not it has a chance of rain

@@ -5,6 +5,7 @@ import { WeatherIcon, nightIcon } from "@/lib/weather-icons";
 import { weatherCodeToInfo, type HourlyWeather } from "@/lib/weather";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { SectionHeader } from "@/components/ui/section-header";
+import { trackEvent } from "@/lib/analytics";
 import { useHydrated } from "@/lib/use-hydrated";
 import { withNowReading, type NowReading } from "@/lib/hourly-now";
 import {
@@ -80,6 +81,14 @@ export function HourlyScrollCards({
     viewport.tabIndex = 0;
     viewport.setAttribute("role", "region");
     viewport.setAttribute("aria-label", HOURLY_SCROLL_LABEL);
+    // One event the first time the strip moves under a finger or a key: is the
+    // strip used, or only looked at?
+    const onScroll = () => trackEvent("hourly_scrolled", {});
+    viewport.addEventListener("scroll", onScroll, {
+      once: true,
+      passive: true,
+    });
+    return () => viewport.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
@@ -96,7 +105,13 @@ export function HourlyScrollCards({
         <SectionHeader
           headingId={heading.headingId}
           title={heading.title}
-          action={heading.action}
+          action={
+            heading.action && {
+              ...heading.action,
+              onClick: () =>
+                trackEvent("forecast_opened", { source: "hourly" }),
+            }
+          }
         />
       )}
       <ScrollArea className="mt-3 w-full" type="hover" viewportRef={scrollRef}>
