@@ -121,7 +121,7 @@ describe("weather scales", () => {
       if (scale.id === "frost") continue;
       for (const band of scale.bands) {
         const fill = hexOf(rootBlock, band.token)!;
-        const fg = band.on === "text-wx-fg-dark" ? "#0a0a0a" : "#ffffff";
+        const fg = band.on === "text-wx-fg-dark" ? "#050504" : "#ffffff";
         expect(
           contrastRatio(fill, fg),
           `${band.token} ${band.on}`,
@@ -385,7 +385,7 @@ describe("briefing PDF flight-category colours", () => {
       expect(pdf.bg).toBe(tokenHex("light", band.token));
       expect(pdf.bg).toBe(tokenHex("dark", band.token));
       expect(pdf.fg).toBe(
-        band.on === "text-wx-fg-dark" ? "#0a0a0a" : "#ffffff",
+        band.on === "text-wx-fg-dark" ? "#050504" : "#ffffff",
       );
       expect(contrastRatio(pdf.bg, pdf.fg)).toBeGreaterThanOrEqual(4.5);
     }
