@@ -192,7 +192,7 @@ describe("the Quick actions group (.hadeda) is a UI part with a 3:1 edge", () =>
         ink: "#ffffff",
         pages: ["#ffffff", "#faf9f5", "#f3f2ee"],
       },
-      { fill: "#7e9be0", ink: "#0a0a0a", pages: ["#100f0e", "#1e1e1e"] },
+      { fill: "#7e9be0", ink: "#0E0D0C", pages: ["#100f0e", "#1e1e1e"] },
     ];
     for (const { fill, ink, pages } of solid) {
       for (const page of pages) {

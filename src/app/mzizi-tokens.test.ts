@@ -96,7 +96,7 @@ describe("Mzizi token adoption", () => {
 
     it("keeps the app-only mineral foregrounds as explicit colours", () => {
       expect(globals).toMatch(/--mineral-cobalt-fg:\s*#ffffff;/);
-      expect(globals).toMatch(/--mineral-cobalt-fg:\s*#0a0a0a;/);
+      expect(globals).toMatch(/--mineral-cobalt-fg:\s*#0E0D0C;/);
     });
 
     it("points primary, ring and focus at the Mzizi storm experimental family", () => {

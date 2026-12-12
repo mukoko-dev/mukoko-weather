@@ -182,7 +182,7 @@ export default async function RootLayout({
         />
         <meta
           name="theme-color"
-          content="#0A0A0A"
+          content="#0E0D0C"
           media="(prefers-color-scheme: dark)"
         />
         {/* Mobile-first: optimised for Android & Huawei devices */}
