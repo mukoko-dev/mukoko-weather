@@ -108,7 +108,7 @@
   --chart-2: #0047ab;
   --chart-3: #004d40;
   --chart-4: #5d4037;
-  --chart-5: #A0522D;
+  --chart-5: #a0522d;
   --radius: calc(var(--radius-unit) * 2);
   --sidebar: #faf9f5;
   --sidebar-foreground: #141413;
@@ -163,7 +163,7 @@
   --chart-2: #00b0ff;
   --chart-3: #64ffda;
   --chart-4: #ffd740;
-  --chart-5: #E1B07E;
+  --chart-5: #e1b07e;
   --sidebar: #100f0e;
   --sidebar-foreground: #f5f5f4;
   --sidebar-primary: #f5f5f4;

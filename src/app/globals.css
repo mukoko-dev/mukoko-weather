@@ -504,7 +504,7 @@
      (rgb(240, 40, 40), the circle-color of its FIRMS vector style), so the
      legend swatch is the pixel the map draws. Same in both themes. */
   --wx-fire-1: #f02828;
-  --wx-fg-dark: #0E0D0C;
+  --wx-fg-dark: #050504;
   --wx-fg-light: #ffffff;
   /* Outline for data fills and swatches: the official fill colours (EPA, WHO)
      cannot all be 3:1 against a light or dark base, so every data fill carries
@@ -616,28 +616,28 @@
 
   /* Primary — Cobalt */
   --color-primary: var(--exp-storm);
-  --color-primary-foreground: #0E0D0C;
+  --color-primary-foreground: #050504;
   /* Secondary — Malachite */
   --color-secondary: var(--color-malachite);
-  --color-secondary-foreground: #0E0D0C;
+  --color-secondary-foreground: #050504;
   /* Accent — Gold */
   --color-accent: var(--color-gold);
-  --color-accent-foreground: #0E0D0C;
+  --color-accent-foreground: #050504;
   /* Success / Clear skies — Malachite */
   --color-success: var(--color-malachite);
-  --color-success-foreground: #0E0D0C;
+  --color-success-foreground: #050504;
   /* Warmth / Sun — Gold */
   --color-warmth: var(--color-gold);
-  --color-warmth-foreground: #0E0D0C;
+  --color-warmth-foreground: #050504;
   /* Community — Copper */
   --color-earth: var(--color-copper);
-  --color-earth-foreground: #0E0D0C;
+  --color-earth-foreground: #050504;
   /* Tanzanite */
-  --color-tanzanite-foreground: #0E0D0C;
+  --color-tanzanite-foreground: #050504;
   /* Sodalite */
-  --color-sodalite-foreground: #0E0D0C;
+  --color-sodalite-foreground: #050504;
   /* Copper */
-  --color-copper-foreground: #0E0D0C;
+  --color-copper-foreground: #050504;
 
   /* Frost Alert Severity */
   --color-frost-severe: #ff5252;
@@ -682,7 +682,7 @@
   --popover: var(--mzizi-card);
   --popover-foreground: #f5f5f4;
   --primary: var(--exp-storm);
-  --primary-foreground: #0E0D0C;
+  --primary-foreground: #050504;
   --secondary: #1e1e1e;
   --secondary-foreground: #f5f5f4;
   --muted: #1e1e1e;
@@ -699,7 +699,7 @@
   --chart-2: #00b0ff; /* Cobalt light */
   --chart-3: #64ffda; /* Malachite light */
   --chart-4: #ffd740; /* Gold light */
-  --chart-5: #E1B07E; /* Terracotta light */
+  --chart-5: #e1b07e; /* Terracotta light */
   --chart-6: #3d5afe; /* Sodalite light */
   --chart-7: #ff8a65; /* Copper light */
 
@@ -718,7 +718,7 @@
   --color-severity-cold: #42a5f5;
   /* Dark-mode severity colors are bright — near-black foreground keeps
      badge text readable (light-mode counterpart is white, see :root). */
-  --color-severity-fg: #0E0D0C;
+  --color-severity-fg: #050504;
 
   /* Weather DATA colours, see :root. */
   --wx-temp-1: #4575b4;
@@ -769,7 +769,7 @@
   --wx-flight-3: #d62828;
   --wx-flight-4: #c026d3;
   --wx-fire-1: #f02828;
-  --wx-fg-dark: #0E0D0C;
+  --wx-fg-dark: #050504;
   --wx-fg-light: #ffffff;
   --wx-outline: #b5b5b0;
   --wx-series-temp: #f4806f;
@@ -799,13 +799,13 @@
   --mineral-terracotta: var(--color-terracotta);
   --mineral-sodalite: var(--color-sodalite);
   --mineral-copper: var(--color-copper);
-  --mineral-tanzanite-fg: #0E0D0C;
-  --mineral-cobalt-fg: #0E0D0C;
-  --mineral-malachite-fg: #0E0D0C;
-  --mineral-gold-fg: #0E0D0C;
-  --mineral-terracotta-fg: #0E0D0C;
-  --mineral-sodalite-fg: #0E0D0C;
-  --mineral-copper-fg: #0E0D0C;
+  --mineral-tanzanite-fg: #050504;
+  --mineral-cobalt-fg: #050504;
+  --mineral-malachite-fg: #050504;
+  --mineral-gold-fg: #050504;
+  --mineral-terracotta-fg: #050504;
+  --mineral-sodalite-fg: #050504;
+  --mineral-copper-fg: #050504;
   /* Modal scrim behind Dialog / Sheet overlays */
   --color-overlay: rgba(0, 0, 0, 0.5);
 }
@@ -2376,7 +2376,7 @@ body {
     --color-text-secondary: #e5e5e5;
     --color-text-tertiary: #cccccc;
     --color-surface-base: #000000;
-    --color-surface-card: #0E0D0C;
+    --color-surface-card: #0e0d0c;
     --color-surface-elevated: #141414;
     --background: #000000;
     --foreground: #ffffff;

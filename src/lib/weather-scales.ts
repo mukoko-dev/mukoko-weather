@@ -862,7 +862,7 @@ export const PSI_SCALE: WeatherScale = {
  * `on` class. The only hex outside globals.css, a documented exception.
  */
 export const FLIGHT_CATEGORY_PDF: Record<string, { bg: string; fg: string }> = {
-  VFR: { bg: "#2e9d4a", fg: "#0E0D0C" },
+  VFR: { bg: "#2e9d4a", fg: "#050504" },
   MVFR: { bg: "#2f6fd0", fg: "#ffffff" },
   IFR: { bg: "#d62828", fg: "#ffffff" },
   LIFR: { bg: "#c026d3", fg: "#ffffff" },
