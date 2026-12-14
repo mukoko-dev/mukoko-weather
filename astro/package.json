@@ -43,5 +43,8 @@
     "typescript": "6.0.3",
     "vitest": "^4.1.11",
     "wrangler": "^4.166.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
