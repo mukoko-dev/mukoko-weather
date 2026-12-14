@@ -1,0 +1,40 @@
+{
+  "fixtureVersion": 1,
+  "synthetic": true,
+  "place": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "displayName": "Harare (demo)",
+    "countryCode": "ZW",
+    "timeZone": "Africa/Harare"
+  },
+  "crop": {
+    "label": "Maize",
+    "conceptId": "c_12332",
+    "conceptUri": "http://aims.fao.org/aos/agrovoc/c_12332",
+    "match": "skos:exactMatch"
+  },
+  "provenance": {
+    "mapping": {
+      "source": "Bundu Standards AGROVOC mapping",
+      "repository": "bundu-labs/bundu-standards",
+      "path": "register/mappings/agrovoc-mapping.csv",
+      "blobSha": "40e56d75c9d0f386b375f85cb329f1a970eaebc3"
+    },
+    "calendar": {
+      "method": "synthetic",
+      "usableForFarmAdvice": false,
+      "validFrom": "2026-12-01T00:00:00.000Z",
+      "validUntil": "2027-01-01T00:00:00.000Z"
+    }
+  },
+  "calendar": {
+    "plantingMonths": [
+      11,
+      12
+    ],
+    "harvestMonths": [
+      4,
+      5
+    ]
+  }
+}
