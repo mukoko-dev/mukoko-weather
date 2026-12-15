@@ -50,12 +50,12 @@ const CSS_VAR_FALLBACKS_LIGHT: Record<string, string> = {
   "--color-surface-card": "#FFFFFF",
   "--color-rain": "#0288D1",
   "--mineral-malachite": "#004D40",
-  "--mineral-terracotta": "#8B4513",
+  "--mineral-terracotta": "#A0522D",
   "--mineral-cobalt": "#0047AB",
   "--mineral-tanzanite": "#4B0082",
   "--mineral-gold": "#B8860B",
   "--color-mineral-malachite": "#004D40",
-  "--color-mineral-terracotta": "#8B4513",
+  "--color-mineral-terracotta": "#A0522D",
   "--color-mineral-cobalt": "#0047AB",
   "--color-mineral-tanzanite": "#4B0082",
   "--color-mineral-gold": "#B8860B",
@@ -90,7 +90,7 @@ const CSS_VAR_FALLBACKS_DARK: Record<string, string> = {
   "--chart-2": "#00B0FF", // Cobalt light
   "--chart-3": "#64FFDA", // Malachite light
   "--chart-4": "#FFD740", // Gold light
-  "--chart-5": "#D4A574", // Terracotta light
+  "--chart-5": "#E1B07E", // Terracotta light
   "--chart-6": "#3D5AFE", // Sodalite light
   "--chart-7": "#FF8A65", // Copper light
   "--color-primary": "#00B0FF",
@@ -100,12 +100,12 @@ const CSS_VAR_FALLBACKS_DARK: Record<string, string> = {
   "--color-surface-card": "#1E1E1C",
   "--color-rain": "#4FC3F7",
   "--mineral-malachite": "#69F0AE",
-  "--mineral-terracotta": "#D4A574",
+  "--mineral-terracotta": "#E1B07E",
   "--mineral-cobalt": "#42A5F5",
   "--mineral-tanzanite": "#B388FF",
   "--mineral-gold": "#FFD740",
   "--color-mineral-malachite": "#69F0AE",
-  "--color-mineral-terracotta": "#D4A574",
+  "--color-mineral-terracotta": "#E1B07E",
   "--color-mineral-cobalt": "#42A5F5",
   "--color-mineral-tanzanite": "#B388FF",
   "--color-mineral-gold": "#FFD740",
