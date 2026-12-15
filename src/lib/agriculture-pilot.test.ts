@@ -72,7 +72,9 @@ describe("selectPilotCropContext", () => {
       { nowMs: Date.parse("2026-11-30T23:59:59Z") },
       { nowMs: NaN },
     ]) {
-      expect(selectPilotCropContext(fixture, { ...request, ...override })).toBeNull();
+      expect(
+        selectPilotCropContext(fixture, { ...request, ...override }),
+      ).toBeNull();
     }
   });
 

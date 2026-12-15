@@ -70,7 +70,8 @@ export function selectPilotCropContext(
     request.placeId !== DEMO_PLACE ||
     request.cropConceptId !== MAIZE_CROP ||
     !Number.isFinite(request.nowMs)
-  ) return null;
+  )
+    return null;
 
   const context = object(input);
   const place = object(context?.place);
@@ -96,7 +97,8 @@ export function selectPilotCropContext(
     !(request.nowMs >= from && request.nowMs < until) ||
     !months(calendar?.plantingMonths) ||
     !months(calendar.harvestMonths)
-  ) return null;
+  )
+    return null;
 
   return {
     fixtureVersion: 1,

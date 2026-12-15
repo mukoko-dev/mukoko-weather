@@ -28,13 +28,7 @@
     }
   },
   "calendar": {
-    "plantingMonths": [
-      11,
-      12
-    ],
-    "harvestMonths": [
-      4,
-      5
-    ]
+    "plantingMonths": [11, 12],
+    "harvestMonths": [4, 5]
   }
 }
