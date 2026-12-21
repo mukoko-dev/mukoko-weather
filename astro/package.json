@@ -22,9 +22,9 @@
     "test:dist": "OG_DIST_REQUIRED=1 vitest run src/lib/og/og-dist.test.ts"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.9",
-    "astro": "^7.4.14",
-    "lucide-react": "^1.88.0",
+    "@astrojs/react": "^7.1.10",
+    "astro": "^7.5.1",
+    "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -33,16 +33,16 @@
     "@fontsource/noto-sans": "^5.3.1",
     "@fontsource/noto-serif": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "playwright-core": "^1.65.2",
-    "satori": "^0.64.3",
+    "playwright-core": "^1.66.0",
+    "satori": "^0.65.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.1",
     "typescript": "6.0.3",
     "vitest": "^4.1.11",
-    "wrangler": "^4.171.1"
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "ws": "^8.23.1"
