@@ -55,6 +55,12 @@
       "secret_name": "MUKOKO_WEATHER_NYUCHI_API_KEY",
     },
     {
+      // The Nyuchi Servers API caller key (client nyk_weather, places-read).
+      "binding": "MUKOKO_WEATHER_SERVERS_API_KEY",
+      "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+      "secret_name": "MUKOKO_WEATHER_SERVERS_API_KEY",
+    },
+    {
       // The paid Open-Meteo plan's key (see mukoko-weather-forecast).
       "binding": "MUKOKO_WEATHER_OPEN_METEO_API_KEY",
       "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
@@ -89,6 +95,8 @@
   // through this binding. Deploy the bridge BEFORE this Worker.
   "services": [
     { "binding": "MONGO_BRIDGE", "service": "mukoko-weather-mongo-bridge" },
+    // The Nyuchi Servers API (live place search). Internal: no public hop.
+    { "binding": "SERVERS_API", "service": "nyuchi-servers-api-edge" },
   ],
   "ratelimits": [
     {

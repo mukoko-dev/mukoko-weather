@@ -195,6 +195,12 @@
       "phase": "2"
     },
     {
+      "pattern": "/embed/widget.js",
+      "next_file": "src/app/embed/widget.js/route.ts",
+      "status": "not_migrated",
+      "phase": "3"
+    },
+    {
       "pattern": "/explore",
       "next_file": "src/app/explore/page.tsx",
       "status": "not_migrated",

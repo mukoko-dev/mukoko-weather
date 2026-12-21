@@ -58,6 +58,11 @@ pub const NYUCHI_API_KEY: &str = "NYUCHI_API_KEY";
 /// `stations/wrangler.jsonc` and `stations` is listed in `workers` below (the
 /// test `each_worker_binds_exactly_the_secrets_it_reads` holds the two together).
 pub const NYUCHI_STATIONS_API_KEY: &str = "NYUCHI_STATIONS_API_KEY";
+/// This app's Nyuchi Servers API caller key (client `nyk_weather`, scopes
+/// `weather-read`, `weather-write`, `places-read`), sent as
+/// `x-nyuchi-internal-key` over the `SERVERS_API` service binding. The places
+/// Worker uses it for the live place search (Kweli, then OpenStreetMap).
+pub const SERVERS_API_KEY: &str = "SERVERS_API_KEY";
 /// The bearer key first-party services present to mukoko-weather-internal.
 pub const WEATHER_SERVICE_API_KEY: &str = "WEATHER_SERVICE_API_KEY";
 /// CheckWX API key: the METAR fallback when the Aviation Weather Center fails.
@@ -90,7 +95,7 @@ pub struct SecretSpec {
 }
 
 /// Every secret the Workers read.
-pub const ALL: [SecretSpec; 7] = [
+pub const ALL: [SecretSpec; 8] = [
     SecretSpec {
         name: TOMORROW_API_KEY,
         store: "MUKOKO_WEATHER_TOMORROW_API_KEY",
@@ -134,6 +139,14 @@ pub const ALL: [SecretSpec; 7] = [
         secret_name: "MUKOKO_WEATHER_MONGODB_URI",
         required: false,
         workers: &[],
+    },
+    // The same store secret the Servers API's edge hashes for `nyk_weather`.
+    SecretSpec {
+        name: SERVERS_API_KEY,
+        store: "MUKOKO_WEATHER_SERVERS_API_KEY",
+        secret_name: "MUKOKO_WEATHER_SERVERS_API_KEY",
+        required: true,
+        workers: &["places"],
     },
     // The store secret was created as `OPEN_METEO_API_KEY` (owner,
     // 2026-11-02); only the binding carries the app prefix.
