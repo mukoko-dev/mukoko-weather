@@ -386,6 +386,66 @@ impl LocationDoc {
         })
     }
 
+    /// An OpenStreetMap candidate from the Servers API's live place search
+    /// (`{sourceId, name, lat, lon, tags, country?}`): not in Kweli yet, so it
+    /// is offered as a spot (`{name}--{geohash}`), which carries its own
+    /// coordinate and needs no lookup to render.
+    pub fn from_osm_candidate(c: &Value) -> Option<LocationDoc> {
+        let name = c.get("name")?.as_str()?.trim();
+        let (lat, lon) = (c.get("lat")?.as_f64()?, c.get("lon")?.as_f64()?);
+        if name.is_empty() || !valid_coordinates(lat, lon) {
+            return None;
+        }
+        let slug = build_smart_slug(name, lat, lon);
+        if slug.is_empty() {
+            return None;
+        }
+        let tag = |k: &str| {
+            c.pointer(&format!("/tags/{}", k.replace('/', "~1")))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|v| !v.is_empty())
+        };
+        let country = tag("addr:country")
+            .or_else(|| c.get("country").and_then(Value::as_str))
+            .filter(|c| c.len() == 2)
+            .map(str::to_uppercase);
+        Some(LocationDoc {
+            slug,
+            name: name.to_owned(),
+            province: tag("addr:city").unwrap_or("").to_owned(),
+            lat,
+            lon,
+            elevation: 0.0,
+            tags: vec![],
+            country,
+            source: "geocoded".into(),
+            province_slug: None,
+            nominatim_address: None,
+            area: None,
+        })
+    }
+
+    /// The places of a Servers API `GET /v1/places/search` answer
+    /// (`{results: [{source: "kweli", place} | {source: "osm", candidate}]}`),
+    /// in its order: Kweli places as canonical places, OpenStreetMap
+    /// candidates as spots. A result that is not a usable place is skipped.
+    pub fn from_servers_search(body: &Value) -> Vec<LocationDoc> {
+        body.get("results")
+            .and_then(Value::as_array)
+            .map(|results| {
+                results
+                    .iter()
+                    .filter_map(|r| match r.get("source").and_then(Value::as_str) {
+                        Some("kweli") => r.get("place").and_then(LocationDoc::from_nyuchi_place),
+                        Some("osm") => r.get("candidate").and_then(LocationDoc::from_osm_candidate),
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
     /// The `place` of the bridge's `GET /places?slug=` answer: a community
     /// place from `places.placesGeo`, found by the slug the app stamped on it.
     /// The bridge has already bounded every field; this refuses anything that
@@ -910,5 +970,31 @@ mod tests {
         );
         assert_eq!(l.country.as_deref(), Some("ZW"));
         assert_eq!(l.source, "places");
+    }
+
+    #[test]
+    fn servers_search_reads_kweli_places_and_osm_candidates_in_order() {
+        let body = serde_json::json!({"query": "mbare", "count": 4, "results": [
+            {"source": "kweli", "place": {"_id": "p1", "name": "Mbare Musika",
+                "slug": "mbare-musika",
+                "geo": {"type": "Point", "coordinates": [31.03, -17.86]},
+                "address": {"city": "Harare", "country": "zw"}}},
+            {"source": "osm", "candidate": {"sourceId": "node/42", "name": "Mbare Flats",
+                "lat": -17.85, "lon": 31.04, "country": "zw",
+                "tags": {"addr:city": "Harare"}}},
+            {"source": "kweli", "place": {"name": "No point"}},
+            {"source": "osm", "candidate": {"name": "Off the globe", "lat": 120.0, "lon": 0.0}}
+        ]});
+        let found = LocationDoc::from_servers_search(&body);
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0].slug, "mbare-musika");
+        assert_eq!(found[0].source, "places");
+        assert_eq!(found[0].province, "Harare");
+        assert_eq!(found[0].country.as_deref(), Some("ZW"));
+        assert!(found[1].slug.starts_with("mbare-flats--"));
+        assert!(parse_spot_slug(&found[1].slug).is_some());
+        assert_eq!(found[1].source, "geocoded");
+        assert_eq!(found[1].country.as_deref(), Some("ZW"));
+        assert!(LocationDoc::from_servers_search(&serde_json::json!({})).is_empty());
     }
 }

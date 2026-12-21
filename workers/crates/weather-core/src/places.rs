@@ -180,6 +180,8 @@ impl Place {
             (lat, lon)
         } else if let Some(coords) = doc
             .pointer("/location/coordinates")
+            // Kweli keeps the point as GeoJSON under `geo` (RFC 7946: lon, lat).
+            .or_else(|| doc.pointer("/geo/coordinates"))
             .and_then(Value::as_array)
         {
             (num(coords.get(1))?, num(coords.first())?)
@@ -203,7 +205,9 @@ impl Place {
             lat,
             lon,
             elevation: num(doc.pointer("/geo/elevation")).or(num(doc.get("elevation"))),
-            country: text("/address/addressCountry").or_else(|| text("/country")),
+            country: text("/address/addressCountry")
+                .or_else(|| text("/address/country"))
+                .or_else(|| text("/country")),
         })
     }
 }
@@ -281,6 +285,15 @@ mod tests {
         assert_eq!(
             (p.slug.as_str(), p.lat, p.lon),
             ("chimanimani-hut", -19.8, 32.85)
+        );
+
+        let kweli = json!({"name": "Mbare Musika", "slug": "mbare-musika",
+            "geo": {"type": "Point", "coordinates": [31.03, -17.86]},
+            "address": {"street": "Ardbennie Rd", "city": "Harare", "country": "zw"}});
+        let p = Place::from_nyuchi_place(&kweli).unwrap();
+        assert_eq!(
+            (p.slug.as_str(), p.lat, p.lon, p.country.as_deref()),
+            ("mbare-musika", -17.86, 31.03, Some("zw"))
         );
 
         assert!(Place::from_nyuchi_place(&json!({"place": {"name": "No point"}})).is_none());
