@@ -156,11 +156,80 @@ pub async fn community_place(env: &Env, slug: &str) -> Result<Option<LocationDoc
     }
 }
 
-/// Canonical places whose name matches `q`.
+/// The Servers API service binding, and the place search behind it.
+const SERVERS_API: &str = "SERVERS_API";
+/// The live search can fall through to OpenStreetMap, which is slower than a
+/// Kweli hit, so it gets a little more room than the old enrich call.
+const SERVERS_SEARCH_TIMEOUT: Duration = Duration::from_millis(2_500);
+/// KV marker: the Servers API search failed lately, skip it for a while.
+const SERVERS_DOWN_KEY: &str = "ssearch:v1:down";
+
+/// Places whose name matches `q` from the Nyuchi Servers API's live search
+/// (`GET /v1/places/search`): Kweli places first, then OpenStreetMap
+/// candidates, which Fundi also queues for Kweli. `Err` when the binding or
+/// key is missing or the API did not answer with a search.
+async fn servers_search(env: &Env, q: &str, limit: usize) -> Result<Vec<LocationDoc>, ()> {
+    let Some(key) = secret(env, secrets::SERVERS_API_KEY).await else {
+        worker::console_warn!("places: SERVERS_API_KEY is not bound; search uses the Nyuchi API");
+        return Err(());
+    };
+    let fetcher = env.service(SERVERS_API).map_err(|_| {
+        worker::console_warn!("places: SERVERS_API is not bound; search uses the Nyuchi API");
+    })?;
+    if cached::<bool>(env, SERVERS_DOWN_KEY).await.is_some() {
+        return Err(());
+    }
+    let url = with_query(
+        "https://api.nyuchiservers.com/v1/places/search",
+        &[
+            ("q", q.trim()),
+            ("limit", &limit.clamp(1, 20).to_string()),
+            ("surface", "weather-search"),
+        ],
+    );
+    let headers = Headers::new();
+    headers.set("Accept", "application/json").map_err(|_| ())?;
+    headers.set("x-nyuchi-internal-key", &key).map_err(|_| ())?;
+    let mut init = worker::RequestInit::new();
+    init.with_method(Method::Get).with_headers(headers);
+    let req = worker::Request::new_with_init(&url, &init).map_err(|_| ())?;
+    let call = Box::pin(fetcher.fetch_request(req));
+    let timer = Box::pin(worker::Delay::from(SERVERS_SEARCH_TIMEOUT));
+    let answer = match futures::future::select(call, timer).await {
+        futures::future::Either::Left((Ok(mut r), _)) if r.status_code() == 200 => {
+            r.json::<Value>().await.ok()
+        }
+        _ => None,
+    };
+    match answer {
+        Some(body) => Ok(LocationDoc::from_servers_search(&body)),
+        None => {
+            store(
+                env,
+                SERVERS_DOWN_KEY,
+                &true,
+                weather_core::cache::marker_ttl_on_failure(),
+            )
+            .await;
+            Err(())
+        }
+    }
+}
+
+/// Places whose name matches `q`: the Servers API's live search, and the
+/// Nyuchi API's canonical places when the Servers API cannot answer.
 pub async fn nyuchi_search(env: &Env, q: &str, limit: usize) -> Result<Vec<LocationDoc>, ()> {
     let norm = slugify(q);
     if norm.is_empty() {
         return Ok(vec![]);
+    }
+    let live_key = format!("ssearch:v1:{norm}:{limit}");
+    if let Some(hit) = cached(env, &live_key).await {
+        return Ok(hit);
+    }
+    if let Ok(found) = servers_search(env, q, limit).await {
+        store(env, &live_key, &found, 3_600).await;
+        return Ok(found);
     }
     let key = format!("psearch:v1:{norm}:{limit}");
     if let Some(hit) = cached(env, &key).await {
