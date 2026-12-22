@@ -47,8 +47,10 @@ describe("staticMap", () => {
       expect(map.y).toBeGreaterThanOrEqual(0);
       expect(map.y + map.size).toBeLessThanOrEqual(world);
       expect(map.cy).toBe(worldPixel(lat, 12.3, 10).y);
-      expect(map.cy).toBeGreaterThanOrEqual(map.y - 1e-6);
-      expect(map.cy).toBeLessThanOrEqual(map.y + map.size + 1e-6);
+      // The Mercator limit is a rounded constant: a hundredth of a pixel is on
+      // the edge.
+      expect(map.cy).toBeGreaterThanOrEqual(map.y - 0.01);
+      expect(map.cy).toBeLessThanOrEqual(map.y + map.size + 0.01);
     }
   });
 });

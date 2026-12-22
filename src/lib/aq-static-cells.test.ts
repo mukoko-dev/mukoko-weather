@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { aqFieldRaster, type AqGridResponse } from "@/lib/aq-grid";
 import { aqStaticCells, aqStaticField } from "@/lib/aq-static-cells";
-import { staticMapTiles, worldPixel, worldRect } from "@/lib/static-map";
+import { staticMap, worldPixel, worldRect } from "@/lib/static-map";
 
 const ZOOM = 9;
 const LAT = -17.83;
@@ -62,14 +62,8 @@ describe("aqStaticField: the smooth picture's rectangle and outlines", () => {
     expect(Math.abs(field.y + field.height / 2 - centre.y)).toBeLessThan(2);
   });
 
-  it("lands inside the static picture's tiles", () => {
-    const picture = staticMapTiles({
-      lat: LAT,
-      lon: LON,
-      zoom: ZOOM,
-      style: "streets-v2",
-      apiKey: "k",
-    });
+  it("reaches past the static picture on every side", () => {
+    const picture = staticMap({ lat: LAT, lon: LON, zoom: ZOOM });
     const [minX, minY, w, h] = picture.viewBox.split(" ").map(Number);
     // The picture shows about 400 world pixels; the grid is wider than that.
     expect(field.x).toBeLessThan(minX);
