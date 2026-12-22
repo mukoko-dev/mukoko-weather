@@ -34,6 +34,9 @@
     "redact_query_string": true,
     "logs": { "enabled": true, "invocation_logs": true },
     "traces": { "enabled": true },
+    // Workers Issues: groups exceptions, failed invocations, 5xx responses
+    // and console.error calls. Must stay here or the next deploy turns it off.
+    "issues": { "enabled": true },
   },
   // Secrets: the account's Cloudflare Secrets Store (the store id is not a
   // credential). Each secret must be in the store with the "workers" scope.
