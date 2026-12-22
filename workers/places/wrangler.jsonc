@@ -55,7 +55,8 @@
       "secret_name": "MUKOKO_WEATHER_NYUCHI_API_KEY",
     },
     {
-      // The Nyuchi Servers API caller key (client nyk_weather, places-read).
+      // The Nyuchi Servers API caller key (client nyk_weather; places-read
+      // and weather-read).
       "binding": "MUKOKO_WEATHER_SERVERS_API_KEY",
       "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
       "secret_name": "MUKOKO_WEATHER_SERVERS_API_KEY",
@@ -70,6 +71,11 @@
   "vars": {
     "NYUCHI_API_URL": "https://api.nyuchi.com",
     "OPEN_METEO_ARCHIVE_LICENSED": "0",
+    // Where stored places are read from: "bridge" (the Nyuchi API and the
+    // MongoDB bridge) or "servers" (the Nyuchi Servers API first, those two
+    // when it does not answer). Rollback is "bridge" and a deploy.
+    // See workers/README.md, "Places from the Servers API".
+    "PLACES_BACKEND": "bridge",
   },
   "kv_namespaces": [
     // Geocoding (1 day), reverse geocoding (30 days), place lookups (1 day).
@@ -95,7 +101,8 @@
   // through this binding. Deploy the bridge BEFORE this Worker.
   "services": [
     { "binding": "MONGO_BRIDGE", "service": "mukoko-weather-mongo-bridge" },
-    // The Nyuchi Servers API (live place search). Internal: no public hop.
+    // The Nyuchi Servers API: live place search, and stored places when
+    // PLACES_BACKEND is "servers". Internal: no public hop.
     { "binding": "SERVERS_API", "service": "nyuchi-servers-api-edge" },
   ],
   "ratelimits": [

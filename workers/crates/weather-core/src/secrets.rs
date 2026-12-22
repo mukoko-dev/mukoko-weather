@@ -61,7 +61,8 @@ pub const NYUCHI_STATIONS_API_KEY: &str = "NYUCHI_STATIONS_API_KEY";
 /// This app's Nyuchi Servers API caller key (client `nyk_weather`, scopes
 /// `weather-read`, `weather-write`, `places-read`), sent as
 /// `x-nyuchi-internal-key` over the `SERVERS_API` service binding. The places
-/// Worker uses it for the live place search (Kweli, then OpenStreetMap).
+/// Worker uses it for the live place search (Kweli, then OpenStreetMap), and
+/// for stored places when `PLACES_BACKEND=servers`.
 pub const SERVERS_API_KEY: &str = "SERVERS_API_KEY";
 /// The bearer key first-party services present to mukoko-weather-internal.
 pub const WEATHER_SERVICE_API_KEY: &str = "WEATHER_SERVICE_API_KEY";
