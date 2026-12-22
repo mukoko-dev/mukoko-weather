@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { MapCredits } from "./map/MapCredits";
-import { StaticMapTiles, useStaticTileMap } from "./map/StaticTileMap";
+import { StaticMapImage, useStaticTileMap } from "./map/StaticTileMap";
 import {
   AQI_BAND_BG_CLASS,
   AQI_BAND_FILL_CLASS,
@@ -46,7 +46,7 @@ interface AirQualityMapCardProps {
  * place, plus a centred "{aqi} · My Location" bubble. Renders nothing when the
  * grid is unavailable so a provider outage never shows an empty card.
  *
- * The picture is four MapTiler raster tiles with the grid drawn over them as
+ * The picture is the base map, drawn once as an image, with the grid over it as
  * the same smooth banded image the full map shows (`aqFieldRaster`, painted to
  * an offscreen canvas and placed as an SVG `<image>`, with the band outlines as
  * paths; src/lib/static-map.ts, src/lib/aq-static-cells.ts), not a MapLibre map
@@ -125,7 +125,7 @@ export function AirQualityMapView({
   band: AqiBand;
 }) {
   const headingId = useId();
-  const { picture, tilesShown, onTileError } = useStaticTileMap({
+  const { picture, image, failed } = useStaticTileMap({
     lat,
     lon,
     zoom: MAP_ZOOM,
@@ -157,7 +157,7 @@ export function AirQualityMapView({
         <span className="dove text-sm">{data.source}</span>
       </div>
 
-      {tilesShown ? (
+      {!failed ? (
         <div
           role="img"
           aria-label={summary}
@@ -169,10 +169,10 @@ export function AirQualityMapView({
             className="absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
-            <StaticMapTiles picture={picture} onTileError={onTileError} />
+            <StaticMapImage picture={picture} image={image} />
             {imageUrl && field ? (
               <>
-                {/* One smooth banded image over the tiles, stretched between
+                {/* One smooth banded image over the map, stretched between
                     its corners (north and south projected, not linear). */}
                 <image
                   href={imageUrl}
@@ -219,8 +219,8 @@ export function AirQualityMapView({
           />
         </div>
       ) : (
-        // No MapTiler key, or every tile failed: cells over nothing say
-        // nothing, so the reading stands alone, as MapPreview's text does.
+        // The base map could not be drawn: cells over nothing say nothing,
+        // so the reading stands alone, as MapPreview's text does.
         <div
           role="img"
           aria-label={summary}
@@ -235,9 +235,9 @@ export function AirQualityMapView({
           data, or only the data when no base map is drawn. */}
       <MapCredits
         credits={
-          tilesShown
-            ? attributionForLayer("airQuality")
-            : overlayAttribution("airQuality")
+          failed
+            ? overlayAttribution("airQuality")
+            : attributionForLayer("airQuality")
         }
         className="mt-0 px-[var(--space-card)] py-2 text-sm"
       />

@@ -217,11 +217,10 @@ describe("MapDashboard — timeline load speed (#266)", () => {
     expect(source).toContain('import("maplibre-gl").catch(');
   });
 
-  it("preconnects to MapTiler from the server page", () => {
+  it("fetches the base map's index from the server page, as MapLibre will ask for it", () => {
     const page = readFileSync(resolve(__dirname, "page.tsx"), "utf-8");
-    expect(page).toContain('import { preconnect } from "react-dom";');
     expect(page).toContain(
-      'preconnect("https://api.maptiler.com", { crossOrigin: "anonymous" });',
+      'preload(BASE_MAP_TILEJSON_URL, { as: "fetch", crossOrigin: "anonymous" });',
     );
   });
 });
@@ -260,8 +259,8 @@ describe("MapDashboard — overlay sources and credits", () => {
     expect(source).toContain(
       '<MapCredits credits={credits} className="text-center" />',
     );
-    // No hand-written MapTiler line left behind.
-    expect(source).not.toContain('href="https://www.maptiler.com/"');
+    // No hand-written credit line.
+    expect(source).not.toContain("openstreetmap.org/copyright");
   });
 
   it("looks up the GIBS frames that exist before animating satellite imagery", () => {

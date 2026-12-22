@@ -69,7 +69,7 @@ describe("security headers (B05)", () => {
       // The Cloudflare Web Analytics beacon the edge injects (script only: it
       // reports to the page's own /cdn-cgi/rum).
       "https://static.cloudflareinsights.com",
-      "https://api.maptiler.com",
+      "https://maps.nyuchi.com",
       "https://api.open-meteo.com",
       "https://weather-api.mukoko.com",
       "https://weather-tiles.mukoko.com",

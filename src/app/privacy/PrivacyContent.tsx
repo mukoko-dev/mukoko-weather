@@ -236,22 +236,13 @@ export function PrivacyContent() {
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-text-primary">
-                MapTiler Cloud
-              </dt>
+              <dt className="font-semibold text-text-primary">Nyuchi Maps</dt>
               <dd className="mt-1">
-                Map tile provider for base map rendering. MapTiler receives tile
-                requests from your browser which include your IP address as part
-                of standard web requests. No personal data beyond standard
-                request metadata is transmitted. See their{" "}
-                <a
-                  href="https://www.maptiler.com/privacy-policy/"
-                  className="sunbird"
-                  rel="noopener noreferrer"
-                >
-                  privacy policy
-                </a>
-                .
+                Our own base map service, at maps.nyuchi.com. Your browser asks
+                it for the map tiles you look at, and these requests include
+                your IP address as part of standard web requests. No personal
+                data beyond standard request metadata is sent. It runs on
+                Cloudflare, and its map data comes from OpenStreetMap.
               </dd>
             </div>
             <div>

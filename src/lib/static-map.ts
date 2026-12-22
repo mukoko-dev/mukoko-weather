@@ -1,41 +1,54 @@
 /**
- * Static map preview built from MapTiler raster tiles (#266).
+ * Geometry of the static map cards (#266, #476).
  *
- * The location page's map card is a non-interactive thumbnail that links to
- * the full map. Rendering it with MapLibre cost ~285 KB (gzip) of JavaScript,
- * a 147 KB worker, the style, two sprites, four glyph ranges and the vector
- * tiles (~535 KB after the JS) just to draw one square. Four 512 px raster
- * tiles (~60 KB together) placed in an SVG show the same view with no map
- * library at all. MapTiler's Static Maps API is not enabled for the key, but
- * its raster tiles are.
+ * The location page's map card and the air quality card are pictures, not
+ * maps: they cannot be panned, so they need no map library. Rendering one
+ * with MapLibre cost ~285 KB (gzip) of JavaScript, a 147 KB worker, a WebGL
+ * context and 40 to 50 MB of the tab's memory. Instead one to four vector
+ * tiles of the base map are drawn once to an image (vector-picture.ts), and
+ * the card puts it in an SVG with its marker or data on top.
  *
- * Pure geometry: given a centre and zoom, return the 2×2 block of tiles that
- * covers a square view around the centre and the SVG viewBox that frames it.
+ * Pure geometry: given a centre and zoom, the square to show and the tiles
+ * that touch it, all in world pixels at that zoom.
  */
 
-/** MapTiler raster tiles are 512 px; their zoom matches MapLibre's zoom. */
+/** World pixels per tile side, as MapLibre counts them: zoom z has 512 * 2^z. */
 export const STATIC_TILE_SIZE = 512;
 
 /** World-pixel width of the preview square (≈ the card width on a phone). */
 export const STATIC_VIEW_SIZE = 400;
 
-export interface StaticTile {
-  href: string;
-  /** Top-left corner in world pixels at the requested zoom. */
-  x: number;
-  y: number;
-}
+/**
+ * Deepest tiles a card is drawn from. The two cards sit on one page at zoom 9
+ * and 10; both use zoom 9 tiles, so the second one downloads nothing new.
+ */
+export const STATIC_TILE_ZOOM = 9;
 
 export interface StaticMap {
-  /**
-   * SVG viewBox ("minX minY width height") centred on the location, shifted
-   * only as far as needed to stay inside the world (near the poles).
-   */
+  /** Zoom the picture is drawn at. */
+  zoom: number;
+  /** Top-left corner of the view square, in world pixels. */
+  x: number;
+  y: number;
+  /** Side of the view square. */
+  size: number;
+  /** SVG viewBox ("minX minY width height") of the view square. */
   viewBox: string;
   /** The location in world pixels (where the marker goes). */
   cx: number;
   cy: number;
-  tiles: StaticTile[];
+}
+
+/** One vector tile and where it goes, in world pixels at the picture's zoom. */
+export interface StaticTile {
+  z: number;
+  /** Column, wrapped into the world. */
+  col: number;
+  row: number;
+  /** Top-left corner and side of the tile in the picture's world pixels. */
+  x: number;
+  y: number;
+  size: number;
 }
 
 /** Web Mercator world pixel for a coordinate at `zoom` (512 px tiles). */
@@ -75,121 +88,57 @@ export function worldRect(
 }
 
 /**
- * MapTiler raster tile URL. `retina` adds the documented `@2x` suffix: the same
- * area and content as the plain tile with twice the pixels in each direction,
- * so the SVG geometry does not change.
+ * The view square, centred on the location. Near the poles that would reach
+ * past the top or bottom of the world, where there is no tile, so the square
+ * is kept inside it (the marker stays on the real position).
  */
-export function rasterTileUrl(
-  style: string,
-  z: number,
-  x: number,
-  y: number,
-  key: string,
-  retina = false,
-): string {
-  // Trimmed here too (MAPTILER_KEY already is): an encoded stray newline
-  // (%0A) makes MapTiler answer "Invalid key".
-  return `https://api.maptiler.com/maps/${style}/${z}/${x}/${y}${retina ? "@2x" : ""}.png?key=${encodeURIComponent(key.trim())}`;
-}
-
-/** Whether a screen is dense enough that the plain tiles look soft. */
-export function wantsRetinaTiles(
-  devicePixelRatio: number | undefined,
-): boolean {
-  return (devicePixelRatio ?? 1) >= 1.5;
-}
-
-/**
- * True only when every tile of the picture has failed. One bad tile (a blip,
- * a tile outside coverage) must not wipe the whole map: the others still draw
- * and the failed one shows the card background.
- */
-export function allTilesFailed(
-  map: StaticMap,
-  failed: ReadonlySet<string>,
-): boolean {
-  return map.tiles.length > 0 && map.tiles.every((t) => failed.has(t.href));
-}
-
-/** The failed tiles, and the theme + density they failed under. */
-export interface TileFailures {
-  variant: string;
-  hrefs: ReadonlySet<string>;
-}
-
-/**
- * `prev` with one more failed tile, for a state updater (`setFailures((prev) =>
- * withFailedTile(prev, ...))`). Four tiles can fail in the same tick (a bad key,
- * no network); building the set from the render-time snapshot let each error
- * overwrite the last, so `allTilesFailed` never turned true. Failures recorded
- * under another theme or density are dropped: the new variant starts afresh.
- */
-export function withFailedTile(
-  prev: TileFailures,
-  variant: string,
-  href: string,
-): TileFailures {
-  const kept = prev.variant === variant ? prev.hrefs : new Set<string>();
-  return { variant, hrefs: new Set([...kept, href]) };
-}
-
-/**
- * The 2×2 tiles around the centre. The block starts on whichever side of the
- * centre tile is nearer, so the view square (smaller than a tile) always
- * fits inside it. Columns wrap around the antimeridian; rows are clamped.
- */
-export function staticMapTiles(opts: {
+export function staticMap(opts: {
   lat: number;
   lon: number;
   zoom: number;
-  style: string;
-  apiKey: string;
   viewSize?: number;
-  /** Request `@2x` tiles (same geometry, sharper on high-DPI screens). */
-  retina?: boolean;
 }): StaticMap {
-  const { lat, lon, zoom, style, apiKey } = opts;
-  const view = opts.viewSize ?? STATIC_VIEW_SIZE;
-  const z = Math.max(0, Math.round(zoom));
-  const n = 2 ** z;
-  const world = n * STATIC_TILE_SIZE;
-  const half = view / 2;
-  const { x: cx, y: cy } = worldPixel(lat, lon, z);
-  // The view is centred on the location, but near the poles that would reach
-  // past the top or bottom of the world, where there is no tile: keep the whole
-  // square inside it (the marker stays on the real position). Columns wrap, so
-  // x needs no clamp.
-  const vy =
-    world <= view ? world / 2 : Math.max(half, Math.min(world - half, cy));
-  const tx = Math.floor(cx / STATIC_TILE_SIZE);
-  const ty = Math.floor(vy / STATIC_TILE_SIZE);
-  // A single-tile world (z0) has no neighbour to start from.
-  const x0 =
-    n === 1
-      ? 0
-      : cx - tx * STATIC_TILE_SIZE < STATIC_TILE_SIZE / 2
-        ? tx - 1
-        : tx;
-  const yNear = vy - ty * STATIC_TILE_SIZE < STATIC_TILE_SIZE / 2 ? ty - 1 : ty;
-  const y0 = Math.max(0, Math.min(Math.max(0, n - 2), yNear));
+  const size = opts.viewSize ?? STATIC_VIEW_SIZE;
+  const zoom = Math.max(0, Math.round(opts.zoom));
+  const world = STATIC_TILE_SIZE * 2 ** zoom;
+  const half = size / 2;
+  const { x: cx, y: cy } = worldPixel(opts.lat, opts.lon, zoom);
+  const x = cx - half;
+  const y = Math.max(half, Math.min(world - half, cy)) - half;
+  return { zoom, x, y, size, viewBox: `${x} ${y} ${size} ${size}`, cx, cy };
+}
 
+/**
+ * The tiles that touch the view, from zoom `maxZoom` or shallower: a view
+ * deeper than that is drawn from enlarged tiles, which vector data survives.
+ * Columns wrap around the antimeridian; rows stay inside the world.
+ */
+export function staticMapTiles(
+  map: StaticMap,
+  maxZoom: number = STATIC_TILE_ZOOM,
+): StaticTile[] {
+  const z = Math.min(map.zoom, maxZoom);
+  const size = STATIC_TILE_SIZE * 2 ** (map.zoom - z);
+  const n = 2 ** z;
+  const last = (edge: number) => Math.ceil(edge / size) - 1;
   const tiles: StaticTile[] = [];
-  for (let dy = 0; dy < Math.min(2, n); dy++) {
-    for (let dx = 0; dx < Math.min(2, n); dx++) {
-      const col = x0 + dx;
-      const row = y0 + dy;
-      const wrapped = ((col % n) + n) % n;
+  for (
+    let row = Math.max(0, Math.floor(map.y / size));
+    row <= Math.min(n - 1, last(map.y + map.size));
+    row++
+  )
+    for (
+      let column = Math.floor(map.x / size);
+      column <= last(map.x + map.size);
+      column++
+    )
       tiles.push({
-        href: rasterTileUrl(style, z, wrapped, row, apiKey, opts.retina),
-        x: col * STATIC_TILE_SIZE,
-        y: row * STATIC_TILE_SIZE,
+        z,
+        col: ((column % n) + n) % n,
+        row,
+        x: column * size,
+        y: row * size,
+        size,
       });
-    }
-  }
-  return {
-    viewBox: `${cx - half} ${vy - half} ${view} ${view}`,
-    cx,
-    cy,
-    tiles,
-  };
+  return tiles;
 }
