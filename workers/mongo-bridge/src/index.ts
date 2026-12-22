@@ -23,6 +23,8 @@ import {
 
 interface Env {
   MONGO_BRIDGE_DO: DurableObjectNamespace;
+  /** Durable Objects location hint for the bridge object; see bridgeLocation. */
+  MONGO_BRIDGE_LOCATION?: string;
   /** Secrets Store binding: an object whose async `get()` returns the value. */
   MUKOKO_MONGODB_RW_URI?: { get(): Promise<string> } | string;
   /** Transition fallback: a plain wrangler secret of the plain name. */
@@ -38,16 +40,39 @@ const WEATHER_DB = "weather";
 const PLACES_DB = "places";
 
 /**
- * The one object's name and where it lives. The MongoDB cluster is in AWS
- * af-south-1 (Cape Town). An object is created near its first caller and never
- * moves: "primary" was created in Atlanta, so every driver round trip crossed
- * the Atlantic and a cold connect could outlast the callers' 8 s timeout (three
- * POST /devices 503s on 2026-12-21). A new name with an Africa hint places a
- * new object as close to the cluster as Durable Objects run. The old object
- * holds no storage, so nothing moves with it.
+ * Where the one object runs: a Durable Objects location hint, set by the
+ * MONGO_BRIDGE_LOCATION var in wrangler.jsonc. Keep it next to the MongoDB
+ * cluster. An object is created near its first caller (or its hint) and never
+ * moves, so the hint is part of the object's name: changing the var and
+ * deploying creates a new object in the new place, and the old one goes idle.
+ * The bridge keeps no storage, so nothing has to move with it.
+ *
+ * "primary" (the name before this) was created in Atlanta while the cluster is
+ * in Cape Town: a cold connect could outlast the callers' 8 s timeout (three
+ * POST /devices 503s on 2026-12-21).
  */
-const BRIDGE_NAME = "primary-afr";
-const BRIDGE_LOCATION: DurableObjectLocationHint = "afr";
+const LOCATION_HINTS: readonly DurableObjectLocationHint[] = [
+  "wnam",
+  "enam",
+  "sam",
+  "weur",
+  "eeur",
+  "apac",
+  "oc",
+  "afr",
+  "me",
+];
+/** Used when the var is missing or not a known hint. */
+const DEFAULT_LOCATION: DurableObjectLocationHint = "weur";
+
+export function bridgeLocation(value: unknown): DurableObjectLocationHint {
+  return LOCATION_HINTS.find((hint) => hint === value) ?? DEFAULT_LOCATION;
+}
+
+export function bridgeName(location: DurableObjectLocationHint): string {
+  return `primary-${location}`;
+}
+
 /**
  * While the client is open, an alarm pings the server this often. An object
  * idle for 70 to 140 s is evicted and its next request pays a full connect,
@@ -57,9 +82,10 @@ const KEEP_WARM_MS = 60_000;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const location = bridgeLocation(env.MONGO_BRIDGE_LOCATION);
     const stub = env.MONGO_BRIDGE_DO.get(
-      env.MONGO_BRIDGE_DO.idFromName(BRIDGE_NAME),
-      { locationHint: BRIDGE_LOCATION },
+      env.MONGO_BRIDGE_DO.idFromName(bridgeName(location)),
+      { locationHint: location },
     );
     return stub.fetch(request);
   },
