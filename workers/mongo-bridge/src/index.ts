@@ -37,10 +37,29 @@ const WEATHER_DB = "weather";
 /** Read only: the platform slugs of a place (see `placeAliasStore`). */
 const PLACES_DB = "places";
 
+/**
+ * The one object's name and where it lives. The MongoDB cluster is in AWS
+ * af-south-1 (Cape Town). An object is created near its first caller and never
+ * moves: "primary" was created in Atlanta, so every driver round trip crossed
+ * the Atlantic and a cold connect could outlast the callers' 8 s timeout (three
+ * POST /devices 503s on 2026-12-21). A new name with an Africa hint places a
+ * new object as close to the cluster as Durable Objects run. The old object
+ * holds no storage, so nothing moves with it.
+ */
+const BRIDGE_NAME = "primary-afr";
+const BRIDGE_LOCATION: DurableObjectLocationHint = "afr";
+/**
+ * While the client is open, an alarm pings the server this often. An object
+ * idle for 70 to 140 s is evicted and its next request pays a full connect,
+ * which is what timed out; the alarm keeps the object and its pool warm.
+ */
+const KEEP_WARM_MS = 60_000;
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const stub = env.MONGO_BRIDGE_DO.get(
-      env.MONGO_BRIDGE_DO.idFromName("primary"),
+      env.MONGO_BRIDGE_DO.idFromName(BRIDGE_NAME),
+      { locationHint: BRIDGE_LOCATION },
     );
     return stub.fetch(request);
   },
@@ -93,6 +112,7 @@ export class MongoBridge extends DurableObject<Env> {
           socketTimeoutMS: 8_000,
         });
         await client.connect();
+        await this.keepWarm();
         return client;
       })();
       // A failed connect must not be remembered: the next request retries.
@@ -101,6 +121,33 @@ export class MongoBridge extends DurableObject<Env> {
       });
     }
     return this.client;
+  }
+
+  /** Schedule the next keep-warm ping unless one is already due. */
+  private async keepWarm(): Promise<void> {
+    try {
+      if ((await this.ctx.storage.getAlarm()) === null) {
+        await this.ctx.storage.setAlarm(Date.now() + KEEP_WARM_MS);
+      }
+    } catch {
+      // Keeping warm is best effort; a failure only costs the next cold connect.
+      console.warn("mongo-bridge: keep-warm alarm not set");
+    }
+  }
+
+  /** Ping while a client is open, so the object and its pool stay warm. */
+  async alarm(): Promise<void> {
+    if (!this.client) return;
+    try {
+      const client = await this.client;
+      await client.db(DEVICE_DB).command({ ping: 1 });
+    } catch (e) {
+      const name = e instanceof Error ? e.name : "error";
+      console.error(`mongo-bridge: keep-warm ${name}`);
+      await this.reset();
+      return;
+    }
+    await this.ctx.storage.setAlarm(Date.now() + KEEP_WARM_MS);
   }
 
   /** Drop the client after a connection-level failure; the next request reconnects. */
