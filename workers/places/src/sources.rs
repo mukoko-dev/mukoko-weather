@@ -212,7 +212,9 @@ async fn servers_get(env: &Env, path_and_query: &str, down_key: &str) -> Result<
     }
     let headers = Headers::new();
     headers.set("Accept", "application/json").map_err(|_| ())?;
-    headers.set("x-nyuchi-internal-key", &key).map_err(|_| ())?;
+    for (name, value) in secrets::servers_api_headers(&key) {
+        headers.set(name, value).map_err(|_| ())?;
+    }
     let mut init = worker::RequestInit::new();
     init.with_method(Method::Get).with_headers(headers);
     let url = format!("https://api.nyuchiservers.com{path_and_query}");
