@@ -960,7 +960,7 @@ mod tests {
         }
         // What is committed is what a merge deploys.
         assert!(include_str!("../../../places/wrangler.jsonc")
-            .contains(r#""PLACES_BACKEND": "bridge""#));
+            .contains(r#""PLACES_BACKEND": "servers""#));
     }
 
     #[test]

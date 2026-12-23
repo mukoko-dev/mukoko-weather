@@ -606,9 +606,9 @@ Owner steps:
 
 ## Places from the Servers API
 
-Stored places are read from one of two sources, set by the `PLACES_BACKEND` var in `places/wrangler.jsonc`. **`bridge` is what is committed**, so nothing changes until the owner sets `servers`.
+Stored places are read from one of two sources, set by the `PLACES_BACKEND` var in `places/wrangler.jsonc`. **`servers` is what is committed** (since 2026-12-23); `bridge` is the way back.
 
-| Read (`mukoko-weather-places`)             | `bridge` (today)                   | `servers`                                                    |
+| Read (`mukoko-weather-places`)             | `bridge` (the way back)            | `servers`                                                    |
 | ------------------------------------------ | ---------------------------------- | ------------------------------------------------------------ |
 | A canonical place by slug                  | Nyuchi API `GET /v1/places/{slug}` | Servers API, the same path (`places-read`)                   |
 | Canonical places near a point              | Nyuchi API `GET /v1/places/nearby` | Servers API, the same path (`places-read`)                   |
@@ -618,11 +618,7 @@ With `servers`, a read the Servers API does not answer (2.5 s, or anything but a
 
 The Servers API also finds a community place by the platform's own slug (`harare-35c223`). The bridge does not, so that answer is dropped and the slug stays a `404` (`weather_core::locations::servers_place_lookup`). The tags (`/v1/tags`) are compiled in and are read from neither. Device profiles, reports, history and a place's history aliases stay on the bridge.
 
-Owner steps to switch on, in order:
-
-1. The Servers API must accept this app's key alone on `GET /v1/weather/places/{slug}`. Until it does the answer is a `401`, and every community place read falls back to the bridge.
-2. Set `PLACES_BACKEND` to `servers` in `places/wrangler.jsonc` and merge; the push deploys the Workers.
-3. Ask `GET https://weather-api.mukoko.com/v1/locations?slug=windsor-avenue-zw` and check the places Worker logs for the line above. Rollback is `bridge` and a deploy.
+To check it, ask `GET https://weather-api.mukoko.com/v1/locations?slug=windsor-avenue-zw` and look in the places Worker logs for the line above. To go back, set `PLACES_BACKEND` to `bridge` in `places/wrangler.jsonc` and merge; the push deploys the Workers.
 
 ## Rules
 
