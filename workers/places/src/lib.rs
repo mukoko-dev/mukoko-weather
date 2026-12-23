@@ -19,11 +19,12 @@
 //! The Python backend read `places.placesGeo` in MongoDB. This Worker reads no
 //! database for places: the seed locations are compiled in, a
 //! `{name}--{geohash}` slug carries its own point, canonical places come from
-//! the Nyuchi API, and geocoding from Open-Meteo and Nominatim
-//! (`weather_core::locations`). `geo?autoCreate=true` names the point and
-//! answers its `{name}--{geohash}` slug, which needs no record to resolve; it
-//! does not write a canonical place (the Nyuchi API has no endpoint for that
-//! yet). History is read from D1 `place_daily`, written by
+//! the Nyuchi API and community places from the MongoDB bridge (both from the
+//! Nyuchi Servers API first when `PLACES_BACKEND=servers`), and geocoding from
+//! Open-Meteo and Nominatim (`weather_core::locations`).
+//! `geo?autoCreate=true` names the point and answers its `{name}--{geohash}`
+//! slug, which needs no record to resolve; it does not write a canonical place
+//! (the Nyuchi API has no endpoint for that yet). History is read from D1 `place_daily`, written by
 //! `mukoko-weather-jobs`.
 
 mod bridge;
@@ -36,7 +37,7 @@ mod sources;
 use serde_json::{json, Value};
 use weather_core::budget::Action;
 use weather_core::geo::valid_coordinates;
-use weather_core::locations::{self, LocationDoc, SlugBranch};
+use weather_core::locations::{self, LocationDoc, PlacesBackend, SlugBranch};
 use weather_core::resolve::{self, Naming, PointAnswer, SpotKind};
 use weather_edge::{error, json, query_pairs};
 use worker::{event, Context, Env, Method, Request, Response, Result};
@@ -85,6 +86,11 @@ pub async fn fetch(mut req: Request, env: Env, ctx: Context) -> Result<Response>
                     // Whether the history archive uses the paid Open-Meteo
                     // host (a key AND OPEN_METEO_ARCHIVE_LICENSED); never the key.
                     "open_meteo_archive": weather_edge::open_meteo::archive_is_paid(),
+                    // Where stored places are read from (PLACES_BACKEND).
+                    "places_backend": match sources::places_backend(&env) {
+                        PlacesBackend::Bridge => "bridge",
+                        PlacesBackend::Servers => "servers",
+                    },
                 }),
             )
         }
