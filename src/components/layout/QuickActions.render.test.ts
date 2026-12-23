@@ -183,7 +183,9 @@ describe("QuickActions: tone and placement", () => {
 
   it("is the one group class, with no inline style", () => {
     const html = render();
-    expect(html).toContain('class="hadeda"');
+    expect(html).toContain('class="hadeda max-sm:data-tucked:');
+    // At rest (and on the server) it is not stepped aside.
+    expect(html).not.toContain("data-tucked=");
     expect(html).not.toContain("style=");
   });
 });

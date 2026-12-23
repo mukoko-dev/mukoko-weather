@@ -49,7 +49,7 @@ export function CompassDial({
 
   return (
     <div className="flex w-full max-w-[var(--size-insight-dial-max)] flex-col items-center gap-[var(--gap-floor)]">
-      <div className="relative w-full">
+      <div className="relative w-full max-sm:max-w-28">
         <svg
           viewBox="-12 -12 124 124"
           className="h-auto w-full text-primary"

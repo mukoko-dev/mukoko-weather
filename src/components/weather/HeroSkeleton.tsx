@@ -8,6 +8,7 @@ import {
   HERO_CURVE_CLASS,
   HERO_CURVE_HEIGHT_CLASS,
   HERO_ROW_CLASS,
+  HERO_SUMMARY_CLASS,
 } from "@/components/weather/hero-card-classes";
 
 /**
@@ -81,7 +82,7 @@ export function HeroSkeleton() {
             >
               <Shimmer className="h-[0.7em] w-24" />
             </p>
-            <p className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold max-[359px]:text-[length:var(--text-h3)] max-[359px]:leading-[var(--text-h3-leading)]">
+            <p className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold max-sm:text-[length:var(--text-h3)] max-sm:leading-[var(--text-h3-leading)]">
               <Shimmer className="h-[0.7em] w-44" />
             </p>
             <p className="col-start-1 row-start-3 text-[length:var(--text-body-sm)] leading-[var(--text-body-sm-leading)]">
@@ -91,15 +92,17 @@ export function HeroSkeleton() {
               <Shimmer className="block size-full rounded-full" />
             </span>
           </div>
-          <p className="mt-3 font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal">
+          <p className="mt-3 font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal max-sm:text-[length:var(--text-display-sm)] max-sm:leading-[var(--text-display-sm-leading)]">
             <Shimmer className="h-[0.7em] w-[1.6em]" />
           </p>
-          <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
-            <Shimmer className="h-[0.7em] w-28" />
-          </p>
-          <p className="mt-1 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold">
-            <Shimmer className="h-[0.7em] w-48" />
-          </p>
+          <div className={HERO_SUMMARY_CLASS}>
+            <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
+              <Shimmer className="h-[0.7em] w-28" />
+            </p>
+            <p className="mt-1 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold">
+              <Shimmer className="h-[0.7em] w-28 sm:w-48" />
+            </p>
+          </div>
           {/* The outlook: a typical sentence laid out invisibly, so it wraps at
               the real width as the sentence does; one quiet bar per wrapped
               line is drawn over it by a repeating mask of one line height. */}

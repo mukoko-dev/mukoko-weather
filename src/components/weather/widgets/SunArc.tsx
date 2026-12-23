@@ -37,7 +37,7 @@ export function SunArc({ arcPct, sunrise, sunset }: SunArcProps) {
     <div className="flex w-full flex-col gap-[var(--gap-floor)]">
       <svg
         viewBox={`-6 0 ${W + 12} ${H + 16}`}
-        className="h-auto w-full"
+        className="mx-auto h-auto w-full max-sm:max-w-36"
         role="img"
         aria-label={`Sun: sunrise ${sunrise}, sunset ${sunset}, ${status}`}
       >

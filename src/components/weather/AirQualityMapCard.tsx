@@ -43,7 +43,7 @@ interface AirQualityMapCardProps {
 
 /**
  * Apple-Weather-style "AIR QUALITY MAP": a picture of the AQI grid around the
- * place, plus a centred "{aqi} · My Location" bubble. Renders nothing when the
+ * place, plus a centred "{aqi} · {band}" bubble. Renders nothing when the
  * grid is unavailable so a provider outage never shows an empty card.
  *
  * The picture is the base map, drawn once as an image, with the grid over it as
@@ -94,7 +94,7 @@ export function AirQualityMapCard({
       <div
         role="status"
         aria-label="Loading"
-        className="chameleon aspect-square max-h-[28rem] w-full"
+        className="chameleon aspect-square max-h-[28rem] w-full max-sm:aspect-[8/5]"
       />
     );
   }
@@ -146,7 +146,7 @@ export function AirQualityMapView({
     () => (imageUrl ? [] : aqStaticCells(data, MAP_ZOOM)),
     [data, imageUrl],
   );
-  const summary = `Air quality around ${placeName}: ${AQI_BAND_LABELS[band].toLowerCase()} (${aqi}) at your location`;
+  const summary = `Air quality around ${placeName}: ${AQI_BAND_LABELS[band].toLowerCase()} (${aqi})`;
 
   return (
     <section aria-labelledby={headingId} className="baobab overflow-hidden p-0">
@@ -161,7 +161,7 @@ export function AirQualityMapView({
         <div
           role="img"
           aria-label={summary}
-          className="relative mx-auto aspect-square max-h-[28rem] w-full bg-surface-base"
+          className="relative mx-auto aspect-square max-h-[28rem] w-full bg-surface-base max-sm:aspect-[8/5]"
         >
           <svg
             viewBox={picture.viewBox}
@@ -245,7 +245,8 @@ export function AirQualityMapView({
   );
 }
 
-/** The "{aqi} · My Location" bubble: the band's EPA fill and the printed number. */
+/** The "{aqi} · {band}" bubble: the band's EPA fill, the printed number and its
+ *  name. Not "My Location": the card is drawn for any place, visited or not. */
 function AqiBubble({
   aqi,
   band,
@@ -258,14 +259,14 @@ function AqiBubble({
   return (
     <div
       aria-hidden="true"
-      className={`flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-button)] border border-border bg-surface-card/95 px-3 py-1.5 text-sm font-medium text-text-primary shadow-lg backdrop-blur-sm ${className ?? ""}`}
+      className={`flex w-max max-w-[90%] items-center gap-1.5 rounded-[var(--radius-button)] border border-border bg-surface-card/95 px-3 py-1.5 text-sm font-medium text-text-primary shadow-lg backdrop-blur-sm ${className ?? ""}`}
     >
       <span
         aria-hidden="true"
         className={`size-3 shrink-0 rounded-full ring-1 ring-wx-outline ${AQI_BAND_BG_CLASS[band]}`}
       />
       <span className="text-base font-semibold text-text-primary">{aqi}</span>
-      <span>· My Location</span>
+      <span>· {AQI_BAND_LABELS[band]}</span>
     </div>
   );
 }

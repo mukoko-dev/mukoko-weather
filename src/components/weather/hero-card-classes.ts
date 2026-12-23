@@ -10,8 +10,15 @@
 /** The one surface under the sky: Mzizi card surface, line and radius. */
 export const HERO_CARD_CLASS = "acacia pb-[var(--gap-floor)] text-text-primary";
 
+/**
+ * The condition and the high and low under the numeral: side by side on a
+ * phone, where every line pushes the forecast down, stacked from `sm`.
+ */
+export const HERO_SUMMARY_CLASS =
+  "max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-4";
+
 /** The curve's drawing; the skeleton adds the box's height to it. */
-export const HERO_CURVE_CLASS = "mt-3 block w-full";
+export const HERO_CURVE_CLASS = "mt-3 block w-full max-sm:mt-0";
 /** The curve box's height in rem (116px at the 16px root, it grows with text). */
 export const HERO_CURVE_HEIGHT_CLASS = "h-[7.25rem]";
 

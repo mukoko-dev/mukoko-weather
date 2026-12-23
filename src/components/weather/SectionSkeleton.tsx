@@ -209,8 +209,8 @@ export function MapPreviewSkeleton() {
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-5 w-24" />
       </div>
-      {/* Map area — square, matches MapPreview */}
-      <Skeleton className="aspect-square w-full rounded-none" />
+      {/* Map area — square, wide on a phone, matches MapPreview */}
+      <Skeleton className="aspect-square w-full rounded-none max-sm:aspect-[8/5]" />
     </div>
   );
 }
@@ -243,7 +243,7 @@ export function AirQualityWideSkeleton() {
 export function AirQualityMapSkeleton() {
   return (
     <div
-      className="chameleon aspect-square max-h-[28rem] w-full"
+      className="chameleon aspect-square max-h-[28rem] w-full max-sm:aspect-[8/5]"
       role="status"
       aria-label="Loading air quality map"
     />

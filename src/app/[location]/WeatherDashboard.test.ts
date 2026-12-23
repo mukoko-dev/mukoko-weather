@@ -490,6 +490,22 @@ describe("WeatherDashboard — nothing above the hero (owner, 2026-11-23)", () =
     expect(source).not.toContain("currentSource={");
   });
 
+  it("keeps that notice under the hero's data card on a phone, so the weather comes first", () => {
+    const notices = source.slice(
+      source.indexOf("const notices ="),
+      source.indexOf("const phoneNotice ="),
+    );
+    expect(notices).toContain('className="max-sm:hidden"');
+    expect(source).toContain("phoneNotice={phoneNotice}");
+  });
+
+  it("names a place that is its own country once in the breadcrumb", () => {
+    expect(source).toContain(
+      "{countryName && countryName !== location.name && (",
+    );
+    expect(source).toContain("countryName !== location.name && (");
+  });
+
   it("draws the breadcrumb as one line that truncates the places in the middle first", () => {
     expect(source).toContain(
       "flex flex-nowrap items-center gap-x-1.5 overflow-x-clip whitespace-nowrap",

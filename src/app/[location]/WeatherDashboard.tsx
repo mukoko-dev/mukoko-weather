@@ -506,8 +506,8 @@ export function WeatherDashboard({
         <li aria-hidden="true" className="shrink-0">
           /
         </li>
-        {/* Country — always shown */}
-        {countryName && (
+        {/* Country — skip only if identical to location name (Singapore) */}
+        {countryName && countryName !== location.name && (
           <>
             <li className="min-w-0 shrink-[3] truncate">
               <span>{countryName}</span>
@@ -517,17 +517,20 @@ export function WeatherDashboard({
             </li>
           </>
         )}
-        {/* Province — skip only if identical to location name */}
-        {location.province && location.province !== location.name && (
-          <>
-            <li className="min-w-0 shrink-[3] truncate">
-              <span>{location.province}</span>
-            </li>
-            <li aria-hidden="true" className="shrink-0">
-              /
-            </li>
-          </>
-        )}
+        {/* Province — skip if identical to location name, or if the place is
+            its own country: "Central Region / Singapore" reads upside down */}
+        {location.province &&
+          location.province !== location.name &&
+          countryName !== location.name && (
+            <>
+              <li className="min-w-0 shrink-[3] truncate">
+                <span>{location.province}</span>
+              </li>
+              <li aria-hidden="true" className="shrink-0">
+                /
+              </li>
+            </>
+          )}
         <li aria-current="page" className="min-w-0 truncate">
           <span>{location.name}</span>
         </li>
@@ -582,11 +585,17 @@ export function WeatherDashboard({
         {weather.current_overlay?.source && (
           <DataSourceBanner
             source={weather.current_overlay.source}
-            className=""
+            className="max-sm:hidden"
           />
         )}
       </>
     ) : null;
+
+  // The same notice on a phone, under the data card: above the hero it filled a
+  // small screen before the weather did. Closing one closes both (one id).
+  const phoneNotice = weather.current_overlay?.source ? (
+    <DataSourceBanner source={weather.current_overlay.source} className="" />
+  ) : null;
 
   return (
     <>
@@ -730,6 +739,7 @@ export function WeatherDashboard({
                                   isCurrentLocation={isCurrentLocation}
                                   notices={notices}
                                   sources={sources}
+                                  phoneNotice={phoneNotice}
                                   breadcrumb={breadcrumb}
                                 />
                               </ChartErrorBoundary>

@@ -214,7 +214,7 @@ describe("AirQualityMapView", () => {
 
   it("keeps the centre bubble with the band's fill and a printed number", async () => {
     const { html } = await render();
-    expect(html).toContain("· My Location");
+    expect(html).toContain("· Moderate");
     expect(html).toContain("bg-wx-aqi-2");
     expect(html).toMatch(/>52</);
   });
@@ -222,7 +222,7 @@ describe("AirQualityMapView", () => {
   it("gives the picture an accessible summary and hides its parts from AT", async () => {
     const { html } = await render();
     expect(html).toContain(
-      'aria-label="Air quality around Harare: moderate (52) at your location"',
+      'aria-label="Air quality around Harare: moderate (52)"',
     );
     expect(html).toMatch(/<svg[^>]*aria-hidden="true"/);
     expect(html).toMatch(/<h2[^>]*>Air Quality Map<\/h2>/);
@@ -258,10 +258,10 @@ describe("AirQualityMapView", () => {
     expect(html).not.toContain("<polygon");
     expect(html).toContain("The map could not be loaded");
     // The reading itself is still there, in its band's colour and for AT.
-    expect(html).toContain("· My Location");
+    expect(html).toContain("· Moderate");
     expect(html).toContain("bg-wx-aqi-2");
     expect(html).toContain(
-      'aria-label="Air quality around Harare: moderate (52) at your location"',
+      'aria-label="Air quality around Harare: moderate (52)"',
     );
     // The base map is credited only when it is drawn.
     expect(html).not.toMatch(/Nyuchi Maps|OpenStreetMap/);

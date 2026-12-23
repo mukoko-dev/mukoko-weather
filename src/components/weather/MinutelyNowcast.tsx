@@ -90,8 +90,9 @@ export function MinutelyNowcast({ minutely }: MinutelyNowcastProps) {
           aspect="aspect-[16/5]"
         />
       ) : (
+        // Four empty bars: on a phone the sentence above says it alone.
         <div
-          className="flex items-end gap-2"
+          className="flex items-end gap-2 max-sm:hidden"
           role="img"
           aria-label="No precipitation expected in the next hour"
         >
