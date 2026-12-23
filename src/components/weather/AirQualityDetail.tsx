@@ -63,7 +63,10 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
               {reading.aqi}{" "}
               <span className="giraffe">{AQI_BAND_LABELS[band]}</span>
             </MetricValue>
-            <p className="dove">US EPA Air Quality Index, 0 to 500</p>
+            <p className="dove">
+              US EPA Air Quality Index, 0 to 500. It averages particles over the
+              last 24 hours; the amounts below are for right now.
+            </p>
           </header>
 
           <section aria-label="Where the index sits on the scale">

@@ -19,12 +19,7 @@ import {
 
 /** EPA US AQI categories, lowest to highest severity. */
 export type AqiBand =
-  | "good"
-  | "moderate"
-  | "usg"
-  | "unhealthy"
-  | "very_unhealthy"
-  | "hazardous";
+  "good" | "moderate" | "usg" | "unhealthy" | "very_unhealthy" | "hazardous";
 
 export const AQI_BANDS: readonly AqiBand[] = [
   "good",
@@ -109,13 +104,7 @@ export function aqBubbles(grid: AqGridResponse): AqBubble[] {
   const bubbles: AqBubble[] = [];
   for (const p of grid.points) {
     if (p.aqi === null) continue;
-    if (
-      center &&
-      Math.abs(p.lat - center.lat) < 1e-6 &&
-      Math.abs(p.lon - center.lon) < 1e-6
-    ) {
-      continue;
-    }
+    if (center && isCentre(p, center)) continue;
     bubbles.push({
       lat: p.lat,
       lon: p.lon,
@@ -168,6 +157,40 @@ export interface AqGridResponse {
   points: AqGridPoint[];
   fetchedAt: string | null;
   source: string;
+}
+
+/**
+ * The grid with the place's own reading at its centre, so the map says the
+ * number the air quality tile says. Both are the provider's US AQI for this
+ * hour, but they are cached apart and asked for at slightly different points,
+ * so around a new hour they could sit a point or two (and a band) apart. The
+ * centre sample changes with it: the colour under the number is its own.
+ *
+ * Returns the same grid when there is no reading, or no centre to put it at.
+ */
+export function withCentreReading(
+  grid: AqGridResponse,
+  aqi: number | null | undefined,
+): AqGridResponse {
+  const center = grid.center;
+  if (!grid.available || !center || center.aqi === null) return grid;
+  if (typeof aqi !== "number" || !Number.isFinite(aqi)) return grid;
+  if (aqi === center.aqi) return grid;
+  return {
+    ...grid,
+    center: { ...center, aqi },
+    points: grid.points.map((p) => (isCentre(p, center) ? { ...p, aqi } : p)),
+  };
+}
+
+/** Whether a grid point is the grid's own centre (it is always one of them). */
+function isCentre(
+  p: { lat: number; lon: number },
+  center: { lat: number; lon: number },
+): boolean {
+  return (
+    Math.abs(p.lat - center.lat) < 1e-6 && Math.abs(p.lon - center.lon) < 1e-6
+  );
 }
 
 /**
