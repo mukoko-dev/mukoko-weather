@@ -27,7 +27,7 @@ export function MoonDisc({
   return (
     <svg
       viewBox="-44 -44 88 88"
-      className="h-auto w-full max-w-[var(--size-insight-moon-max)] max-sm:max-w-20"
+      className="h-auto w-full max-w-[var(--size-insight-moon-max)]"
       role="img"
       aria-label={label}
     >

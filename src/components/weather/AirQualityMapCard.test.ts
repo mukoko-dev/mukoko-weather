@@ -119,7 +119,7 @@ describe("AirQualityMapCard is not a MapLibre map", () => {
   it("shows a skeleton with role=status and aria-label=Loading while fetching", () => {
     expect(source).toContain('role="status"');
     expect(source).toContain('aria-label="Loading"');
-    expect(source).toContain("chameleon aspect-square max-h-[28rem]");
+    expect(source).toContain("chameleon aspect-[8/5] max-h-96");
   });
 
   it("renders nothing when the grid is unavailable", () => {
@@ -246,9 +246,9 @@ describe("AirQualityMapView", () => {
     expect(picture).not.toContain("<a ");
   });
 
-  it("is a square card capped in height so it reads as a large card", async () => {
+  it("is wide, capped in height, and 4:3 in the side column", async () => {
     const { html } = await render();
-    expect(html).toContain("aspect-square max-h-[28rem]");
+    expect(html).toContain("aspect-[8/5] max-h-96");
   });
 
   it("with no base map shows the reading and a text fallback, not bare squares, and credits no base map", async () => {

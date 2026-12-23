@@ -34,10 +34,10 @@ export function SunArc({ arcPct, sunrise, sunset }: SunArcProps) {
     : `${Math.round(clampPct(arcPct))}% of daylight travelled`;
 
   return (
-    <div className="flex w-full flex-col gap-[var(--gap-floor)]">
+    <div className="flex w-full max-w-[var(--size-insight-dial-max)] flex-col gap-[var(--gap-floor)]">
       <svg
         viewBox={`-6 0 ${W + 12} ${H + 16}`}
-        className="mx-auto h-auto w-full max-sm:max-w-36"
+        className="h-auto w-full"
         role="img"
         aria-label={`Sun: sunrise ${sunrise}, sunset ${sunset}, ${status}`}
       >

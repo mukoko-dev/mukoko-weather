@@ -61,10 +61,10 @@ interface Props {
    */
   sources?: ReactNode;
   /**
-   * The data source banner on a phone: under the data card, so the weather
-   * comes first on a small screen. From `sm` it is one of the `notices`.
+   * The data source banner, under the data card: where the numbers come from,
+   * after the numbers.
    */
-  phoneNotice?: ReactNode;
+  dataNotice?: ReactNode;
   /**
    * The breadcrumb trail: one quiet line under the data card (the hero already
    * says where you are, so the trail is for going up, not for orientation).
@@ -117,7 +117,7 @@ export function CurrentConditions({
   isCurrentLocation = false,
   notices,
   sources,
-  phoneNotice,
+  dataNotice,
   breadcrumb,
 }: Props) {
   const info = weatherCodeToInfo(current.weather_code);
@@ -348,7 +348,8 @@ export function CurrentConditions({
         hasSelection={hasSelection}
         activityLine={activityLine}
       />
-      {phoneNotice && <div className="mt-4 sm:hidden">{phoneNotice}</div>}
+      {/* Closed, or a source with no credit due: no gap where it was. */}
+      {dataNotice && <div className="mt-4 empty:hidden">{dataNotice}</div>}
       {/* Under the card: the sources (licence and data credits, how old the
           data is), then the breadcrumb, each one quiet line or short block.
           The sky is still behind them (the Conditions card under this is the

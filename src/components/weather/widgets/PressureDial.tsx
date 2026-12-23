@@ -50,7 +50,7 @@ export function PressureDial({
     <div className="flex w-full max-w-[var(--size-insight-dial-max)] flex-col gap-[var(--gap-floor)]">
       <svg
         viewBox="0 8 120 58"
-        className="mx-auto h-auto w-full max-sm:max-w-32"
+        className="h-auto w-full"
         role="img"
         aria-label={`Pressure ${Math.round(hPa)} hPa, ${trend}`}
       >

@@ -528,8 +528,8 @@
   /* Metric-card visual sizes (widgets/) */
   --size-insight-hero-max: 28rem;
   --size-insight-square-min: 10.5rem;
-  --size-insight-dial-max: 14rem;
-  --size-insight-moon-max: 9rem;
+  --size-insight-dial-max: 9rem;
+  --size-insight-moon-max: 6rem;
 
   /* Weather scale bars (GradientScale: the AQI card, the UV tile, the air
      quality sheet). Fixed sizes: a scale is a thin bar with a small marker on

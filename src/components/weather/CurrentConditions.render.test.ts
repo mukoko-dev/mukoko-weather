@@ -131,13 +131,13 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(render({}, { countryName: "Harare" })).not.toContain("row-start-3");
   });
 
-  it("draws the phone's data notice under the data card, and only on phones", () => {
-    const html = render({}, { phoneNotice: createElement("p", null, "NEA") });
-    expect(html).toContain('<div class="mt-4 sm:hidden"><p>NEA</p></div>');
+  it("draws the data source notice under the data card, at every width", () => {
+    const html = render({}, { dataNotice: createElement("p", null, "NEA") });
+    expect(html).toContain('<div class="mt-4 empty:hidden"><p>NEA</p></div>');
     expect(html.indexOf("<p>NEA</p>")).toBeGreaterThan(
       html.indexOf("data-hero-card"),
     );
-    expect(render()).not.toContain("mt-4 sm:hidden");
+    expect(render()).not.toContain("mt-4 empty:hidden");
   });
 
   it("shows the temperature as one Display-size, weight-400 numeral with the degree sign", () => {

@@ -14,7 +14,11 @@ export interface MiniBarsProps {
 const VB_W = 100;
 const VB_H = 40;
 
-/** Tiny bar sparkline for short series such as next-hours precipitation. */
+/**
+ * Tiny bar sparkline for short series such as next-hours precipitation. The
+ * width is the tile's and the height is its own: scaled with the width, a day
+ * of rain in the full-row tile stood 345px tall on a laptop.
+ */
 export function MiniBars({
   values,
   max,
@@ -29,7 +33,8 @@ export function MiniBars({
   return (
     <svg
       viewBox={`0 0 ${VB_W} ${VB_H}`}
-      className="h-auto w-full"
+      preserveAspectRatio="none"
+      className="h-28 w-full"
       role="img"
       aria-label={`${label}: ${values.length} values`}
     >
@@ -42,7 +47,8 @@ export function MiniBars({
             y={VB_H - height}
             width={bar}
             height={height}
-            rx={1.2}
+            rx={0.6}
+            ry={1.8}
             className={
               i === highlightIndex ? "fill-primary" : "fill-primary/35"
             }

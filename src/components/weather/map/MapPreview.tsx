@@ -49,7 +49,7 @@ export function MapPreview({ location }: MapPreviewProps) {
 
         <Link
           href={`/${location.slug}/map`}
-          className="relative z-0 block w-full aspect-square bg-surface-base max-sm:aspect-[8/5] focus-visible:outline-2 focus-visible:outline-primary"
+          className="relative z-0 block w-full aspect-[8/5] max-h-96 bg-surface-base lg:aspect-[4/3] focus-visible:outline-2 focus-visible:outline-primary"
           aria-label={`Open weather map for ${location.name}`}
         >
           {!image && !failed && (

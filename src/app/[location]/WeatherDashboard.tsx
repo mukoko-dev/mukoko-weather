@@ -546,7 +546,7 @@ export function WeatherDashboard({
   //    trademark, legal link and the notice that its data was modified); nothing
   //    for the blend or an Open-Meteo model.
   // (The licence notice for observations the server used in `current`, NEA in
-  // Singapore, is an information banner with the alerts, below.)
+  // Singapore, is an information banner of its own, below.)
   const hasSources = Boolean(device || (modelBaseline && modelIsExternal));
   const sources = hasSources ? (
     <>
@@ -566,13 +566,9 @@ export function WeatherDashboard({
   ) : null;
 
   // Banners a person can close, drawn under the hero's top row: the weather
-  // being unavailable, the frost warning, and the data source notice (NEA in
-  // Singapore, when the server used its observations).
-  // (Read inline, with no helper call or const: that made the React Compiler
-  // skip this component. The banner itself draws nothing for a source with no
-  // credit due.)
+  // being unavailable and the frost warning.
   const notices =
-    banner.show || frostAlert || weather.current_overlay?.source ? (
+    banner.show || frostAlert ? (
       <>
         {banner.show && (
           <WeatherUnavailableBanner
@@ -582,18 +578,16 @@ export function WeatherDashboard({
           />
         )}
         {frostAlert && <FrostAlertBanner alert={frostAlert} className="" />}
-        {weather.current_overlay?.source && (
-          <DataSourceBanner
-            source={weather.current_overlay.source}
-            className="max-sm:hidden"
-          />
-        )}
       </>
     ) : null;
 
-  // The same notice on a phone, under the data card: above the hero it filled a
-  // small screen before the weather did. Closing one closes both (one id).
-  const phoneNotice = weather.current_overlay?.source ? (
+  // The data source notice (NEA in Singapore, when the server used its
+  // observations), a banner a person can close, under the data card: it says
+  // where the numbers come from, so the numbers come first.
+  // (Read inline, with no helper call or const: that made the React Compiler
+  // skip this component. The banner itself draws nothing for a source with no
+  // credit due.)
+  const dataNotice = weather.current_overlay?.source ? (
     <DataSourceBanner source={weather.current_overlay.source} className="" />
   ) : null;
 
@@ -739,7 +733,7 @@ export function WeatherDashboard({
                                   isCurrentLocation={isCurrentLocation}
                                   notices={notices}
                                   sources={sources}
-                                  phoneNotice={phoneNotice}
+                                  dataNotice={dataNotice}
                                   breadcrumb={breadcrumb}
                                 />
                               </ChartErrorBoundary>
@@ -1045,7 +1039,7 @@ export function WeatherDashboard({
                       About {location.name}
                     </h2>
                     <dl className="mt-[var(--space-stack)] space-y-2 text-base">
-                      {countryName && (
+                      {countryName && countryName !== location.name && (
                         <InfoRow label="Country" value={countryName} />
                       )}
                       <InfoRow label="Province" value={location.province} />

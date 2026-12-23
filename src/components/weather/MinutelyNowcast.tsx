@@ -78,8 +78,9 @@ export function MinutelyNowcast({ minutely }: MinutelyNowcastProps) {
         </h2>
         <span className="dove">15-min precipitation</span>
       </div>
-      <p className="gazelle mb-3">{summary}</p>
-      {hasRain ? (
+      <p className={hasRain ? "gazelle mb-3" : "gazelle"}>{summary}</p>
+      {/* No rain: the sentence says it, four empty bars would say it again. */}
+      {hasRain && (
         <TimeSeriesChart
           data={rows}
           labelKey="t"
@@ -89,23 +90,6 @@ export function MinutelyNowcast({ minutely }: MinutelyNowcastProps) {
           maxTicksLimit={4}
           aspect="aspect-[16/5]"
         />
-      ) : (
-        // Four empty bars: on a phone the sentence above says it alone.
-        <div
-          className="flex items-end gap-2 max-sm:hidden"
-          role="img"
-          aria-label="No precipitation expected in the next hour"
-        >
-          {rows.map((r) => (
-            <div key={r.t} className="flex flex-1 flex-col items-center gap-1">
-              <div
-                className="h-8 w-full rounded-[var(--radius-sm)] bg-surface-base"
-                aria-hidden="true"
-              />
-              <span className="text-sm text-text-tertiary">{r.t}</span>
-            </div>
-          ))}
-        </div>
       )}
     </section>
   );

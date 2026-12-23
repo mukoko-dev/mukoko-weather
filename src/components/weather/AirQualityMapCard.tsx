@@ -94,7 +94,7 @@ export function AirQualityMapCard({
       <div
         role="status"
         aria-label="Loading"
-        className="chameleon aspect-square max-h-[28rem] w-full max-sm:aspect-[8/5]"
+        className="chameleon aspect-[8/5] max-h-96 w-full lg:aspect-[4/3]"
       />
     );
   }
@@ -161,7 +161,7 @@ export function AirQualityMapView({
         <div
           role="img"
           aria-label={summary}
-          className="relative mx-auto aspect-square max-h-[28rem] w-full bg-surface-base max-sm:aspect-[8/5]"
+          className="relative mx-auto aspect-[8/5] max-h-96 w-full bg-surface-base lg:aspect-[4/3]"
         >
           <svg
             viewBox={picture.viewBox}
