@@ -479,6 +479,44 @@ pub fn seed_season_rows(country: &str) -> Vec<SeasonRow> {
         .collect()
 }
 
+/// Which source the season rows are read from (`SEASONS_BACKEND`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SeasonsBackend {
+    /// The rows compiled into the Worker.
+    Compiled,
+    /// The shared records in `weather.seasons`, through the Nyuchi Servers
+    /// API; the compiled rows when it does not answer with a whole year.
+    Servers,
+}
+
+impl SeasonsBackend {
+    /// Only `servers` turns the Servers API on. Unset or anything else is the
+    /// compiled rows, so a typo changes nothing.
+    pub fn from_var(value: Option<&str>) -> SeasonsBackend {
+        match value.map(str::trim) {
+            Some(v) if v.eq_ignore_ascii_case("servers") => SeasonsBackend::Servers,
+            _ => SeasonsBackend::Compiled,
+        }
+    }
+}
+
+/// The season rows of `country` in the answer to
+/// `GET /v1/weather/seasons?country=`, when they give every month of the year a
+/// season. `None` when a month has none: the shared records lacked April and
+/// May for Brunei, Malaysia and Singapore (2026-12-23), and a calendar with a
+/// hole is worse than the compiled one.
+pub fn servers_season_rows(country: &str, body: &Value) -> Option<Vec<SeasonRow>> {
+    let rows: Vec<SeasonRow> = body["items"]
+        .as_array()?
+        .iter()
+        .filter_map(|r| serde_json::from_value::<SeasonRow>(r.clone()).ok())
+        .filter(|r| r.country_code == country && !r.name.is_empty())
+        .collect();
+    (1..=12)
+        .all(|month| rows.iter().any(|r| r.months.contains(&month)))
+        .then_some(rows)
+}
+
 /// Is `iso` a country the season seed covers?
 pub fn season_seed_has(iso: &str) -> bool {
     !seed_season_rows(iso).is_empty()
@@ -2480,5 +2518,56 @@ mod tests {
         );
         assert_eq!(own.soil.unwrap().wrb_class.as_deref(), Some("Mine"));
         assert_eq!(own.time_zone.as_deref(), Some("Own/Zone"));
+    }
+
+    #[test]
+    fn only_the_word_servers_reads_seasons_from_the_servers_api() {
+        for off in [None, Some(""), Some("compiled"), Some("server")] {
+            assert_eq!(SeasonsBackend::from_var(off), SeasonsBackend::Compiled);
+        }
+        assert_eq!(
+            SeasonsBackend::from_var(Some(" Servers ")),
+            SeasonsBackend::Servers
+        );
+        // What is committed is what a merge deploys: off.
+        assert!(include_str!("../../../forecast/wrangler.jsonc")
+            .contains(r#""SEASONS_BACKEND": "compiled""#));
+    }
+
+    #[test]
+    fn shared_season_rows_are_used_only_when_they_cover_the_year() {
+        let row = |name: &str, months: &[u32]| {
+            serde_json::json!({"countryCode": "SG", "name": name, "localName": "x",
+                               "months": months, "description": "d"})
+        };
+        let whole = serde_json::json!({"items": [
+            row("Northeast monsoon", &[11, 12, 1, 2, 3]),
+            row("Inter-monsoon", &[4, 5]),
+            row("Southwest monsoon", &[6, 7, 8, 9]),
+            row("Inter-monsoon", &[10]),
+        ]});
+        let rows = servers_season_rows("SG", &whole).unwrap();
+        assert_eq!(rows.len(), 4);
+        assert_eq!(seasons_from_rows(&rows).unwrap().calendar.len(), 4);
+        // The records as they were on 2026-12-23: no April or May.
+        let mut hole = whole.clone();
+        hole["items"].as_array_mut().unwrap().remove(1);
+        assert!(servers_season_rows("SG", &hole).is_none());
+        // Another country's rows, no rows and an error body are no calendar.
+        assert!(servers_season_rows("ZW", &whole).is_none());
+        assert!(servers_season_rows("SG", &serde_json::json!({"items": []})).is_none());
+        assert!(servers_season_rows("SG", &serde_json::json!({"title": "no"})).is_none());
+    }
+
+    #[test]
+    fn every_compiled_calendar_covers_the_year() {
+        // So falling back to it never leaves a month without a season.
+        for iso in ["ZW", "SG", "MY", "BN", "KE", "ZA", "MU"] {
+            let rows = seed_season_rows(iso);
+            assert!(
+                (1..=12).all(|m| rows.iter().any(|r| r.months.contains(&m))),
+                "{iso}"
+            );
+        }
     }
 }

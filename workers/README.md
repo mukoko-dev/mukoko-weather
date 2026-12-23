@@ -604,6 +604,16 @@ Owner steps:
 3. **Indexes** (Mongo shell; not created from code): `weather.weather_reports` TTL index on `expiresAt` with `expireAfterSeconds: 0` and `{locationSlug: 1, reportedAt: -1}`; `device.device_profiles` unique `deviceId`; `weather.weather_history` already has its unique `{locationSlug: 1, date: -1}` index (db-init created it), which is what makes the history insert-only upsert race-safe. Without the unique indexes two simultaneous creates of one new device id (or of one history day) could both insert. The bridge's read-write user needs `readWrite` on `weather` already (reports).
 4. **Deploy order.** `mongo-bridge` (`cd mongo-bridge && npm ci && npx wrangler deploy`), then `places`, then `ai` (it binds `places` for the history analysis), then `public-api` if it changed. Check it: `GET /health?probe=mongo` on the bridge (through the binding or `wrangler dev`) answers `mongo_probe: {"ok": true}` once the network path, the string and the login work; on failure it says `not_configured` or `unreachable`, never the string.
 
+## Seasons from the Servers API
+
+A country's season calendar on the profile route (`mukoko-weather-forecast` `/profile`) comes from one of two sources, set by the `SEASONS_BACKEND` var in `forecast/wrangler.jsonc`. **`compiled` is what is committed**: the rows built into the Worker (`crates/weather-core/data/seasons.json`). `servers` reads the shared `weather.seasons` records, the ones the website reads, through the Nyuchi Servers API (`GET /v1/weather/seasons?country=`, scope `weather-read`), so one corrected record reaches the website, the API and the app. An answer is kept an hour in KV (`seasons:v1:<country>`); nothing else is copied.
+
+The compiled rows are used when the Servers API does not answer (2.5 s, or anything but a 200; it is then skipped for a minute in that isolate) and when its rows leave a month without a season. On 2026-12-23 the shared records had no April or May for Brunei, Malaysia and Singapore, so those three stay on the compiled rows until the records are added.
+
+The AI Worker's own season line (`weather_core::ai::summary::season_for`) still uses the compiled rows, and the website still reads MongoDB itself. Both come later.
+
+**Before turning it on:** the Servers API must answer this app's key alone on that route (nyuchi/nyuchi-servers-api#268). Until it does, every read is refused and the compiled rows are used.
+
 ## Places from the Servers API
 
 Stored places are read from one of two sources, set by the `PLACES_BACKEND` var in `places/wrangler.jsonc`. **`servers` is what is committed** (since 2026-12-23); `bridge` is the way back.

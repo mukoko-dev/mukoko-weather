@@ -10,6 +10,7 @@ pub mod cors;
 pub mod feed_transport;
 pub mod open_meteo;
 pub mod responses;
+pub mod servers_api;
 pub mod service;
 
 use futures::future::{select, Either};
