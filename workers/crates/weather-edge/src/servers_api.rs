@@ -42,7 +42,8 @@ pub async fn get(
     let req = request(&key, path_and_query).map_err(|_| ServersError::NotConfigured)?;
     let call = Box::pin(fetcher.fetch_request(req));
     let timer = Box::pin(Delay::from(timeout));
-    match select(call, timer).await {
+    let first = select(call, timer).await;
+    match first {
         Either::Left((Ok(mut resp), _)) => match resp.status_code() {
             200 => resp
                 .json::<Value>()
