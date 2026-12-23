@@ -747,6 +747,27 @@ describe("Header over the sky hero", () => {
     );
   });
 
+  it("is drawn under the Quick actions on phones once they are past the sky, fixed so nothing on the page moves", () => {
+    const phone = css.slice(
+      css.indexOf(
+        "@media (max-width: 639.98px) {\n  body:has([data-sky-hero])",
+      ),
+    );
+    const rule = phone
+      .slice(phone.indexOf("display: none"), phone.indexOf("\n}\n"))
+      .replace(/\s+/g, "");
+    // The group is shown past the sky unless it has stepped aside, and focus
+    // inside it always shows it (TUCK_CLASS): the bar follows both.
+    expect(rule).toContain(
+      "[data-quick-actions][data-past-sky]:is(:not([data-tucked]),:focus-within)",
+    );
+    // Tabbing back from the group to the bar's own link keeps the bar.
+    expect(rule).toContain("[data-site-header]:focus-within");
+    expect(rule).toContain("display:block;position:fixed;");
+    // No gap in which the bar is drawn with no surface yet.
+    expect(source).toContain("window.scrollY > (phone ? 0 : 20)");
+  });
+
   it("gains its blurred surface only after scroll (unchanged)", () => {
     expect(source).toContain("bg-surface-base/70 backdrop-blur-xl");
   });

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 /** Movement smaller than this is a finger resting, not a direction. */
 export const TUCK_STEP_PX = 8;
-/** This close to the top nothing is covered, so nothing is tucked away. */
-export const TUCK_TOP_PX = 80;
+/** This close to the top the page is at rest there: nothing is tucked away. */
+export const TUCK_TOP_PX = 8;
 
 export interface TuckState {
   /** The scroll position the next one is compared with. */

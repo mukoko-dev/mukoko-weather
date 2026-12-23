@@ -32,10 +32,14 @@ export type QuickActionsPlacement = "header" | "float";
 export const QUICK_ACTIONS_LABEL = "Quick actions";
 
 /**
- * On a phone the group is as wide as half a card, so while a visitor reads
- * down the page it covered every heading's link and figure on the right. There
- * it steps aside on the way down and is back on the first move up. It stays
- * mounted and focusable: focus inside it brings it back too.
+ * On a phone the group is as wide as half a card, so over the page it covered
+ * every heading's link and figure on the right. There it is only ever over
+ * bare sky or over the site header's bar. A place page has no header at rest,
+ * so past its sky the group steps aside while the page moves down, and comes
+ * back with the header under it on the first move up (globals.css, "The sky
+ * runs to the top of the screen"). It stays mounted and focusable: focus
+ * inside it brings both back too. Every other page keeps its header, so the
+ * group stays put there.
  */
 const TUCK_CLASS =
   "max-sm:data-tucked:not-focus-within:pointer-events-none max-sm:data-tucked:not-focus-within:opacity-0";
@@ -73,7 +77,7 @@ export function QuickActions({
   const groupRef = useRef<HTMLDivElement>(null);
   const hero = useSkyHero();
   const content = hero?.content ?? null;
-  const tucked = useScrollTuck();
+  const movingDown = useScrollTuck();
 
   // Whether bare sky is still behind the group (the hero's first line of
   // content has not reached it), for the hero last observed. A new hero starts as "behind"
@@ -84,6 +88,7 @@ export function QuickActions({
     behind: boolean;
   }>({ content: null, behind: true });
   const behind = seen.content === content ? seen.behind : true;
+  const pastSky = tone === "auto" && !behind;
 
   useEffect(() => {
     const group = groupRef.current;
@@ -103,8 +108,8 @@ export function QuickActions({
       data-quick-actions
       data-tone={tone}
       data-placement={placement}
-      data-past-sky={tone === "auto" && !behind ? "" : undefined}
-      data-tucked={tucked ? "" : undefined}
+      data-past-sky={pastSky ? "" : undefined}
+      data-tucked={pastSky && movingDown ? "" : undefined}
       className={`hadeda ${TUCK_CLASS}`}
     >
       <ShareControl place={hero?.place ?? null} />

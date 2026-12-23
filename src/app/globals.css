@@ -1567,8 +1567,9 @@ body {
      IntersectionObserver in QuickActions.tsx once it has, because white icons
      over white numerals read as neither); otherwise solid. The header asks for
      "solid" itself once its own surface is behind the group (scrolled, from
-     `sm`). The look is a handful of custom properties, set
-     once for each, so every part of the group follows. The fill and the icon
+     `sm`). On a phone the solid pill always has the header's own bar under
+     it (see "The sky runs to the top of the screen"), never the page's text.
+     The look is a handful of custom properties, set once for each, so every part of the group follows. The fill and the icon
      colour cross-fade over 200ms, and not at all under reduced motion.
 
      No backdrop-filter, transform or filter on the group itself (any of them
@@ -2734,10 +2735,33 @@ body {
    header stays, transparent over the sky with its text pointed at the sky
    foreground, and only gains its blurred surface after scroll
    ([data-scrolled]). Pure CSS on the body, so there is no flash and a page
-   without the hero (the chooser, every other route) is untouched. */
+   without the hero (the chooser, every other route) is untouched.
+
+   Past the sky the group must never sit on the page's own text, so on a phone
+   it is only ever over bare sky or over this header: while the group is shown
+   past the sky (the page moved up, or focus is in it) the header is drawn
+   under it, FIXED so that nothing on the page moves, with the surface every
+   other page's header has. While the page moves down both step aside
+   (QuickActions.tsx). The header stays drawn while focus is on its own link,
+   so tabbing back out of the group never loses its place. */
 @media (max-width: 639.98px) {
   body:has([data-sky-hero]) [data-site-header] {
     display: none;
+  }
+  body:has([data-sky-hero]) [data-site-header]:focus-within,
+  body:has([data-sky-hero]):has(
+      [data-quick-actions][data-past-sky]:is(:not([data-tucked]), :focus-within)
+    )
+    [data-site-header] {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+  }
+}
+/* The page's column starts after the minerals stripe (layout.tsx, pl-2). */
+@media (min-width: 480px) and (max-width: 639.98px) {
+  body:has([data-sky-hero]) [data-site-header] {
+    padding-inline-start: 0.5rem;
   }
 }
 /* The override is scoped to the bar's own brand mark and desktop links

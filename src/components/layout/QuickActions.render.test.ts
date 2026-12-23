@@ -6,6 +6,8 @@
  * src/lib/sky-hero.test.ts and, in a real browser, by
  * scripts/browser-check/quick-actions.mjs.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { PassThrough } from "node:stream";
 import { createElement, type ReactNode } from "react";
 import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
@@ -187,6 +189,26 @@ describe("QuickActions: tone and placement", () => {
     // At rest (and on the server) it is not stepped aside.
     expect(html).not.toContain("data-tucked=");
     expect(html).not.toContain("style=");
+  });
+});
+
+describe("QuickActions: stepping aside on a phone", () => {
+  const source = readFileSync(resolve(__dirname, "QuickActions.tsx"), "utf-8");
+
+  it("steps aside only past a place page's sky, where no header is behind it", () => {
+    expect(source).toContain('const pastSky = tone === "auto" && !behind;');
+    expect(source).toContain(
+      'data-tucked={pastSky && movingDown ? "" : undefined}',
+    );
+  });
+
+  it("stays in the tab order while aside, and focus brings it back", () => {
+    const html = render();
+    expect(html).toContain("not-focus-within:opacity-0");
+    expect(html).not.toMatch(
+      /data-tucked:(not-focus-within:)?(hidden|invisible)/,
+    );
+    expect(html).not.toContain('tabindex="-1"');
   });
 });
 

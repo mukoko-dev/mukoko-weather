@@ -66,13 +66,15 @@ export function SiteHeader() {
   // Scroll detection for dynamic header background
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      // On a phone the bar is right under the Quick actions, so it has its
+      // surface as soon as anything can slide under it.
+      setIsScrolled(window.scrollY > (phone ? 0 : 20));
     };
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [phone]);
 
   // Active page flags for the desktop nav and the mobile ⋯ menu.
   // The header's destinations come from one list shared with the phone menu
