@@ -9,12 +9,14 @@
 export function SupportBanner() {
   return (
     <section aria-labelledby="support-banner-heading">
-      <div className="acacia border-bmc/40 bg-bmc/10 p-0 shadow-sm">
+      {/* The tint is on the link, over the card's own solid surface: on the card
+          itself the dark sky showed through and hid the text. */}
+      <div className="acacia overflow-hidden border-bmc/40 p-0 shadow-sm">
         <a
           href="https://www.buymeacoffee.com/bryany"
           target="_blank"
           rel="noopener noreferrer"
-          className="group block rounded-[var(--radius-card)] p-[var(--space-card)] transition-colors hover:bg-bmc/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bmc"
+          className="group block rounded-[var(--radius-card)] bg-bmc/10 p-[var(--space-card)] transition-colors hover:bg-bmc/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bmc"
           aria-label="Support mukoko weather — Buy Me a Coffee"
         >
           <div className="flex items-center gap-3">
