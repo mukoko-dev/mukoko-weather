@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
@@ -16,6 +17,11 @@ import { config as proxyConfig } from "@/proxy";
 import { GET, HEAD } from "./route";
 
 const ROOT = resolve(__dirname, "../../../..");
+
+// The compiler Next.js itself uses for a rewrites() source (untyped).
+const { pathToRegexp } = createRequire(import.meta.url)(
+  "next/dist/compiled/path-to-regexp",
+) as { pathToRegexp: (source: string) => RegExp };
 
 describe("missing-asset 404 handler", () => {
   it("returns a real 404 for GET and HEAD", async () => {
@@ -35,12 +41,36 @@ describe("missing-asset 404 handler", () => {
     expect(MISSING_ASSET_DESTINATION).toBe("/api/missing-asset");
   });
 
-  it("the rewrite source is a single named segment", () => {
+  it("the rewrite source compiles to the tested pattern", () => {
     // Both MISSING_ASSET_SOURCE and MISSING_ASSET_RE are built from one
-    // SEGMENT constant, so the cases below exercise what the rewrite matches.
-    expect(MISSING_ASSET_SOURCE).toMatch(
-      /^\/:file\(\[\^\/\]\*\\\.\[\^\/\]\*\)$/,
-    );
+    // SEGMENT constant; this checks Next.js reads the source the same way.
+    const source = pathToRegexp(MISSING_ASSET_SOURCE);
+    for (const p of [
+      "/old.svg",
+      "/.env",
+      "/harare",
+      "/harare.rsc",
+      "/old.svg.rsc",
+      "/a/b.png",
+    ]) {
+      expect(source.test(p), p).toBe(MISSING_ASSET_RE.test(p));
+    }
+  });
+
+  it("lets an in-app move to a place page through", () => {
+    // On Vercel, moving to `/harare` inside the app reaches this rewrite as
+    // `/harare.rsc`. Answering 404 there makes the browser reload the page.
+    for (const p of [
+      "/harare.rsc",
+      "/harare--ksy4dd1.rsc",
+      "/canberra-residences--osm-w890123.rsc",
+    ]) {
+      expect(MISSING_ASSET_RE.test(p), p).toBe(false);
+    }
+    // A missing file asked for the same way is still a missing file.
+    for (const p of ["/old.svg.rsc", "/favicon-48.png.rsc", "/x.rsc.map"]) {
+      expect(MISSING_ASSET_RE.test(p), p).toBe(true);
+    }
   });
 
   it("catches any dotted top-level file and never a location slug", () => {

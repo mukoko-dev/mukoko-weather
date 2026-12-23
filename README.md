@@ -184,7 +184,8 @@ apply are in [docs/mongodb-schema-map.md](docs/mongodb-schema-map.md).
 public file or static route, such as a deleted `/favicon-48.png`, is rewritten
 (`afterFiles`, pattern in `src/lib/missing-asset.ts`) to `/api/missing-asset`,
 which returns a plain 404. Without it the request would fall through to the
-`[location]` page and get a 200 "Location not found".
+`[location]` page and get a 200 "Location not found". A slug followed by `.rsc`
+is let through: it is how Vercel spells an in-app move to a place page.
 
 **Unknown slugs get a real, server-rendered 404.** The proxy
 (`src/proxy.ts`, gate in `src/lib/location-gate.ts`) looks up any slug that
