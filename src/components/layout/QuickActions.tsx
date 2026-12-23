@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LocationsLink } from "@/components/layout/LocationsLink";
 import { NotificationsButton } from "@/components/layout/NotificationsButton";
 import { ShareControl } from "@/components/weather/ShareControl";
+import { useScrollTuck } from "@/lib/scroll-tuck";
 import { useSkyHero, watchSkyBehindGroup } from "@/lib/sky-hero";
 
 /**
@@ -29,6 +30,15 @@ export type QuickActionsTone = "clear" | "solid" | "auto";
 export type QuickActionsPlacement = "header" | "float";
 
 export const QUICK_ACTIONS_LABEL = "Quick actions";
+
+/**
+ * On a phone the group is as wide as half a card, so while a visitor reads
+ * down the page it covered every heading's link and figure on the right. There
+ * it steps aside on the way down and is back on the first move up. It stays
+ * mounted and focusable: focus inside it brings it back too.
+ */
+const TUCK_CLASS =
+  "max-sm:data-tucked:not-focus-within:pointer-events-none max-sm:data-tucked:not-focus-within:opacity-0";
 
 interface Props {
   tone?: QuickActionsTone;
@@ -63,6 +73,7 @@ export function QuickActions({
   const groupRef = useRef<HTMLDivElement>(null);
   const hero = useSkyHero();
   const content = hero?.content ?? null;
+  const tucked = useScrollTuck();
 
   // Whether bare sky is still behind the group (the hero's first line of
   // content has not reached it), for the hero last observed. A new hero starts as "behind"
@@ -93,7 +104,8 @@ export function QuickActions({
       data-tone={tone}
       data-placement={placement}
       data-past-sky={tone === "auto" && !behind ? "" : undefined}
-      className="hadeda"
+      data-tucked={tucked ? "" : undefined}
+      className={`hadeda ${TUCK_CLASS}`}
     >
       <ShareControl place={hero?.place ?? null} />
       <NotificationsButton />

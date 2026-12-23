@@ -45,7 +45,7 @@ export function SiteFooter() {
     >
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:px-8">
         {/* ── Main columns ── */}
-        <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4 sm:gap-y-12">
           {/* Brand */}
           <div className={`${col} col-span-2 sm:col-span-1`}>
             <Link
@@ -152,9 +152,11 @@ export function SiteFooter() {
             </a>
           </div>
 
-          {/* Ecosystem */}
-          <div className={col}>
-            <p className={heading}>Ecosystem</p>
+          {/* Ecosystem: alone in its row on a phone, so it uses both columns */}
+          <div
+            className={`${col} max-sm:col-span-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-8`}
+          >
+            <p className={`${heading} max-sm:col-span-2`}>Ecosystem</p>
             <a
               href="https://www.nyuchi.com"
               target="_blank"

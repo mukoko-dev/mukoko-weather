@@ -67,10 +67,10 @@ describe('CurrentConditions — open sky (the owner-approved "open sky with a da
     );
   });
 
-  it("gives a long place name room on a narrow phone: a 40px glyph, the name one step down (H3) under 360px, hyphenation instead of a raw break", () => {
+  it("gives a long place name room on a narrow phone: a 40px glyph, the name one step down (H3) on phones, hyphenation instead of a raw break", () => {
     expect(source).toContain("block size-10 min-[360px]:size-14");
     expect(source).toContain(
-      "max-[359px]:text-[length:var(--text-h3)] max-[359px]:leading-[var(--text-h3-leading)]",
+      "max-sm:text-[length:var(--text-h3)] max-sm:leading-[var(--text-h3-leading)]",
     );
     expect(source).toContain("break-words hyphens-auto");
     expect(source).toContain('className="size-full"');

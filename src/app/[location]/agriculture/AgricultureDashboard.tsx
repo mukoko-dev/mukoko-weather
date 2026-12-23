@@ -111,14 +111,11 @@ export function AgricultureDashboard({ location, season, user }: Props) {
     >
       <h1 className="elephant">{location.name} Agriculture</h1>
       <p className="mt-1 text-base text-text-secondary">
-        {location.province} &middot; {location.elevation}m &middot;{" "}
-        {data?.season
-          ? `${data.season.localName} (${data.season.name})`
-          : `${season.localName} (${season.name})`}
+        {location.province} &middot; {location.elevation}m
       </p>
 
       <div className="mt-4 mb-6">
-        <SeasonBadge season={season} />
+        <SeasonBadge season={data?.season ?? season} />
       </div>
 
       <div className="herd">

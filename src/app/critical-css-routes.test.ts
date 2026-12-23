@@ -141,3 +141,16 @@ describe("FirstScreenStyles sends the subset once", () => {
     expect(source).not.toMatch(/^import\s+["']@\/app\/globals\.css["']/m);
   });
 });
+
+describe("the subset stays under the sheet it is a part of", () => {
+  it("shares Next.js's stylesheet group, so the whole sheet is inserted after it", () => {
+    // React keeps a precedence group in the order it was filled. Next.js puts a
+    // stylesheet that is imported later in "next"; a subset in a later group
+    // beat it, and a base class then won over its own wider-screen variant.
+    const styles = readFileSync(
+      resolve(APP, "../components/layout/FirstScreenStyles.tsx"),
+      "utf-8",
+    );
+    expect(styles).toContain('<style href="critical-css" precedence="next">');
+  });
+});

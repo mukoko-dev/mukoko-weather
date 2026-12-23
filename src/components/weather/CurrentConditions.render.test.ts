@@ -127,6 +127,19 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(render()).not.toContain("row-start-3");
   });
 
+  it("does not print the same name twice for a place that is its own country", () => {
+    expect(render({}, { countryName: "Harare" })).not.toContain("row-start-3");
+  });
+
+  it("draws the data source notice under the data card, at every width", () => {
+    const html = render({}, { dataNotice: createElement("p", null, "NEA") });
+    expect(html).toContain('<div class="mt-4 empty:hidden"><p>NEA</p></div>');
+    expect(html.indexOf("<p>NEA</p>")).toBeGreaterThan(
+      html.indexOf("data-hero-card"),
+    );
+    expect(render()).not.toContain("mt-4 empty:hidden");
+  });
+
   it("shows the temperature as one Display-size, weight-400 numeral with the degree sign", () => {
     const html = render();
     expect(html).toContain("28 degrees Celsius");

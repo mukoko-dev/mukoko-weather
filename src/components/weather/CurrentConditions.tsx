@@ -29,11 +29,13 @@ import {
   type HeroBadge,
 } from "@/lib/hero";
 import { HeroDataCard, type HeroActivityLine } from "./HeroDataCard";
+import { HERO_SUMMARY_CLASS } from "./hero-card-classes";
 
 interface Props {
   current: CurrentWeather;
   locationName: string;
-  /** The country's name, under the place name. Left out when not known. */
+  /** The country's name, under the place name. Left out when not known, and
+   *  when it is the place's own name (Singapore, Singapore). */
   countryName?: string;
   daily?: DailyWeather;
   /** Hourly forecast — powers the one-sentence outlook, the data card's hours
@@ -58,6 +60,11 @@ interface Props {
    * closable: a licence notice has to stay on the page.
    */
   sources?: ReactNode;
+  /**
+   * The data source banner, under the data card: where the numbers come from,
+   * after the numbers.
+   */
+  dataNotice?: ReactNode;
   /**
    * The breadcrumb trail: one quiet line under the data card (the hero already
    * says where you are, so the trail is for going up, not for orientation).
@@ -110,6 +117,7 @@ export function CurrentConditions({
   isCurrentLocation = false,
   notices,
   sources,
+  dataNotice,
   breadcrumb,
 }: Props) {
   const info = weatherCodeToInfo(current.weather_code);
@@ -277,11 +285,11 @@ export function CurrentConditions({
             </p>
             <h2
               id="current-conditions-heading"
-              className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold break-words hyphens-auto max-[359px]:text-[length:var(--text-h3)] max-[359px]:leading-[var(--text-h3-leading)]"
+              className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold break-words hyphens-auto max-sm:text-[length:var(--text-h3)] max-sm:leading-[var(--text-h3-leading)]"
             >
               {locationName}
             </h2>
-            {countryName && (
+            {countryName && countryName !== locationName && (
               <p className="col-start-1 row-start-3 text-[length:var(--text-body-sm)] leading-[var(--text-body-sm-leading)] text-[var(--sky-fg-dim)]">
                 {countryName}
               </p>
@@ -297,20 +305,23 @@ export function CurrentConditions({
               />
             </span>
           </div>
-          <p className="mt-3 max-w-full font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal tracking-tight tabular-nums">
+          <p className="mt-3 max-w-full font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal tracking-tight tabular-nums max-sm:text-[length:var(--text-display-sm)] max-sm:leading-[var(--text-display-sm-leading)]">
             <span className="sr-only">{temperature} degrees Celsius</span>
             <span aria-hidden="true">{temperature}°</span>
           </p>
-          <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
-            {info.label}
-          </p>
-          {detailParts.length > 0 && (
-            <p className="mt-1 flex flex-wrap gap-x-3 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold tabular-nums text-[var(--sky-fg-dim)]">
-              {detailParts.map((part) => (
-                <span key={part}>{part}</span>
-              ))}
+          {/* One line on a phone (it wraps when it has to), two from `sm`. */}
+          <div className={HERO_SUMMARY_CLASS}>
+            <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
+              {info.label}
             </p>
-          )}
+            {detailParts.length > 0 && (
+              <p className="mt-1 flex flex-wrap gap-x-3 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold tabular-nums text-[var(--sky-fg-dim)]">
+                {detailParts.map((part) => (
+                  <span key={part}>{part}</span>
+                ))}
+              </p>
+            )}
+          </div>
           {(outlook || holdOutlook) && (
             <p
               className={`mt-3 max-w-[40ch] text-pretty text-[length:var(--text-body)] leading-[var(--text-body-leading)] ${
@@ -337,6 +348,8 @@ export function CurrentConditions({
         hasSelection={hasSelection}
         activityLine={activityLine}
       />
+      {/* Closed, or a source with no credit due: no gap where it was. */}
+      {dataNotice && <div className="mt-4 empty:hidden">{dataNotice}</div>}
       {/* Under the card: the sources (licence and data credits, how old the
           data is), then the breadcrumb, each one quiet line or short block.
           The sky is still behind them (the Conditions card under this is the

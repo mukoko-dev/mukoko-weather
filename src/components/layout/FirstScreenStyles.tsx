@@ -28,9 +28,13 @@ import { afterPaintWhenIdle } from "@/lib/weather-scenes/start-gate";
  */
 export function CriticalStyles() {
   return (
+    // `precedence="next"` is the group Next.js puts the whole sheet in, and a
+    // group keeps the order it was filled in, so the sheet lands AFTER this
+    // subset. In a group of its own the subset came last and its plain classes
+    // beat the sheet's wider-screen ones ("col-span-2" over "@3xl:col-span-4").
     // `href` + `precedence` make this a React style resource: it goes to the
     // head, and the fallback and the page asking for it is one element, not two.
-    <style href="critical-css" precedence="critical-css">
+    <style href="critical-css" precedence="next">
       {typeof window === "undefined" ? critical.css : ""}
     </style>
   );
