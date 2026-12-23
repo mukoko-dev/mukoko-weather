@@ -2747,6 +2747,8 @@ body {
 @media (max-width: 639.98px) {
   body:has([data-sky-hero]) [data-site-header] {
     display: none;
+    position: fixed;
+    inset-inline: 0;
   }
   body:has([data-sky-hero]) [data-site-header]:focus-within,
   body:has([data-sky-hero]):has(
@@ -2754,14 +2756,12 @@ body {
     )
     [data-site-header] {
     display: block;
-    position: fixed;
-    inset-inline: 0;
   }
 }
 /* The page's column starts after the minerals stripe (layout.tsx, pl-2). */
 @media (min-width: 480px) and (max-width: 639.98px) {
   body:has([data-sky-hero]) [data-site-header] {
-    padding-inline-start: 0.5rem;
+    inset-inline-start: 0.5rem;
   }
 }
 /* The override is scoped to the bar's own brand mark and desktop links

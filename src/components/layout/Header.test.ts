@@ -763,7 +763,8 @@ describe("Header over the sky hero", () => {
     );
     // Tabbing back from the group to the bar's own link keeps the bar.
     expect(rule).toContain("[data-site-header]:focus-within");
-    expect(rule).toContain("display:block;position:fixed;");
+    expect(rule).toMatch(/^display:none;position:fixed;/);
+    expect(rule).toMatch(/\{display:block;\}\}?$/);
     // No gap in which the bar is drawn with no surface yet.
     expect(source).toContain("window.scrollY > (phone ? 0 : 20)");
   });
