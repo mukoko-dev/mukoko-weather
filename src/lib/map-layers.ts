@@ -5,8 +5,7 @@
  * mineral-color styles following the CATEGORY_STYLES pattern. Where each
  * layer's data comes from and the credit it needs live in map-sources.ts.
  *
- * Base map tiles are served directly from MapTiler CDN (no proxy):
- * MAPTILER_STYLE_LIGHT / MAPTILER_STYLE_DARK
+ * The base map under them is Nyuchi Maps (base-map.ts).
  */
 
 import {
@@ -27,23 +26,6 @@ import {
   WIND_SCALE,
   legendSegmentsFor,
 } from "./weather-scales";
-
-/**
- * The MapTiler key, read once and trimmed: the deployed value ends in a
- * newline. A raw newline in a URL is dropped by the URL parser, but once
- * encoded (%0A) MapTiler answers "Invalid key" (#266).
- */
-export const MAPTILER_KEY = (
-  process.env.NEXT_PUBLIC_MAPTILER_API_KEY ?? ""
-).trim();
-
-/** MapTiler base-map style ids, shared by the interactive map and the preview. */
-export const MAPTILER_STYLE_ID_LIGHT = "streets-v2";
-export const MAPTILER_STYLE_ID_DARK = "streets-v2-dark";
-
-export function maptilerStyleId(isDark: boolean): string {
-  return isDark ? MAPTILER_STYLE_ID_DARK : MAPTILER_STYLE_ID_LIGHT;
-}
 
 /**
  * The most device pixels per CSS pixel the interactive map draws at (#476).
@@ -70,9 +52,6 @@ export function mapPixelRatioOverride(
   if (typeof ratio !== "number" || !Number.isFinite(ratio)) return undefined;
   return ratio > MAP_MAX_PIXEL_RATIO ? MAP_MAX_PIXEL_RATIO : undefined;
 }
-
-export const MAPTILER_STYLE_LIGHT = `https://api.maptiler.com/maps/${MAPTILER_STYLE_ID_LIGHT}/style.json?key=${MAPTILER_KEY}`;
-export const MAPTILER_STYLE_DARK = `https://api.maptiler.com/maps/${MAPTILER_STYLE_ID_DARK}/style.json?key=${MAPTILER_KEY}`;
 
 export interface MapLayer {
   id: string;

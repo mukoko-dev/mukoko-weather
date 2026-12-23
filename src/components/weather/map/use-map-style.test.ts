@@ -8,17 +8,6 @@ vi.mock("@/lib/store", () => ({
     selector({ theme: mockTheme() }),
 }));
 
-// Mock map-layers to avoid env var dependency in tests
-vi.mock("@/lib/map-layers", () => ({
-  MAPTILER_STYLE_LIGHT:
-    "https://api.maptiler.com/maps/streets-v2/style.json?key=test",
-  MAPTILER_STYLE_DARK:
-    "https://api.maptiler.com/maps/streets-v2-dark/style.json?key=test",
-  MAP_LAYERS: [],
-  DEFAULT_LAYER: "satellite",
-  getMapLayerById: vi.fn(),
-}));
-
 // Mock React hooks
 let capturedEffect: (() => (() => void) | void) | null = null;
 let stateValue = false;
@@ -55,17 +44,17 @@ describe("useMapStyle", () => {
     expect(typeof useMapStyle).toBe("function");
   });
 
-  it("returns light MapTiler style URL when theme is light", () => {
+  it("returns the light style URL when theme is light", () => {
     mockTheme.mockReturnValue("light");
     const result = useMapStyle();
-    expect(result).toContain("streets-v2/style.json");
+    expect(result).toContain("/v1/styles/light.json");
     expect(result).not.toContain("dark");
   });
 
-  it("returns dark MapTiler style URL when theme is dark", () => {
+  it("returns the dark style URL when theme is dark", () => {
     mockTheme.mockReturnValue("dark");
     const result = useMapStyle();
-    expect(result).toContain("streets-v2-dark/style.json");
+    expect(result).toContain("/v1/styles/dark.json");
   });
 
   it("returns light style when theme is system and OS prefers light", () => {
@@ -78,7 +67,7 @@ describe("useMapStyle", () => {
       }),
     });
     const result = useMapStyle();
-    expect(result).toContain("streets-v2/style.json");
+    expect(result).toContain("/v1/styles/light.json");
     expect(result).not.toContain("dark");
   });
 
@@ -92,10 +81,10 @@ describe("useMapStyle", () => {
       }),
     });
     const result = useMapStyle();
-    expect(result).toContain("streets-v2-dark/style.json");
+    expect(result).toContain("/v1/styles/dark.json");
   });
 
-  it("returns a MapTiler URL (not Mapbox) for all themes", () => {
+  it("returns a Nyuchi Maps URL for all themes", () => {
     for (const theme of ["light", "dark", "system"]) {
       mockTheme.mockReturnValue(theme);
       // This test intentionally calls the hook multiple times in a loop to
@@ -105,8 +94,7 @@ describe("useMapStyle", () => {
       // test, only the captured useState / useEffect callbacks.
       // eslint-disable-next-line react-hooks/rules-of-hooks
       const result = useMapStyle();
-      expect(result).toContain("maptiler.com");
-      expect(result).not.toContain("mapbox.com");
+      expect(result).toMatch(/^https:\/\/maps\.nyuchi\.com\//);
     }
   });
 

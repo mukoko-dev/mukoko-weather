@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useAppStore } from "@/lib/store";
-import { MAPTILER_STYLE_LIGHT, MAPTILER_STYLE_DARK } from "@/lib/map-layers";
+import { baseMapStyleUrl } from "@/lib/base-map";
 
 /**
- * Resolves the MapTiler style URL based on the user's theme preference.
+ * Resolves the base map style URL based on the user's theme preference.
  * Subscribes to OS `prefers-color-scheme` changes when theme is `"system"`.
  * Used by MapLibreMap for theme-aware base map rendering.
  */
 export function useMapStyle(): string {
-  return useMapIsDark() ? MAPTILER_STYLE_DARK : MAPTILER_STYLE_LIGHT;
+  return baseMapStyleUrl(useMapIsDark());
 }
 
 /**

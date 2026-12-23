@@ -22,6 +22,7 @@ import { GRADIENT_PRESETS } from "@/components/weather/widgets/geometry";
 import { aqiBand, AQI_BANDS } from "./aq-grid";
 import { uvLevel } from "./weather";
 import { contrastRatio } from "./contrast";
+import { BASE_MAP_PALETTE } from "./vector-picture";
 
 const SRC = join(__dirname, "..");
 const css = readFileSync(join(SRC, "app/globals.css"), "utf8");
@@ -33,15 +34,18 @@ const BLOCKS = { light: rootBlock, dark: darkBlock } as const;
 /** Card surfaces (mzizi-tokens.css --mzizi-card). */
 const CARD = { light: "#ffffff", dark: "#100f0e" } as const;
 /**
- * Approximate MapTiler streets-v2 / streets-v2-dark base-map colours (land,
- * plus a lighter and a darker feature colour). ASSUMED, not measured: the
- * style needs a MapTiler key the test cannot use. The outline must hold 3:1
- * against all of them.
+ * The base map's colours that cover ground: land, parks, water and roads
+ * (vector-picture.ts, the same as the full map's style). The outline must hold
+ * 3:1 against all of them.
  */
 const MAP_BASE = {
-  light: ["#f2efe9", "#ffffff", "#d4d4d4"],
-  dark: ["#1b1b1b", "#2a2a2a", "#3a3a3a"],
-} as const;
+  light: groundOf("light"),
+  dark: groundOf("dark"),
+};
+function groundOf(theme: "light" | "dark"): string[] {
+  const { land, park, water, road, highway } = BASE_MAP_PALETTE[theme];
+  return [land, park, water, road, highway];
+}
 const THEMES = ["light", "dark"] as const;
 
 function hexOf(block: string, token: string): string | null {

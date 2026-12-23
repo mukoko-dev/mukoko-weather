@@ -1,5 +1,5 @@
 /**
- * AirQualityMapCard (#476): the card is a raster picture with the same smooth
+ * AirQualityMapCard (#476): the card is a picture of the base map with the same smooth
  * banded image the full map shows drawn over it as SVG (one square per grid
  * point where that cannot be painted), not a MapLibre map. The view is rendered
  * for real (react-dom/server) so the checks are on the HTML a visitor gets; the
@@ -12,13 +12,26 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { aqFieldRaster, type AqGridResponse } from "@/lib/aq-grid";
 import { contourLines } from "@/lib/field-raster";
-import { worldRect } from "@/lib/static-map";
+import { staticMap, worldRect } from "@/lib/static-map";
 
-const theme = vi.hoisted(() => ({ dark: false }));
-vi.mock("./map/use-map-style", () => ({ useMapIsDark: () => theme.dark }));
+const base = vi.hoisted(() => ({
+  image: "blob:https://weather.mukoko.com/picture" as string | null,
+  failed: false,
+}));
+vi.mock("./map/StaticTileMap", async (original) => {
+  const actual = await original<typeof import("./map/StaticTileMap")>();
+  const { staticMap } = await import("@/lib/static-map");
+  return {
+    ...actual,
+    useStaticTileMap: (at: { lat: number; lon: number; zoom: number }) => ({
+      picture: staticMap(at),
+      ...base,
+    }),
+  };
+});
 const picture = vi.hoisted(() => ({ url: null as string | null }));
 vi.mock("@/lib/field-raster-image", () => ({
   rasterPalette: () => [],
@@ -55,12 +68,11 @@ function grid(): AqGridResponse {
 
 const DATA_URL = "data:image/png;base64,iVBORw0KGgo=";
 
-async function render(
-  opts: { key?: string; dark?: boolean; url?: string | null } = {},
-) {
-  vi.resetModules();
-  vi.stubEnv("NEXT_PUBLIC_MAPTILER_API_KEY", opts.key ?? "test-key\n");
-  theme.dark = opts.dark ?? false;
+const BASE_IMAGE = "blob:https://weather.mukoko.com/picture";
+
+async function render(opts: { failed?: boolean; url?: string | null } = {}) {
+  base.failed = opts.failed ?? false;
+  base.image = base.failed ? null : BASE_IMAGE;
   picture.url = opts.url ?? null;
   const { AirQualityMapView } = await import("./AirQualityMapCard");
   const { attributionForLayer } = await import("@/lib/map-sources");
@@ -78,10 +90,6 @@ async function render(
     credits: attributionForLayer("airQuality"),
   };
 }
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 describe("AirQualityMapCard is not a MapLibre map", () => {
   it("imports no map library, no dynamic chunk and no WebGL map component", () => {
@@ -123,22 +131,15 @@ describe("AirQualityMapCard is not a MapLibre map", () => {
 });
 
 describe("AirQualityMapView", () => {
-  it("draws four MapTiler raster tiles at zoom 9 with the trimmed key", async () => {
+  it("draws the base map at zoom 9 as one image that fills the view", async () => {
     const { html } = await render();
-    const tiles = [...html.matchAll(/<image[^>]*href="([^"]+)"/g)].map(
-      (m) => m[1],
-    );
-    expect(tiles).toHaveLength(4);
-    for (const href of tiles) {
-      expect(href).toMatch(
-        /^https:\/\/api\.maptiler\.com\/maps\/streets-v2\/9\/\d+\/\d+\.png\?key=test-key$/,
-      );
-    }
-  });
-
-  it("follows the theme", async () => {
-    const { html } = await render({ dark: true });
-    expect(html).toContain("/maps/streets-v2-dark/9/");
+    const images = [...html.matchAll(/<image[^>]*>/g)].map((m) => m[0]);
+    expect(images).toHaveLength(1);
+    const map = staticMap({ lat: -17.83, lon: 31.05, zoom: 9 });
+    expect(html).toContain(`viewBox="${map.viewBox}"`);
+    expect(images[0]).toContain(`href="${BASE_IMAGE}"`);
+    expect(images[0]).toContain(`x="${map.x}" y="${map.y}"`);
+    expect(images[0]).toContain(`width="${map.size}" height="${map.size}"`);
   });
 
   it("falls back to one cell per grid point, in the EPA band's fill class, outlined, where the picture cannot be painted", async () => {
@@ -159,13 +160,13 @@ describe("AirQualityMapView", () => {
     expect(used.size).toBeGreaterThan(2);
   });
 
-  it("draws the smooth banded picture the full map shows: one <image> over the tiles, 0.55 opaque, stretched to the raster's rectangle", async () => {
+  it("draws the smooth banded picture the full map shows: one <image> over the base map, 0.55 opaque, stretched to the raster's rectangle", async () => {
     const { html } = await render({ url: DATA_URL });
     const raster = aqFieldRaster(grid())!;
     const rect = worldRect(raster.extent, 9);
     const images = [...html.matchAll(/<image[^>]*>/g)].map((m) => m[0]);
     const data = images.filter((tag) => tag.includes(DATA_URL));
-    expect(images).toHaveLength(5); // four tiles and the picture
+    expect(images).toHaveLength(2); // the base map and the picture
     expect(data).toHaveLength(1);
     expect(data[0]).toContain('preserveAspectRatio="none"');
     expect(data[0]).toContain('opacity="0.55"');
@@ -176,10 +177,8 @@ describe("AirQualityMapView", () => {
     expect(attr("y")).toBeCloseTo(rect.y, 6);
     expect(attr("width")).toBeCloseTo(rect.width, 6);
     expect(attr("height")).toBeCloseTo(rect.height, 6);
-    // The tiles are drawn first, the picture on top of them.
-    expect(html.indexOf(DATA_URL)).toBeGreaterThan(
-      html.indexOf("api.maptiler.com"),
-    );
+    // The base map is drawn first, the picture on top of it.
+    expect(html.indexOf(DATA_URL)).toBeGreaterThan(html.indexOf(BASE_IMAGE));
     expect(html).not.toContain("<polygon");
   });
 
@@ -233,7 +232,7 @@ describe("AirQualityMapView", () => {
   it("credits the base map and the air quality data, from map-sources, outside the picture", async () => {
     const { html, credits } = await render();
     expect(credits.map((c) => c.id)).toEqual([
-      "maptiler",
+      "nyuchi-maps",
       "osm",
       "cams",
       "open-meteo",
@@ -252,8 +251,8 @@ describe("AirQualityMapView", () => {
     expect(html).toContain("aspect-square max-h-[28rem]");
   });
 
-  it("with no MapTiler key shows the reading and a text fallback, not bare squares, and credits no base map", async () => {
-    const { html } = await render({ key: "" });
+  it("with no base map shows the reading and a text fallback, not bare squares, and credits no base map", async () => {
+    const { html } = await render({ failed: true });
     expect(html).not.toContain("<image");
     expect(html).not.toContain("<svg");
     expect(html).not.toContain("<polygon");
@@ -264,13 +263,13 @@ describe("AirQualityMapView", () => {
     expect(html).toContain(
       'aria-label="Air quality around Harare: moderate (52) at your location"',
     );
-    // MapTiler and OpenStreetMap are credited only when their map is drawn.
-    expect(html).not.toMatch(/MapTiler|OpenStreetMap/);
+    // The base map is credited only when it is drawn.
+    expect(html).not.toMatch(/Nyuchi Maps|OpenStreetMap/);
     expect(html).toContain("Copernicus Atmosphere Monitoring Service");
     expect(html).toContain("Open-Meteo.com");
   });
 
-  it("draws no fallback text when the tiles are shown", async () => {
+  it("draws no fallback text when the base map is shown", async () => {
     const { html } = await render();
     expect(html).not.toContain("The map could not be loaded");
   });

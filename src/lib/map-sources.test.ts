@@ -52,10 +52,11 @@ describe("MAP_PROVIDERS — one source of truth for credits", () => {
   });
 
   it("records the non-commercial free plans as needing a paid plan", () => {
-    // MapTiler Free and Open-Meteo's free API are non-commercial (owner decision).
-    expect(MAP_PROVIDERS.maptiler.commercialUse).toBe("paid-plan");
+    // Open-Meteo's free API is non-commercial (owner decision).
     expect(MAP_PROVIDERS["open-meteo"].commercialUse).toBe("paid-plan");
-    // Public domain / CC BY 4.0 sources are commercially safe.
+    // Our own base map, public domain and CC BY 4.0 sources are commercially safe.
+    for (const id of BASE_MAP_PROVIDERS)
+      expect(MAP_PROVIDERS[id].commercialUse).toBe("allowed");
     expect(MAP_PROVIDERS["nasa-gibs"].commercialUse).toBe("allowed");
     expect(MAP_PROVIDERS.ecmwf.commercialUse).toBe("allowed");
     expect(MAP_PROVIDERS.noaa.commercialUse).toBe("allowed");
@@ -88,7 +89,7 @@ describe("attributionForLayer", () => {
 
   it("credits NASA GIBS and the instrument for satellite layers", () => {
     expect(attributionForLayer("satellite").map((p) => p.id)).toEqual([
-      "maptiler",
+      "nyuchi-maps",
       "osm",
       "nasa-gibs",
       "nasa-viirs",
@@ -107,7 +108,7 @@ describe("attributionForLayer", () => {
   it("credits the chosen model's agency plus Open-Meteo for model fields", () => {
     expect(
       attributionForLayer("modelTemperature", "gfs_seamless").map((p) => p.id),
-    ).toEqual(["maptiler", "osm", "noaa", "open-meteo"]);
+    ).toEqual(["nyuchi-maps", "osm", "noaa", "open-meteo"]);
     expect(
       attributionForLayer("modelWind", "icon_global").map((p) => p.id),
     ).toContain("dwd");
@@ -134,7 +135,7 @@ describe("attributionForLayer", () => {
 
   it("overlayAttribution drops the base map", () => {
     const ids = overlayAttribution("satellite").map((p) => p.id);
-    expect(ids).not.toContain("maptiler");
+    expect(ids).not.toContain("nyuchi-maps");
     expect(ids).toContain("nasa-gibs");
   });
 });
@@ -523,11 +524,12 @@ describe("withoutStyleAttributions (no duplicate base-map credits)", () => {
   const style = {
     version: 8,
     sources: {
-      openmaptiles: {
+      // What MapLibre holds once it has read the TileJSON the `url` names.
+      protomaps: {
         type: "vector",
-        url: "https://api.maptiler.com/tiles/v3/tiles.json",
+        url: "https://maps.nyuchi.com/v1/tiles.json",
         attribution:
-          '<a href="https://www.maptiler.com/copyright/">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a>',
+          '<a href="https://maps.nyuchi.com">Nyuchi Maps</a> | <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
       },
       plain: { type: "geojson", data: { type: "FeatureCollection" } },
     },
@@ -539,12 +541,12 @@ describe("withoutStyleAttributions (no duplicate base-map credits)", () => {
     list.filter((c) => c.includes(needle)).length;
 
   it("the raw style plus custom credits duplicates them (the bug)", () => {
-    expect(count(rendered(style, custom), "maptiler")).toBe(2);
+    expect(count(rendered(style, custom), "nyuchi maps")).toBe(2);
   });
 
-  it("credits MapTiler and OpenStreetMap contributors exactly once", () => {
+  it("credits Nyuchi Maps and OpenStreetMap contributors exactly once", () => {
     const list = rendered(withoutStyleAttributions(style), custom);
-    expect(count(list, "maptiler")).toBe(1);
+    expect(count(list, "nyuchi maps")).toBe(1);
     expect(count(list, "openstreetmap contributors")).toBe(1);
   });
 
@@ -553,13 +555,21 @@ describe("withoutStyleAttributions (no duplicate base-map credits)", () => {
     const list = rendered(out, custom);
     for (const p of providers)
       expect(list.filter((c) => c === norm(p.label))).toHaveLength(1);
-    expect(out.sources.openmaptiles).toMatchObject({
+    expect(out.sources.protomaps).toEqual({
       type: "vector",
-      url: style.sources.openmaptiles.url,
+      url: style.sources.protomaps.url,
+      attribution: "",
     });
-    expect("attribution" in out.sources.openmaptiles).toBe(false);
     expect(out.sources.plain).toBe(style.sources.plain);
-    expect(style.sources.openmaptiles.attribution).toContain("MapTiler");
+    expect(style.sources.protomaps.attribution).toContain("Nyuchi Maps");
+  });
+
+  it("overrides the TileJSON's credit when the style itself carries none", () => {
+    // Absent, MapLibre would take the TileJSON's; empty wins over it.
+    const out = withoutStyleAttributions({
+      sources: { base: { type: "vector", url: "https://x.test/tiles.json" } },
+    });
+    expect(out.sources.base).toHaveProperty("attribution", "");
   });
 });
 
@@ -646,7 +656,7 @@ describe("Wildfire layer (NASA GIBS fire detections, drawn through GIBS WMS)", (
   describe("credits (generated from MAP_PROVIDERS, never hand-written)", () => {
     it("credits the base map, NASA FIRMS, GIBS and the sensor, in that order", () => {
       expect(attributionForLayer("wildfire").map((p) => p.id)).toEqual([
-        "maptiler",
+        "nyuchi-maps",
         "osm",
         "nasa-firms",
         "nasa-gibs",

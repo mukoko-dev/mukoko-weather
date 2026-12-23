@@ -1,0 +1,70 @@
+/**
+ * Where Nyuchi Maps holds streets: the outlines its archive is cut to, as
+ * [lon, lat] rings. Copied from nyuchi/maps scripts/extract-regions.geojson;
+ * update it when that file changes. Too small a copy costs a tile or two
+ * (the overview shows where it is not needed), too large a one leaves a view
+ * without its overview.
+ */
+export const COVERAGE: readonly (readonly (readonly [number, number])[])[] = [
+  // Africa
+  [
+    [-19.5, 26],
+    [-26.5, 18],
+    [-26.5, 12.5],
+    [-18, 9],
+    [-14, 6],
+    [-8, 3.8],
+    [-3, 3.5],
+    [3, 3.5],
+    [4, -2],
+    [9, -12],
+    [11, -22],
+    [13, -30],
+    [17, -35.2],
+    [27, -35.5],
+    [32, -30],
+    [34, -27.5],
+    [44, -26.5],
+    [64.5, -26.5],
+    [64.5, -6.3],
+    [57, -6.3],
+    [57, -3],
+    [52, -3],
+    [52, 12.6],
+    [47, 12.4],
+    [43.8, 12.8],
+    [40.8, 15.8],
+    [37.9, 20],
+    [36, 24],
+    [34.9, 28],
+    [35.2, 29.6],
+    [34.6, 31.5],
+    [32.5, 31.8],
+    [30, 32.2],
+    [26, 32.5],
+    [24, 33.5],
+    [20, 34],
+    [13.4, 35.6],
+    [11.5, 37.2],
+    [10.5, 37.6],
+    [8, 37.5],
+    [3, 37.1],
+    [1, 36.8],
+    [-2, 36],
+    [-5.2, 36],
+    [-19.5, 36],
+    [-19.5, 26],
+  ],
+  // South East Asia
+  [
+    [92, -11.5],
+    [141.5, -11.5],
+    [141.5, 21.5],
+    [110, 21.5],
+    [106.5, 23.5],
+    [101, 23.5],
+    [98.5, 28.6],
+    [92, 28.6],
+    [92, -11.5],
+  ],
+];
