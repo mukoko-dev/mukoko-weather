@@ -1,4 +1,5 @@
 import "@/app/globals.css";
+import "@/app/mzizi-profile-tokens.css";
 import "@/app/mzizi-profile.css";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
