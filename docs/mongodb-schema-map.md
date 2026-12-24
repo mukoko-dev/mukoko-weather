@@ -96,9 +96,9 @@ Browser → /auth/signin → getSignInUrl() → WorkOS hosted sign-in
 
 The implementation lives in `src/lib/auth.ts`. Dedup is enforced in code (Phase 0E lesson) — `upsertPlatformPerson` never creates a second persons doc for the same WorkOS user, and never creates a second `(workos, oauth_token)` credential for the same person. See `CLAUDE.md` → "Authentication" for the full breakdown.
 
-##### Activities and saved places on the person record (proposed, off)
+##### Activities and saved places on the person record (activities on, saved places off)
 
-The owner's rule (2026-11-04) is that what a signed-in person chose follows the person, not the device. Until the person's own CouchDB database (data-infra ADR-0002) is live, the interim home is the person's OWN `identity.persons` record, written like `updateMyName` (matched on the verified WorkOS user id from the session, an allowlist of two fields, no upsert, through the shared `identityDb()` accessor). **Nothing is written until nyuchi has applied the change below**: `PERSON_PREFERENCES_READY` and `PERSON_SAVED_PLACES_READY` in `src/lib/person-preferences-switches.ts` are `false`, and the route `/api/profile/preferences` answers `503 preferences_unavailable`.
+The owner's rule (2026-11-04) is that what a signed-in person chose follows the person, not the device. Until the person's own CouchDB database (data-infra ADR-0002) is live, the interim home is the person's OWN `identity.persons` record, written like `updateMyName` (matched on the verified WorkOS user id from the session, an allowlist of two fields, no upsert, through the shared `identityDb()` accessor). **Activities are on since 2026-12-24** (`PERSON_PREFERENCES_READY`; the live validator already accepted the field, nyuchi/data-infra#212 adds it to the model). **Saved places are off** (`PERSON_SAVED_PLACES_READY`).
 
 | Field (proposed `Person` slot) | Shape of one entry (one per `userdb.yaml` document)                                                    | Cap (live)                      | Who writes it                                    |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------------ |

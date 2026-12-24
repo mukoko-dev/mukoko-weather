@@ -31,8 +31,8 @@
  * why no client writes one yet: the key that would encrypt them has no home
  * (ADR-0002 open item).
  *
- * THE SWITCHES are in `person-preferences-switches.ts`: nothing is written until
- * nyuchi has applied the `identity.persons` validator change.
+ * THE SWITCHES are in `person-preferences-switches.ts`: activities are on,
+ * saved places are off.
  */
 
 import {
