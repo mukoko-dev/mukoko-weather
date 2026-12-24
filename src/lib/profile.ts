@@ -50,6 +50,30 @@ function toStringOrNull(value: unknown): string | null {
 }
 
 /**
+ * The given and family name to show. Every app saves `name`; the two parts can
+ * be older, because some apps used to change only the whole name. So where they
+ * disagree, the whole name wins: its first word is the given name and the rest
+ * the family name, the same split the platform's own API makes.
+ */
+export function nameParts(doc: {
+  name?: unknown;
+  givenName?: unknown;
+  familyName?: unknown;
+}): { givenName: string | null; familyName: string | null } {
+  const givenName = toStringOrNull(doc.givenName);
+  const familyName = toStringOrNull(doc.familyName);
+  const words = toStringOrNull(doc.name)?.trim().split(/\s+/) ?? [];
+  const joined = [givenName, familyName].filter(Boolean).join(" ");
+  if (words.length === 0 || words.join(" ") === joined.split(/\s+/).join(" ")) {
+    return { givenName, familyName };
+  }
+  return {
+    givenName: words[0],
+    familyName: words.slice(1).join(" ") || null,
+  };
+}
+
+/**
  * The signed-in user's profile: `identity.persons` first, each field falling
  * back to the WorkOS session claim until the record carries it.
  */
@@ -81,10 +105,20 @@ export async function getMyProfile(user: WorkOSUser): Promise<MyProfile> {
     )) as Record<string, unknown> | null;
     if (!doc) return fallback;
 
+    // The session's name fills a gap only for a person with no whole name saved:
+    // beside a single name they chose it would add a surname they don't use.
+    const saved = nameParts(doc);
+    const { givenName, familyName } = toStringOrNull(doc.name)
+      ? saved
+      : {
+          givenName: saved.givenName ?? fallback.givenName,
+          familyName: saved.familyName ?? fallback.familyName,
+        };
+
     return {
       personId: typeof doc._id === "string" ? doc._id : null,
-      givenName: toStringOrNull(doc.givenName) ?? fallback.givenName,
-      familyName: toStringOrNull(doc.familyName) ?? fallback.familyName,
+      givenName,
+      familyName,
       name: toStringOrNull(doc.name),
       preferredUsername: toStringOrNull(doc.preferredUsername),
       picture: toStringOrNull(doc.picture) ?? fallback.picture,
@@ -181,6 +215,7 @@ export async function updateMyName(
   givenName: string,
   familyName: string,
 ): Promise<boolean> {
+  const now = new Date();
   try {
     const result = await personsCollection().updateOne(
       { workosUserId, isActive: { $ne: false } },
@@ -190,7 +225,9 @@ export async function updateMyName(
           familyName,
           // The joined display form — the same shape mukoko-news writes.
           name: [givenName, familyName].filter(Boolean).join(" "),
-          updatedAt: new Date(),
+          updatedAt: now,
+          // Tells the platform's WorkOS sync that this edit is the newer one.
+          profileUpdatedAt: now,
         },
       },
     );
