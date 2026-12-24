@@ -191,7 +191,8 @@ export interface DocContext {
 }
 
 export type LocalDocOp =
-  { kind: "upsert"; doc: UserDocType } | { kind: "tombstone"; id: string };
+  | { kind: "upsert"; doc: UserDocType }
+  | { kind: "tombstone"; id: string };
 
 // ---------------------------------------------------------------------------
 // Ids, times and validation
