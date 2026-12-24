@@ -112,7 +112,7 @@ describe("sanitizeRegistration", () => {
       deviceId: ID,
       preferences: {
         selectedActivities: [
-          ...Array.from({ length: 50 }, (_, i) => `act-${i}`),
+          ...Array.from({ length: 70 }, (_, i) => `act-${i}`),
           "Bad Id!",
         ],
         savedLocations: [
@@ -122,7 +122,7 @@ describe("sanitizeRegistration", () => {
         forecastModel: "ecmwf ifs",
       },
     });
-    expect(out?.preferences.selectedActivities).toHaveLength(30);
+    expect(out?.preferences.selectedActivities).toHaveLength(60);
     expect(out?.preferences.savedLocations).toHaveLength(10);
     expect(out?.preferences.forecastModel).toBe("best_match");
   });
