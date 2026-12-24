@@ -137,7 +137,7 @@ Python FastAPI backend that used to sit under `api/py/` was deleted in #333.
 Vercel serves the Next.js app, not the data backend. A few routes remain in TypeScript on Vercel:
 OG image generation, DB init, the public embed API, the auth-gated `/api/ai`
 proxy, developer API-key and device management, a signed-in person's saved
-preferences (`/api/profile/preferences`, off for now) and the session credential
+preferences and interests (`/api/profile/preferences`, `/api/profile/picks`) and the session credential
 of the (flagged) CouchDB sync, `POST /api/couch/session`. A request to `/api/py/...`
 is a 404 problem document (`src/app/api/retired`), except the weather-station
 upload URL `/api/py/stations/ingest` that consoles in the field are configured
@@ -161,8 +161,12 @@ route answers `503` and the app stays local-only. See
 it was checked against and the steps. The existing `/v1/devices` sync is
 unchanged.
 
-**Activities follow the person (built, off until nyuchi applies one change,
-[#484](https://github.com/mukoko-dev/mukoko-weather/issues/484)).** `GET` and
+**Interests and activities follow the person
+([#484](https://github.com/mukoko-dev/mukoko-weather/issues/484)).** The two tabs
+on `/profile` save one press at a time through `/api/profile/picks`, on the same
+record and in the same way as Mukoko News and Events (`src/lib/use-picks.ts`,
+`src/lib/person-picks.ts` and `src/lib/shared-interests.ts` are the same file in
+all three; change them together). `GET` and
 `PUT /api/profile/preferences` keep a signed-in person's selected activities on
 their own `identity.persons` record, so a new phone, a cleared browser or
 Safari's seven-day wipe no longer loses them. The browser merges item by item:
