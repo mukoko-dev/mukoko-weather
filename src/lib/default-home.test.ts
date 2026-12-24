@@ -80,11 +80,13 @@ describe("the home page falls back to Harare (source)", () => {
     ]) {
       expect(home).not.toContain(text);
     }
-    // Where search and browse live instead (My Weather, the prompt card, the
+    // Where search and browse live instead (the prompt card, the
     // header / phone menu, the Locations list).
-    expect(home).toContain("onSearch={() => openMyWeather()}");
+    expect(read("../components/weather/LocationPromptCard.tsx")).toContain(
+      "href={LOCATIONS_HREF}",
+    );
     expect(read("../components/layout/PhoneMenu.tsx")).toContain(
-      "openMyWeather",
+      "router.push(LOCATIONS_HREF)",
     );
     expect(read("../lib/nav-destinations.ts")).toContain("/explore");
     // The Locations list link (top right of the screen since 2026-11-11).

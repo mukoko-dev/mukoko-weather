@@ -139,7 +139,7 @@ describe("ids and vocabulary", () => {
     };
     const offeredByApp = Object.values(ForecastModel) as string[];
 
-    it("are exactly the validator's enum (parsed from the pinned file) that the My Weather picker offers", () => {
+    it("are exactly the validator's enum (parsed from the pinned file) that the forecast-model picker offers", () => {
       const expected = validatorForecastModels().filter((m) =>
         offeredByApp.includes(m),
       );
@@ -178,11 +178,18 @@ describe("ids and vocabulary", () => {
 
     it("synced and local-only together are exactly what the picker's radio group renders, Apple Weather's row (behind its flag) included", () => {
       // The picker renders its rows from `modelOptions()`; the radio group in
-      // MyWeatherModal must keep doing so (the rows are not retyped there).
-      const modal = read("src", "components", "weather", "MyWeatherModal.tsx");
-      expect(modal).toContain('from "@/lib/forecast-model-options"');
-      expect(modal).toContain("const options = modelOptions();");
-      expect(modal).toContain("options.map((option) =>");
+      // Settings must keep doing so (the rows are not retyped there).
+      const settings = read(
+        "src",
+        "components",
+        "identity",
+        "SettingsView.tsx",
+      );
+      expect(settings).toContain('from "@/lib/forecast-model-options"');
+      expect(settings).toContain("const models = modelOptions();");
+      expect(settings).toContain(
+        "models.map((m) => ({ value: m.value, label: m.label }))",
+      );
 
       const always = OPEN_METEO_MODEL_OPTIONS.map((o) => o.value as string);
       const withApple = modelOptions(true).map((o) => o.value as string);

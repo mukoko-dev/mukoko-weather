@@ -48,8 +48,7 @@ export interface UseLocationQuickSearchResult {
 /**
  * Shared debounced "quick match" location search — the same fast,
  * cancellable /v1/search lookup used everywhere the app lets a user find
- * a location by typing (My Weather modal's add-location search, Explore's
- * instant quick matches). One place defines the debounce timing, request
+ * a location by typing (Explore's instant quick matches). One place defines the debounce timing, request
  * cancellation, and result shape, so these surfaces can't silently drift
  * from each other again. Callers that need to exclude specific results
  * (e.g. already-saved locations) should filter the returned `results` array

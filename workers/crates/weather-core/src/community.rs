@@ -927,7 +927,7 @@ mod tests {
 
     #[test]
     fn every_forecast_model_a_device_can_pick_is_accepted() {
-        // The blend members (the map's model picker), the My Weather radio
+        // The blend members (the map's model picker), the forecast-model radio
         // group and the legacy ids older devices still carry.
         for id in [
             "best_match",

@@ -309,11 +309,11 @@ describe("the Quick actions group (.hadeda) stays fixed to the viewport", () => 
     expect(mapLink).toContain('className="bee hidden lg:flex"');
     expect(from("1024px")).toBe(String(shared + 2));
     const account = extra.slice(extra.indexOf("{authedUser ? ("));
-    // Both account variants (the profile link and the sign-in link) are `md`.
+    // Both account variants (signed in, and signed out) are `md`.
     expect(account).toContain('className="bee hidden overflow-hidden md:flex"');
-    expect(account).toContain('aria-label="Sign in"');
+    expect(account).toContain('aria-label="Profile"');
     expect(
-      account.slice(account.indexOf('aria-label="Sign in"')).slice(0, 80),
+      account.slice(account.indexOf('aria-label="Profile"')).slice(0, 80),
     ).toContain('className="bee hidden md:flex"');
     expect(from("768px")).toBe(String(shared + 1));
     // Every extra is drawn from its breakpoint up only; on a phone the bottom bar holds them.

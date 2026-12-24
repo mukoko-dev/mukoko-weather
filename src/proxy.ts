@@ -57,6 +57,7 @@ export const KNOWN_ROUTES = new Set([
   "display",
   "offline",
   "profile",
+  "settings",
   "developers",
   "releases",
   "api",

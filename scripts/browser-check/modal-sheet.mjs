@@ -203,23 +203,6 @@ async function openTile(page, label) {
 
 const MODALS = [
   {
-    name: "My Weather",
-    prepare: async (page) => {
-      await page.goto(`${BASE}/harare`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector("[data-sky-hero] summary", { timeout: 60000 });
-      await sleep(1500);
-    },
-    open: async (page) => {
-      await page.locator("[data-sky-hero] summary").first().tap();
-      await sleep(200);
-      await page
-        .locator("button", { hasText: "My Weather" })
-        .filter({ visible: true })
-        .first()
-        .tap();
-    },
-  },
-  {
     name: "Wind details (DetailSheet)",
     prepare: async (page) => {
       await page.goto(`${BASE}/harare`, { waitUntil: "domcontentloaded" });
@@ -247,28 +230,20 @@ const MODALS = [
     cardSelector: '[id^="activity-card-box-"]',
     prepare: async (page) => {
       // The advice sheet opens from the Community lane, which shows once an
-      // activity is picked: pick two in My Weather (which exercises it too).
-      await page.goto(`${BASE}/harare`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector("[data-sky-hero] summary", { timeout: 60000 });
-      await sleep(1500);
-      await page.locator("[data-sky-hero] summary").first().tap();
-      await sleep(200);
-      await page
-        .locator("button", { hasText: "My Weather" })
-        .filter({ visible: true })
-        .first()
-        .tap();
-      await waitOpen(page);
+      // activity is picked: pick an interest on the Profile page, then two of
+      // its activities.
+      await page.goto(`${BASE}/profile?tab=interests`, {
+        waitUntil: "domcontentloaded",
+      });
+      await page.getByRole("button", { name: "Agriculture" }).tap();
       await page.getByRole("tab", { name: "Activities" }).tap();
-      await sleep(800);
-      const cards = page.locator(`${DIALOG} button[aria-pressed]`);
-      await cards.nth(0).tap();
-      await cards.nth(1).tap();
+      const chips = page.locator(
+        '[data-slot="activity-picker"] button[aria-pressed]',
+      );
+      await chips.nth(0).tap();
+      await chips.nth(1).tap();
       await sleep(200);
-      await page
-        .locator(`${DIALOG} button`, { hasText: /^(Done|Apply)$/ })
-        .tap();
-      await waitClosed(page);
+      await page.goto(`${BASE}/harare`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector(
         'button[aria-label="Open all activity advice"]',
         { timeout: 60000 },

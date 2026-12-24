@@ -59,7 +59,7 @@ interface DialogContentProps extends React.ComponentProps<
   heading?: React.ReactNode;
   /** Classes for the pinned title (a label style, say). */
   headingClassName?: string;
-  /** Controls between the title and Close, such as My Weather's Apply. */
+  /** Controls between the title and Close, such as an Apply button. */
   actions?: React.ReactNode;
 }
 

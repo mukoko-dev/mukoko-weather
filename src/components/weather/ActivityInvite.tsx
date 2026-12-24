@@ -1,7 +1,8 @@
 "use client";
 
-import { useAppStore } from "@/lib/store";
+import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
+import { profileHref } from "@/lib/identity-links";
 
 /**
  * A quiet, in-context invitation to pick activities. This replaced the old
@@ -11,7 +12,6 @@ import { trackEvent } from "@/lib/analytics";
  * lives in the Community lane's sheet (ActivitiesDetailSheet).
  */
 export function ActivityInvite() {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
   return (
     <section
       aria-labelledby="activity-insights-empty-heading"
@@ -24,16 +24,16 @@ export function ActivityInvite() {
         Farming, football, a braai, the school run — pick a few activities and
         we&apos;ll tell you how today&apos;s weather affects them.
       </p>
-      <button
-        type="button"
-        onClick={() => {
-          trackEvent("activities_invite_clicked", { source: "card" });
-          openMyWeather("activities");
-        }}
+      <Link
+        href={profileHref("activities")}
+        prefetch={false}
+        onClick={() =>
+          trackEvent("activities_invite_clicked", { source: "card" })
+        }
         className="impala-sm mt-3"
       >
         Choose activities
-      </button>
+      </Link>
     </section>
   );
 }

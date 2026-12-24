@@ -177,23 +177,18 @@ describe("the card edge: one rule, tokens only", () => {
     }
   });
 
-  it("the location tile and place rows use the shared classes, not their own borders", () => {
+  it("the location tile uses the shared class, not its own borders", () => {
     const tile = SOURCES.find(
       (s) => s.file === "src/components/weather/LocationWeatherCard.tsx",
     )!.src;
     expect(tile).toContain("nyala");
     expect(tile).not.toMatch(/rounded-card|border-l/);
-    const modal = SOURCES.find(
-      (s) => s.file === "src/components/weather/MyWeatherModal.tsx",
-    )!.src;
-    expect(modal).toContain("bushbuck");
   });
 });
 
 describe("saved-location surfaces use radius TOKENS only", () => {
   const SURFACES = [
     "src/components/weather/LocationWeatherCard.tsx",
-    "src/components/weather/MyWeatherModal.tsx",
     "src/components/weather/LocationPromptCard.tsx",
     "src/components/layout/PlaceLane.tsx",
     "src/components/ui/mzizi-bottom-nav.tsx",
@@ -389,6 +384,31 @@ function walkFiles(dir: string, match: RegExp, out: string[] = []): string[] {
  * off-token radii it may hold (a new one fails, and so does a stale entry).
  */
 const RADIUS_ALLOWED: Record<string, { count: number; reason: string }> = {
+  "src/components/ui/app-switcher.tsx": {
+    count: 2,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
+  "src/components/ui/popover.tsx": {
+    count: 1,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
+  "src/components/ui/settings-layout.tsx": {
+    count: 2,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
+  "src/lib/icons/index.tsx": {
+    count: 1,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
+  "src/app/mzizi-profile.css": {
+    count: 11,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
   "src/components/embed/MukokoWeatherEmbed.module.css": {
     count: 1,
     reason:
@@ -459,10 +479,16 @@ describe("every radius in src is a Mzizi token", () => {
       join(ROOT, "src/app/mzizi-tokens.css"),
       "utf-8",
     );
+    const profileTokensCss = readFileSync(
+      join(ROOT, "src/app/mzizi-profile-tokens.css"),
+      "utf-8",
+    );
     const defined = new Set(
-      [...`${css}\n${tokensCss}`.matchAll(/(--radius-[a-z0-9-]+)\s*:/g)].map(
-        (m) => m[1],
-      ),
+      [
+        ...`${css}\n${tokensCss}\n${profileTokensCss}`.matchAll(
+          /(--radius-[a-z0-9-]+)\s*:/g,
+        ),
+      ].map((m) => m[1]),
     );
     const used = new Map<string, string>();
     const note = (file: string, text: string) => {

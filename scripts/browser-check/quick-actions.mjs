@@ -961,15 +961,23 @@ run(async () => {
       bar > 0 && Math.abs(before.right - slot.right) <= 1,
       `group ${before.right}, slot ${slot.right}`,
     );
-    await cp2.getByRole("button", { name: "My Weather" }).click();
+    // A place page has a modal to open: a tile's details.
+    await cp2.goto(`${BASE}/harare`, { waitUntil: "domcontentloaded" });
+    const tile = cp2.locator('button[aria-label="Wind details"]');
+    await tile.waitFor({ timeout: 60000 });
+    await hydrated(cp2, "[data-notifications-trigger]");
+    await cp2.waitForTimeout(1500);
+    await tile.scrollIntoViewIfNeeded();
+    const closed = await rect(cp2, GROUP);
+    await tile.click();
     await cp2.waitForSelector('[role="dialog"]', { timeout: 30000 });
     await cp2.waitForTimeout(800);
     const during = await rect(cp2, GROUP);
     note(
       `[${width}px] opening a modal does not move the group`,
-      Math.abs(during.x - before.x) < 0.5 &&
-        Math.abs(during.right - before.right) < 0.5,
-      `${before.right} to ${during.right}`,
+      Math.abs(during.x - closed.x) < 0.5 &&
+        Math.abs(during.right - closed.right) < 0.5,
+      `${closed.right} to ${during.right}`,
     );
     await ctx.close();
   }

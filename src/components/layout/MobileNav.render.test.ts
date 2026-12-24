@@ -20,7 +20,6 @@ const store = vi.hoisted(() => ({
   locationNames: {} as Record<string, string>,
   // What the account menu (PhoneMenu) reads.
   selectedLocation: "harare",
-  openMyWeather: () => undefined,
   openNotifications: () => undefined,
   setSelectedLocation: () => undefined,
 }));
@@ -241,10 +240,11 @@ describe("MobileNav render — the account control, last in the lane", () => {
     expect(photo).toContain('src="https://example.com/t.png"');
   });
 
-  it("keeps every row of the account menu: My Weather, Use my location, the map, Notifications and the destinations", () => {
+  it("keeps every row of the account menu: Profile, Settings, Use my location, the map, Notifications and the destinations", () => {
     const html = render("/", ["harare"]);
     for (const row of [
-      "My Weather",
+      "Profile",
+      "Settings",
       "Use my location",
       "Weather map",
       "Notifications",

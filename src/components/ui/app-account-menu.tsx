@@ -22,7 +22,7 @@
  * account menu (identity, the app's links, sign-out) that the Mzizi shell
  * standard puts at the end of the top bar, and about ten 45px rows fit a
  * scrolling 18rem panel under the trigger; a sheet would add a second overlay
- * pattern to a screen that already has the My Weather dialog.
+ * pattern to the screen.
  *
  * Local changes from upstream, each because the registry build cannot meet a
  * requirement of this app as published:

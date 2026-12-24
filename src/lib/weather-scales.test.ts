@@ -435,8 +435,6 @@ describe("no brand mineral in a weather data encoding (whole of src)", () => {
       "activity suitability rating colours (a rating, not a physical scale)",
     "app/shamwari/ShamwariPageClient.tsx": CHROME,
     "app/status/StatusDashboard.tsx": "service status, not weather",
-    "components/profile/GroupedRow.tsx": CHROME,
-    "components/profile/ProfileIdentity.tsx": CHROME,
     "components/releases/ReleaseEntry.tsx": CHROME,
     "components/ui/alert.tsx": `${CHROME}: alert variants`,
     "components/ui/inline-error.tsx": `${CHROME}: error tone`,
@@ -457,7 +455,6 @@ describe("no brand mineral in a weather data encoding (whole of src)", () => {
     "components/weather/LocationWeatherCard.tsx": "destructive menu item text",
     "components/weather/MetricCard.tsx":
       "generic gauge keeps its severity stroke ramp for non-scale callers (wx strokes are handled first and solid)",
-    "components/weather/MyWeatherModal.tsx": CHROME,
     "components/weather/ShamwariCTA.tsx": CHROME,
     "components/weather/ShamwariSignInCTA.tsx": CHROME,
     "components/weather/charts/DaylightChart.tsx":

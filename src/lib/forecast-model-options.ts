@@ -1,5 +1,5 @@
 /**
- * The rows of the forecast-model picker (My Weather → Settings → Forecast
+ * The rows of the forecast-model picker (Settings → General → Forecast
  * model): the blend first, then the individual models. Pure, so what a person
  * is OFFERED is tested without rendering the modal.
  *

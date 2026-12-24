@@ -30,6 +30,8 @@ import {
   visibleHeaderDestinations,
   weatherMapHref,
 } from "@/lib/header-nav";
+import { profileHref, settingsHref } from "@/lib/identity-links";
+import { LOCATIONS_HREF } from "./LocationsLink";
 
 interface Props {
   /**
@@ -44,7 +46,7 @@ interface Props {
  * The ONE phone menu: a thin wrapper around the Mzizi `app-account-menu`
  * (`src/components/ui/app-account-menu.tsx`). The registry component owns the
  * disclosure, the identity header and the sign-out form; this file only fills
- * its slot with the rows the site header carries — My Weather, Use my
+ * its slot with the rows the site header carries — Profile, Settings, Use my
  * location, the weather map, notifications and the header's destinations
  * (`HEADER_DESTINATIONS`) — and wires them to the app's store and routes, so
  * nothing is lost where the phone header is not drawn (over the sky hero).
@@ -56,7 +58,6 @@ interface Props {
  * content instead of under a control at the top.
  */
 export function PhoneMenu({ buttonClassName }: Props) {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
   const openNotifications = useAppStore((s) => s.openNotifications);
   const selectedLocation = useAppStore((s) => s.selectedLocation);
   const setSelectedLocation = useAppStore((s) => s.setSelectedLocation);
@@ -70,11 +71,11 @@ export function PhoneMenu({ buttonClassName }: Props) {
   const destinations = visibleHeaderDestinations(isFeatureEnabled);
   const mapSlug = currentLocationSlug(pathname, selectedLocation);
 
-  // Find where the user is right now (same GPS -> /v1/geo flow as My
-  // Weather's "Use current location" button, autoCreate included), select it,
+  // Find where the user is right now (same GPS -> /v1/geo flow as the home
+  // page, autoCreate included), select it,
   // and land on the home page — the home page IS the current-location view and
-  // refreshes GPS in place. On denial or failure the My Weather modal opens
-  // instead: its Location tab has search plus a geolocation retry.
+  // refreshes GPS in place. On denial or failure the Locations page opens
+  // instead: it has the search.
   const handleMyLocation = async () => {
     if (locating) return;
     setLocating(true);
@@ -109,7 +110,7 @@ export function PhoneMenu({ buttonClassName }: Props) {
           router.push("/");
         }
       } else {
-        openMyWeather();
+        router.push(LOCATIONS_HREF);
       }
     } finally {
       setLocating(false);
@@ -142,28 +143,21 @@ export function PhoneMenu({ buttonClassName }: Props) {
           Account
         </h2>
         <ul className="flex flex-col">
-          {authedUser && (
-            <li>
+          {[
+            { href: profileHref(), label: "Profile" },
+            { href: settingsHref(), label: "Settings" },
+          ].map(({ href, label }) => (
+            <li key={href}>
               <Link
-                href="/profile"
+                href={href}
                 prefetch={false}
-                aria-current={pathname === "/profile" ? "page" : undefined}
+                aria-current={pathname === href ? "page" : undefined}
                 className={ACCOUNT_MENU_ROW_CLASS}
               >
-                Account
+                {label}
               </Link>
             </li>
-          )}
-          <li>
-            <button
-              type="button"
-              data-close-menu
-              onClick={() => openMyWeather()}
-              className={ACCOUNT_MENU_ROW_CLASS}
-            >
-              My Weather
-            </button>
-          </li>
+          ))}
           <li>
             <button
               type="button"
@@ -204,7 +198,7 @@ export function PhoneMenu({ buttonClassName }: Props) {
           <li>
             {/* Opens the notifications centre (the alerts for your places and
                 their settings) in a sheet, the same one the header's bell
-                opens; the menu closes first, like My Weather. */}
+                opens; the menu closes first. */}
             <button
               type="button"
               data-close-menu

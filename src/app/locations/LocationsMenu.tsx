@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { navDestination } from "@/lib/nav-destinations";
 import { useEffect, useId, useRef, useState } from "react";
-import { useAppStore } from "@/lib/store";
+import { settingsHref } from "@/lib/identity-links";
 
 interface LocationsMenuProps {
   editing: boolean;
@@ -12,9 +12,8 @@ interface LocationsMenuProps {
 }
 
 /**
- * The "⋯" menu in the Locations header: Edit list, Units, and links to
- * Explore, History and Aviation. Units has no switch of its own yet, so it
- * opens the My Weather Settings tab, where preferences live.
+ * The "⋯" menu in the Locations header: Edit list, and links to Settings,
+ * Explore, History and Aviation.
  */
 export function LocationsMenu({
   editing,
@@ -23,7 +22,6 @@ export function LocationsMenu({
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
 
   useEffect(() => {
     if (!open) return;
@@ -53,7 +51,7 @@ export function LocationsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label="More: edit list, units, Explore, History, Aviation"
+        aria-label="More: edit list, settings, Explore, History, Aviation"
         onClick={() => setOpen((v) => !v)}
         className="press-scale bg-surface-card"
       >
@@ -90,17 +88,15 @@ export function LocationsMenu({
             </button>
           </li>
           <li role="none">
-            <button
-              type="button"
+            <Link
+              href={settingsHref()}
               role="menuitem"
+              prefetch={false}
               className={itemClass}
-              onClick={() => {
-                setOpen(false);
-                openMyWeather("settings");
-              }}
+              onClick={() => setOpen(false)}
             >
-              Units
-            </button>
+              Settings
+            </Link>
           </li>
           {(["explore", "history", "aviation"] as const).map((id) => {
             const d = navDestination(id);

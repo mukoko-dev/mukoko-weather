@@ -335,10 +335,10 @@ describe("Header — the phone menu is the Mzizi account menu, filled with the h
     // element, so a mousedown listener never fires there.
     expect(acct).not.toContain('"mousedown"');
     expect(acct).toContain('closest("a, [data-close-menu]")');
-    // The three action rows (My Weather, Use my location, Notifications) opt
-    // in to closing: each opens something of its own (a modal, the GPS flow,
-    // the notifications sheet) and the menu is out of the way by then.
-    expect(menu.match(/data-close-menu/g)).toHaveLength(3);
+    // The two action rows (Use my location, Notifications) opt in to closing:
+    // each opens something of its own (the GPS flow, the notifications sheet)
+    // and the menu is out of the way by then.
+    expect(menu.match(/data-close-menu/g)).toHaveLength(2);
   });
 
   it("closes when focus moves to an element outside the menu, and ignores a null relatedTarget", () => {
@@ -373,10 +373,9 @@ describe("Header — the phone menu is the Mzizi account menu, filled with the h
     expect(source).toContain("destinations.map(");
   });
 
-  it("has My Weather and Use my location rows that close the menu", () => {
-    expect(menu).toMatch(
-      /data-close-menu\s+onClick=\{\(\) => openMyWeather\(\)\}[\s\S]*?My Weather/,
-    );
+  it("leads to Profile and Settings, signed in or not, and Use my location closes the menu", () => {
+    expect(menu).toContain('{ href: profileHref(), label: "Profile" }');
+    expect(menu).toContain('{ href: settingsHref(), label: "Settings" }');
     expect(menu).toMatch(/void handleMyLocation\(\)[\s\S]*?Use my location/);
   });
 
@@ -427,13 +426,14 @@ describe("Header — nothing the header offers is lost in the phone menu", () =>
   });
 
   it("every action in the header source has its phone-menu counterpart", () => {
-    // Derived from the header's own source: its internal links, its labelled
-    // controls and its My Weather button.
+    // Derived from the header's own source: its internal links and its
+    // labelled controls.
     const headerHrefs = [...source.matchAll(/href="(\/[^"]*)"/g)]
       .map((m) => m[1])
       .filter((h) => h !== "/"); // "/" is the brand mark, not an action
-    expect(headerHrefs.sort()).toEqual(["/auth/signin", "/profile"].sort());
-    expect(menu).toContain('href="/profile"');
+    expect(headerHrefs).toEqual([]);
+    expect(source).toContain("href={profileHref()}");
+    expect(menu).toContain("href: profileHref()");
     expect(menu).toContain('signInHref="/auth/signin"');
 
     // Map: the header links mapHref (weatherMapHref) — the menu does too.
@@ -455,9 +455,6 @@ describe("Header — nothing the header offers is lost in the phone menu", () =>
     expect(menu).not.toContain("No notifications yet");
     expect(nav).not.toContain("No notifications yet");
 
-    // My Weather and Use my location.
-    expect(source).toContain("openMyWeather()");
-    expect(menu).toContain("openMyWeather()");
     expect(menu).toContain("Use my location");
   });
 
@@ -528,7 +525,7 @@ describe("Header — the Quick actions group (one group on every page)", () => {
     // for 1024px, the account icon for 768px (globals.css has the numbers).
     expect(extra).toContain('className="bee hidden lg:flex"');
     expect(extra).toContain('className="bee hidden overflow-hidden md:flex"');
-    const signIn = extra.slice(extra.indexOf('aria-label="Sign in"'));
+    const signIn = extra.slice(extra.indexOf('aria-label="Profile"'));
     expect(signIn.slice(0, 120)).toContain('className="bee hidden md:flex"');
     // Their icons take the group's ink (the pill's or the sky's), no colour of their own.
     expect(extra).not.toContain("text-primary-foreground");
@@ -546,7 +543,7 @@ describe("Header — the Quick actions group (one group on every page)", () => {
 });
 
 describe("Header — My Location (GPS) action", () => {
-  it("uses the shared geolocation flow with auto-create (same as My Weather modal)", () => {
+  it("uses the shared geolocation flow with auto-create (same as the home page)", () => {
     expect(menu).toContain('await import("@/lib/geolocation")');
     expect(menu).toContain("detectUserLocation({ autoCreate: true })");
   });
@@ -561,8 +558,8 @@ describe("Header — My Location (GPS) action", () => {
     expect(menu).toContain("isLocationSlug(result.location.slug)");
   });
 
-  it("falls back to the My Weather modal on denial or failure", () => {
-    expect(menu).toMatch(/} else \{\s*openMyWeather\(\);/);
+  it("leads to the Locations page, which has the search, on denial or failure", () => {
+    expect(menu).toMatch(/} else \{\s*router\.push\(LOCATIONS_HREF\);/);
   });
 
   it("tracks geolocation_result and location_changed analytics events", () => {
@@ -718,8 +715,8 @@ describe("PhoneMenu and LocationsLink — the avatar is the bar's far right, Loc
     expect(link).not.toContain("handlePlaceLinkClick");
   });
 
-  it("lists the account (Account when signed in, Sign in otherwise)", () => {
-    expect(menu).toContain('href="/profile"');
+  it("lists the profile for everyone, and Sign in when signed out", () => {
+    expect(menu).toContain("href: profileHref()");
     expect(acct).toContain('signInLabel = "Sign in"');
   });
 });

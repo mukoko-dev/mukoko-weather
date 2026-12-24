@@ -205,7 +205,7 @@ offline first (RxDB on the device).
   server's revision (a conflict) or sorts last (the order).
 - **Only what this app offers, and what the validator allows, syncs.** The
   forecast models that sync are the validator's `forecastModel` enum (ten ids)
-  intersected with what the My Weather picker offers (`ForecastModel` in
+  intersected with what the forecast-model picker offers (`ForecastModel` in
   `weather.ts`): `best_match`, `ecmwf_ifs`, `ecmwf_aifs025_single`,
   `gfs_seamless` and `icon_global` (`SYNCED_FORECAST_MODELS`; a test parses the
   enum out of the pinned validator and fails if the two differ, so a model added
@@ -453,7 +453,7 @@ value or a stricter rule fails a test with the document that no longer passes.
 
 #### Follow-ups in other repos
 
-- `meteofrance_seamless`, which the My Weather picker offers, is missing from
+- `meteofrance_seamless`, which the forecast-model picker offers, is missing from
   data-infra's `forecastModel` enum (propose adding it); until then that pick
   stays on the device.
 - The Worker's device-profile list (`FORECAST_MODELS` in

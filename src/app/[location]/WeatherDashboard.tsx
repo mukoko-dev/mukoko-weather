@@ -206,7 +206,7 @@ export function WeatherDashboard({
   isCurrentLocation = false,
   device = null,
 }: WeatherDashboardProps) {
-  // A user-picked forecast model (My Weather → Settings) becomes the
+  // A user-picked forecast model (Settings → General) becomes the
   // baseline the whole dashboard renders (issue #246). Null = the server
   // seed, which is the Africa-weighted multi-model blend.
   //

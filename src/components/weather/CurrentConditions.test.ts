@@ -119,7 +119,7 @@ describe('CurrentConditions — open sky (the owner-approved "open sky with a da
 
   it("puts everything you scan or tap in the data card, not on the sky: no activities call, no hour strip in this file", () => {
     expect(source).toContain("<HeroDataCard");
-    expect(source).not.toContain("openMyWeather");
+    expect(source).not.toContain("profileHref");
     expect(source).not.toContain("Add your activities");
     expect(source).not.toContain("heroHourStrip");
   });
