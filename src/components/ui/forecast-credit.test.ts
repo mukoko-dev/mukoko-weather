@@ -145,12 +145,12 @@ describe("where Apple's credit appears", () => {
   });
 
   it("the picker credits Apple outside the radio rows (a link in a button is invalid)", () => {
-    const src = read("src/components/weather/MyWeatherModal.tsx");
+    const src = read("src/components/identity/SettingsView.tsx");
     expect(src).toContain("modelOptions()");
     const credit = src.indexOf("<ForecastCredit");
     expect(credit).toBeGreaterThan(-1);
-    // After the rows have closed, not inside a SelectRow.
-    expect(credit).toBeGreaterThan(src.lastIndexOf("</SelectRow>"));
+    // After the rows have closed, not inside one.
+    expect(credit).toBeGreaterThan(src.lastIndexOf("<SettingsChoice"));
     expect(src.slice(credit, credit + 200)).toContain('use="baseline"');
   });
 
@@ -214,7 +214,7 @@ describe("layering", () => {
   it("is a shared ui primitive, so charts and layout both import from below", () => {
     for (const f of [
       "src/components/weather/charts/ModelComparisonChart.tsx",
-      "src/components/weather/MyWeatherModal.tsx",
+      "src/components/identity/SettingsView.tsx",
       "src/components/layout/Footer.tsx",
       "src/app/[location]/WeatherDashboard.tsx",
     ]) {

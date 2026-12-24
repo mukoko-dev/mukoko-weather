@@ -64,22 +64,17 @@ const ALLOWED_EXCEPTIONS: Record<string, { count: number; reason: string }> = {
       "FAQ question row inside a heading (the static twin of AccordionTrigger, which is a Radix trigger, not a button control)",
   },
   "src/components/layout/PhoneMenu.tsx": {
-    count: 3,
+    count: 2,
     reason:
-      "phone menu slot rows (My Weather, Use my location, Notifications; ACCOUNT_MENU_ROW_CLASS) — menu rows inside the Mzizi account menu, not buttons",
+      "phone menu slot rows (Use my location, Notifications; ACCOUNT_MENU_ROW_CLASS) — menu rows inside the Mzizi account menu, not buttons",
   },
   "src/app/locations/LocationsMenu.tsx": {
-    count: 2,
+    count: 1,
     reason: "dropdown menu item rows (itemClass)",
   },
   "src/components/weather/DraggableSection.tsx": {
     count: 1,
     reason: "reorder drag handle — round grip, only shown while reordering",
-  },
-  "src/components/weather/HeroDataCard.tsx": {
-    count: 1,
-    reason:
-      "the data card's last row: a full-width, 45px row (Add your activities, then an arrow) inside the card, like a list row, not a pill",
   },
   "src/components/weather/CommunityLane.tsx": {
     count: 1,
@@ -89,20 +84,6 @@ const ALLOWED_EXCEPTIONS: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: "round dismiss (×) icon control",
   },
-  "src/components/profile/GroupedRow.tsx": {
-    count: 1,
-    reason:
-      "settings-list row (.guineafowl-row) used by Preferences and the profile navigation — list row, not a pill",
-  },
-  "src/components/profile/ProfileAppearance.tsx": {
-    count: 1,
-    reason:
-      "Light/Dark/System preview cards (role=radio) — radio cards, not pills",
-  },
-  "src/components/profile/ProfileIdentity.tsx": {
-    count: 1,
-    reason: "round edit (pencil) icon control beside the profile name",
-  },
   "src/components/weather/LocationWeatherCard.tsx": {
     count: 2,
     reason:
@@ -111,20 +92,6 @@ const ALLOWED_EXCEPTIONS: Record<string, { count: number; reason: string }> = {
   "src/components/weather/AISummaryChat.tsx": {
     count: 1,
     reason: "full-width disclosure header row of the chat card",
-  },
-  "src/components/weather/MyWeatherModal.tsx": {
-    count: 4,
-    reason:
-      "selectable list rows and tiles: location rows, activity tiles (the theme and forecast-model radios are SelectRow)",
-  },
-  "src/components/weather/SelectRow.tsx": {
-    count: 1,
-    reason: "the one selectable radio row (.bushbuck) shared by MyWeatherModal",
-  },
-  "src/components/weather/ToggleRow.tsx": {
-    count: 1,
-    reason:
-      "the one on/off switch row (.bushbuck, role=switch) shared by the notification settings — a settings-list row, not a pill",
   },
   "src/components/weather/reports/WeatherReportModal.tsx": {
     count: 2,

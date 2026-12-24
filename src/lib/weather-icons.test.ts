@@ -139,10 +139,7 @@ describe("ActivityIcon component", () => {
   });
 
   it("only the lazily loaded activity surfaces import it", () => {
-    const importers = [
-      "../components/weather/ActivityCard.tsx",
-      "../components/weather/MyWeatherModal.tsx",
-    ];
+    const importers = ["../components/weather/ActivityCard.tsx"];
     for (const f of importers) {
       expect(readFileSync(resolve(__dirname, f), "utf-8")).toContain(
         'from "@/lib/activity-icon"',

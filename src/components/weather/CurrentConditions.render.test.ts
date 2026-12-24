@@ -323,12 +323,12 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(card.slice(row)).not.toMatch(/<(li|dl|dt|dd|ol|svg)\b/);
   });
 
-  it("draws the activities invitation as a full-width button of at least the touch floor, with an arrow", () => {
+  it("draws the activities invitation as a full-width link to the Activities tab, at least the touch floor, with an arrow", () => {
     const card = cardOf(render());
-    const button = card.match(/<button[^>]*>/)?.[0] ?? "";
-    expect(button).toContain('type="button"');
-    expect(button).toContain("w-full");
-    expect(button).toContain("min-h-[var(--touch-target-min)]");
+    const link = card.match(/<a [^>]*activities[^>]*>/)?.[0] ?? "";
+    expect(link).toContain('href="/profile?tab=activities"');
+    expect(link).toContain("w-full");
+    expect(link).toContain("min-h-[var(--touch-target-min)]");
     expect(card).toContain("<span>Add your activities</span>");
     expect(card).toContain('<span aria-hidden="true">→</span>');
   });

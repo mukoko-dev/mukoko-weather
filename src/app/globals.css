@@ -560,7 +560,7 @@
      1024px up      five controls (Map joins), links at gap-6 (808px of 1024)
 
    With the group's old five-control width the brand slid under the links up to
-   815px, and at 640px "My Weather" sat under the group. A phone has the
+   815px, and at 640px the account control sat under the group. A phone has the
    account and Map in its bottom bar, and Map is also a card on every place
    page. The row's own gutter and padding read these tokens too, so the group
    and the row can never drift apart. 0.5rem is the layout's left padding from
@@ -2037,7 +2037,7 @@ body {
   }
 
   /* .bushbuck — a selectable place row (search result, current place, saved
-     place in My Weather). One radius (--radius-card) for the row; controls
+     place). One radius (--radius-card) for the row; controls
      inside it follow their own contract (pill Button) and menus inside a
      card use --radius-sm, which is smaller than the card minus its padding. */
   .bushbuck {

@@ -158,7 +158,6 @@ describe("a visible Close at the top of every modal", () => {
     expect(users).toEqual([
       "src/components/ui/detail-sheet.tsx",
       "src/components/weather/AirQualityDetail.tsx",
-      "src/components/weather/MyWeatherModal.tsx",
       "src/components/weather/PWAInstallPrompt.tsx",
       "src/components/weather/reports/WeatherReportModal.tsx",
     ]);
@@ -177,7 +176,9 @@ describe("a visible Close at the top of every modal", () => {
 
   it("no one else builds a Radix dialog of their own", () => {
     const own = sources
-      .filter((s) => /@radix-ui\/react-dialog|from "radix-ui"/.test(s.src))
+      .filter((s) =>
+        /@radix-ui\/react-dialog|\bDialog\b[^}]*} from "radix-ui"/.test(s.src),
+      )
       .map((s) => s.file);
     expect(own).toEqual(["src/components/ui/dialog.tsx"]);
   });
@@ -297,9 +298,6 @@ describe("corners that follow the screen", () => {
   it("a sheet stops short of the status bar so the curve shows", () => {
     const content = fn("DialogContent");
     expect(content).toContain("max-h-[calc(100dvh-var(--float-top))]");
-    const myWeather = read("src/components/weather/MyWeatherModal.tsx");
-    expect(myWeather).toContain("h-[calc(100dvh-var(--float-top))]");
-    expect(myWeather).not.toContain("h-[100dvh]");
   });
 
   it("leaves the home-indicator inset under the content", () => {
@@ -310,13 +308,6 @@ describe("corners that follow the screen", () => {
 });
 
 describe("the modals themselves", () => {
-  it("My Weather keeps Apply beside Close, and Close still only cancels", () => {
-    const src = read("src/components/weather/MyWeatherModal.tsx");
-    expect(src).toContain('heading="My Weather"');
-    expect(src).toContain("actions={");
-    expect(src).toContain("if (!open) handleCancel();");
-  });
-
   it("the detail sheets keep their full-width Close at the foot, named apart from the bar's", () => {
     for (const file of [
       "src/components/ui/detail-sheet.tsx",

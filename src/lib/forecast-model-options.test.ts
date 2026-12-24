@@ -1,5 +1,5 @@
 /**
- * What the My Weather forecast-model picker OFFERS. Apple Weather is a row
+ * What the forecast-model picker OFFERS. Apple Weather is a row
  * only while its feature flag is on: until the Servers API origin serves it, a
  * row that does nothing would be a lie.
  */

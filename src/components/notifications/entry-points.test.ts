@@ -13,7 +13,7 @@ const read = (file: string) =>
 describe("entry points", () => {
   it("the group's bell and the phone menu's row open the same centre", () => {
     expect(read("components/layout/NotificationsButton.tsx")).toContain(
-      'openNotifications("list")',
+      "openNotifications()",
     );
     expect(read("components/layout/PhoneMenu.tsx")).toContain(
       "openNotifications()",
@@ -29,8 +29,8 @@ describe("entry points", () => {
       "components/layout/QuickActions.tsx",
       "components/layout/PhoneMenu.tsx",
       "components/layout/MobileNav.tsx",
-      "components/weather/MyWeatherModal.tsx",
-      "app/profile/ProfileClient.tsx",
+      "components/identity/ProfileView.tsx",
+      "components/identity/SettingsView.tsx",
     ].filter((file) => /<NotificationsCentre\b/.test(read(file)));
     expect(mounts).toEqual([]);
     expect(
@@ -40,26 +40,19 @@ describe("entry points", () => {
     ).toHaveLength(1);
   });
 
-  it("the My Weather Settings tab closes itself, then opens the settings (one dialog at a time)", () => {
-    const src = read("components/weather/MyWeatherModal.tsx");
-    expect(src).toMatch(
-      /closeMyWeather\(\);\s*openNotifications\("settings"\);/,
-    );
-    expect(src).toContain("Notification settings");
-  });
-
-  it("the profile has a Notifications row that opens the settings and says how many kinds are on", () => {
-    const src = read("app/profile/ProfileClient.tsx");
+  it("the profile has a Notifications row that opens the same centre", () => {
+    const src = read("components/identity/ProfileView.tsx");
     expect(src).toContain('label="Notifications"');
-    expect(src).toContain('onClick={() => openNotifications("settings")}');
-    expect(src).toContain("prefsSummary(notificationPrefs)");
+    expect(src).toContain("onClick={() => openNotifications()}");
   });
 
-  it("the list links to the settings, and the settings link back", () => {
-    const panel = read("components/notifications/NotificationsPanel.tsx");
-    expect(panel).toContain("Alert settings");
-    const settings = read("components/notifications/NotificationSettings.tsx");
-    expect(settings).toContain("Back to alerts");
+  it("the list leads to the Notifications tab of Settings, and closes first", () => {
+    expect(read("components/notifications/NotificationsPanel.tsx")).toContain(
+      "Alert settings",
+    );
+    expect(read("components/notifications/NotificationsCentre.tsx")).toMatch(
+      /closeNotifications\(\);\s*router\.push\(settingsHref\("notifications"\)\);/,
+    );
   });
 });
 

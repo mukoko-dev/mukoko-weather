@@ -288,6 +288,12 @@
       "phase": "4"
     },
     {
+      "pattern": "/settings",
+      "next_file": "src/app/settings/page.tsx",
+      "status": "not_migrated",
+      "phase": "3"
+    },
+    {
       "pattern": "/shamwari",
       "next_file": "src/app/shamwari/page.tsx",
       "status": "not_migrated",

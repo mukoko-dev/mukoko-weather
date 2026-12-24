@@ -27,7 +27,7 @@ export function notificationsName(alertCount: number): string {
  * dot that says there is something to read, and the notifications centre it
  * opens (alerts for your places and their settings). The ONE place the centre
  * is mounted: the open state is the store's global `notificationsOpen`, so
- * every other way in (the phone menu's row, My Weather, the profile page)
+ * every other way in (the phone menu's row, the profile page)
  * opens this same instance, and a second mount anywhere would open two. The
  * group is mounted once for the whole app (see QuickActions), so this is too.
  *
@@ -47,7 +47,7 @@ export function NotificationsButton() {
     <div className="relative" ref={anchorRef}>
       <button
         onClick={() =>
-          notificationsOpen ? closeNotifications() : openNotifications("list")
+          notificationsOpen ? closeNotifications() : openNotifications()
         }
         data-notifications-trigger
         aria-label={name}

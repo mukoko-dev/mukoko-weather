@@ -53,6 +53,12 @@ export function permissionChip(
   return `${KIND_LABEL[kind]} ${permission ? STATE_LABEL[permission.state] : "not asked"}`;
 }
 
+/** "Allowed", "Not asked": the state on its own, beside its name. */
+export function permissionWord(permission: StoredPermission | null): string {
+  const word = permission ? STATE_LABEL[permission.state] : "not asked";
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
 /** The one line a person needs about how to undo a block. */
 export function blockedHint(
   permission: StoredPermission | null,

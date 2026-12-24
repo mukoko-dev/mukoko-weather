@@ -16,6 +16,7 @@ import { useAppStore } from "@/lib/store";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { initialsFor, type PublicUser } from "@/lib/user-display";
 import { currentLocationSlug } from "@/lib/current-slug";
+import { profileHref } from "@/lib/identity-links";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import {
   isDestinationActive,
@@ -23,15 +24,7 @@ import {
   weatherMapHref,
 } from "@/lib/header-nav";
 
-// Code-split: MyWeatherModal imports LOCATIONS (154 items), ACTIVITIES (20 items),
-// geolocation, router, etc. Lazy-loading prevents this from bloating the initial
-// JS bundle, which is critical for iOS PWA memory limits.
-const MyWeatherModal = lazy(() =>
-  import("@/components/weather/MyWeatherModal").then((m) => ({
-    default: m.MyWeatherModal,
-  })),
-);
-
+// Code-split: the wizard is not in a page's first JavaScript.
 const WeatherReportModal = lazy(() =>
   import("@/components/weather/reports/WeatherReportModal").then((m) => ({
     default: m.WeatherReportModal,
@@ -47,8 +40,6 @@ export function Header() {
 }
 
 export function SiteHeader() {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
-  const myWeatherOpen = useAppStore((s) => s.myWeatherOpen);
   const selectedLocation = useAppStore((s) => s.selectedLocation);
   const savedLocations = useAppStore((s) => s.savedLocations);
   const reportModalOpen = useAppStore((s) => s.reportModalOpen);
@@ -133,20 +124,6 @@ export function SiteHeader() {
                 </Link>
               );
             })}
-            {/* My Weather opens a modal (not a route), so it's a button rather
-                than a Link, but styled identically to the other nav items. It
-                lives outside the Quick actions group — that group is Share,
-                Notifications and Locations (plus Map and the account icon on
-                desktop), and My Weather must stay reachable for anonymous
-                desktop users too (mobile keeps its own separate bottom-nav
-                entry, unaffected). */}
-            <button
-              type="button"
-              onClick={() => openMyWeather()}
-              className="weaver"
-            >
-              My Weather
-            </button>
           </nav>
 
           {/* The Quick actions group is NOT in the header: it floats at the
@@ -198,11 +175,11 @@ export function SiteHeader() {
 
               {/* The account icon is for `md` up (768px and wider). On a phone
                   the avatar is the bottom bar's last slot, with the account
-                  menu behind it. Sign-in/avatar routes straight to sign-in or
-                  the profile page — no dropdown menu. */}
+                  menu behind it. It leads to the profile page, which works
+                  without an account and offers sign-in. */}
               {authedUser ? (
                 <Link
-                  href="/profile"
+                  href={profileHref()}
                   aria-label={`Profile${authedUser.email ? ` (${authedUser.email})` : ""}`}
                   className="bee hidden overflow-hidden md:flex"
                 >
@@ -222,9 +199,9 @@ export function SiteHeader() {
                 </Link>
               ) : (
                 <Link
-                  href="/auth/signin"
+                  href={profileHref()}
                   prefetch={false}
-                  aria-label="Sign in"
+                  aria-label="Profile"
                   className="bee hidden md:flex"
                 >
                   <UserIcon size={20} />
@@ -243,12 +220,6 @@ export function SiteHeader() {
         mapHref={mapHref}
         hasMapLocation={Boolean(mapSlug)}
       />
-
-      {myWeatherOpen && (
-        <Suspense>
-          <MyWeatherModal />
-        </Suspense>
-      )}
 
       {reportModalOpen && (
         <Suspense>

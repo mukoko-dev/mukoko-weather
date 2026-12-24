@@ -12,6 +12,12 @@
 
 @source "../../../src/components/layout";
 @source "../../../src/components/ui";
+/* The Profile and Settings parts. No page here draws them; the Next.js app does. */
+@source not "../../../src/components/ui/mzizi-profile-*";
+@source not "../../../src/components/ui/settings-layout.tsx";
+@source not "../../../src/components/ui/app-switcher.tsx";
+@source not "../../../src/components/ui/popover.tsx";
+@source not "../../../src/components/ui/switch.tsx";
 @source "../../../src/lib/harness";
 @source "../../../src/app/terms";
 @source "../../../src/app/privacy";

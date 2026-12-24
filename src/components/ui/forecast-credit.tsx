@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The credit an external forecast provider requires wherever its data can be
- * on screen: the My Weather picker, the model-comparison chart, the page
+ * on screen: the picker in Settings, the model-comparison chart, the page
  * footer and the dashboard when the provider is the baseline. One component,
  * one wording, read from `forecast-sources.ts` (never hand-written).
  *

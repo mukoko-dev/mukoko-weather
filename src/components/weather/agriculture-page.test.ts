@@ -77,7 +77,7 @@ describe("agriculture page components", () => {
     expect(src).toContain(
       "const wantsAI = signedIn && enabled && crops.length > 0;",
     );
-    expect(src).toContain('openMyWeather("activities")');
+    expect(src).toContain('profileHref("activities")');
   });
 
   it("history loads independently of normals and compares against the window mean", () => {

@@ -305,7 +305,7 @@ The push deploy above is the normal path. This by-hand path predates it and stay
 
 ## Apple WeatherKit
 
-Apple Weather (`apple_weatherkit`) is a forecast model from the 500,000 WeatherKit calls a month the Apple Developer Program membership includes ([#408](https://github.com/mukoko-dev/mukoko-weather/issues/408)). The rules are `weather_core::weatherkit` (workers/README.md, "Apple WeatherKit"); it is served by Gwaihir, the weather server of the Nyuchi Servers API, not by a Cloudflare Worker, so no `wrangler` secret or Worker deploy is involved. The model is off in the app (`FLAGS.apple_weatherkit`) and in the My Weather picker until Gwaihir serves it.
+Apple Weather (`apple_weatherkit`) is a forecast model from the 500,000 WeatherKit calls a month the Apple Developer Program membership includes ([#408](https://github.com/mukoko-dev/mukoko-weather/issues/408)). The rules are `weather_core::weatherkit` (workers/README.md, "Apple WeatherKit"); it is served by Gwaihir, the weather server of the Nyuchi Servers API, not by a Cloudflare Worker, so no `wrangler` secret or Worker deploy is involved. The model is off in the app (`FLAGS.apple_weatherkit`) and in the forecast-model picker until Gwaihir serves it.
 
 Owner steps (checked against Apple's account help on 2026-11-01; Apple changes these pages, so follow the page if it differs):
 

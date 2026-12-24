@@ -36,9 +36,9 @@ describe("ActivitiesDetailSheet structure", () => {
     expect(sheet).toContain("<ActivityInsights");
     expect(sheet).toContain("ChartErrorBoundary");
     expect(sheet).toContain("ActivityInsightsSkeleton");
-    // Edit closes the sheet first, then opens My Weather's activities tab.
+    // Edit closes the sheet first, then opens the profile's Activities tab.
     expect(sheet).toMatch(
-      /onEdit=\{\(\) => \{\s*onClose\(\);\s*openMyWeather\("activities"\);/,
+      /onEdit=\{\(\) => \{\s*onClose\(\);\s*router\.push\(profileHref\("activities"\)\);/,
     );
   });
 
@@ -85,7 +85,7 @@ describe("ActivityInsights split", () => {
   it("exports the small invitation separately for the page", () => {
     expect(invite).toContain("export function ActivityInvite()");
     expect(invite).toContain("Advice for what you do");
-    expect(invite).toContain('openMyWeather("activities")');
+    expect(invite).toContain('profileHref("activities")');
   });
 
   // The page imports the invitation on first load. Anything it imports comes

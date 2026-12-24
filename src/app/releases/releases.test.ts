@@ -1,7 +1,7 @@
 /**
  * /releases page, its Atom feed, and the places that must know about the
  * route (proxy + loading-scene KNOWN_ROUTES, current-slug, sitemap, footer,
- * profile navigation, about page).
+ * Settings, about page).
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
@@ -12,7 +12,7 @@ import { ReleaseEntry } from "@/components/releases/ReleaseEntry";
 import { loadReleaseNotes } from "@/lib/release-notes-source";
 import { releaseDate } from "@/lib/release-notes";
 import { NON_LOCATION_ROUTES } from "@/lib/current-slug";
-import { PROFILE_DESTINATIONS } from "@/components/profile/ProfileNavigation";
+import { navDestination } from "@/lib/nav-destinations";
 import sitemap from "../sitemap";
 import { GET } from "./feed.xml/route";
 
@@ -163,16 +163,19 @@ describe("/releases — route registration", () => {
     );
   });
 
-  it("is linked from the footer, the about page and profile navigation", () => {
+  it("is linked from the footer, the about page and Settings", () => {
     // The footer reads its links from lib/nav-destinations (one list for every surface).
     expect(read("../../components/layout/Footer.tsx")).toContain(
       'navLink("releases")',
     );
-    expect(
-      PROFILE_DESTINATIONS.find((d) => d.href === "/releases")?.label,
-    ).toBe("Release notes");
+    expect(navDestination("releases")).toMatchObject({
+      href: "/releases",
+      label: "Release notes",
+    });
     expect(read("../about/page.tsx")).toContain('href="/releases"');
-    expect(PROFILE_DESTINATIONS.some((d) => d.href === "/releases")).toBe(true);
+    expect(read("../../components/identity/SettingsView.tsx")).toContain(
+      '<DestinationRow id="releases"',
+    );
   });
 });
 

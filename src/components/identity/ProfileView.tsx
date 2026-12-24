@@ -1,0 +1,170 @@
+"use client";
+
+/**
+ * A person's Profile, in four tabs: You, Interests, Activities and Places.
+ * It opens without an account too, because everything but the name works there.
+ */
+
+import { Bell, LayoutGrid, User } from "@/lib/icons";
+import {
+  ActivityPicker,
+  AppList,
+  InterestPicker,
+  OrganizationList,
+} from "@/components/ui/mzizi-profile-parts";
+import { bunduAppsFor } from "@/components/ui/app-switcher";
+import {
+  SettingsLinkRow,
+  SettingsSection,
+} from "@/components/ui/settings-layout";
+import { PROFILE_TABS, profileHref, signInHref } from "@/lib/identity-links";
+import type { ProfileOrganization } from "@/lib/profile";
+import { useAppStore } from "@/lib/store";
+import { useAlertBadge } from "@/lib/use-alerts";
+import { useSharedActivities } from "@/lib/use-shared-activities";
+import { useSharedInterests } from "@/lib/use-shared-interests";
+import { roleLabel } from "@/lib/user-display";
+import { IdentityPage, type IdentityPerson } from "./IdentityPage";
+import { PlacesTab } from "./PlacesTab";
+import { useTabAddress } from "./use-tab-address";
+
+/** What a membership lets a person do, in one line. */
+export function allowsLine(
+  capabilities: ProfileOrganization["capabilities"],
+): string {
+  const words = [
+    capabilities.includes("entity:read") && "see",
+    capabilities.includes("entity:manage") && "change",
+    capabilities.includes("entity:members") && "add people to",
+  ].filter(Boolean) as string[];
+  if (words.length === 0) return "";
+  const list =
+    words.length === 1
+      ? words[0]
+      : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+  return `You can ${list} it`;
+}
+
+export function ProfileView({
+  person,
+  organizations,
+}: {
+  person: IdentityPerson | null;
+  organizations: ProfileOrganization[];
+}) {
+  const { tab, section, openTab, openSection, closeSection } =
+    useTabAddress(PROFILE_TABS);
+  const apps = tab === "you" && section === "apps";
+
+  return (
+    <IdentityPage
+      view="profile"
+      person={person}
+      tabs={PROFILE_TABS}
+      activeTab={tab}
+      onTabChange={openTab}
+      columns={tab === "you"}
+      section={
+        apps
+          ? {
+              id: "apps",
+              title: "Bundu apps",
+              description: "One account works in all of them.",
+              onBack: closeSection,
+            }
+          : undefined
+      }
+    >
+      {apps ? (
+        <SettingsSection title="Bundu apps" hideTitle rows>
+          <AppList apps={bunduAppsFor()} currentApp="weather" />
+        </SettingsSection>
+      ) : tab === "interests" ? (
+        <InterestsTab />
+      ) : tab === "activities" ? (
+        <ActivitiesTab onAddInterest={() => openTab("interests")} />
+      ) : tab === "places" ? (
+        <PlacesTab />
+      ) : (
+        <YouTab
+          signedIn={person !== null}
+          organizations={organizations}
+          onOpenApps={() => openSection("apps")}
+        />
+      )}
+    </IdentityPage>
+  );
+}
+
+function YouTab({
+  signedIn,
+  organizations,
+  onOpenApps,
+}: {
+  signedIn: boolean;
+  organizations: ProfileOrganization[];
+  onOpenApps: () => void;
+}) {
+  const openNotifications = useAppStore((s) => s.openNotifications);
+  const alerts = useAlertBadge();
+  return (
+    <>
+      <SettingsSection title="Your account" quiet rows>
+        {!signedIn && (
+          <SettingsLinkRow
+            icon={<User />}
+            label="Sign in"
+            value="Keep one name in every Mukoko app"
+            href={signInHref(profileHref())}
+          />
+        )}
+        <SettingsLinkRow
+          icon={<Bell />}
+          label="Notifications"
+          value={
+            alerts > 0
+              ? `${alerts} ${alerts === 1 ? "alert" : "alerts"} for your places`
+              : "Alerts for your places"
+          }
+          highlight={alerts > 0}
+          aria-haspopup="dialog"
+          onClick={() => openNotifications()}
+        />
+        <SettingsLinkRow
+          icon={<LayoutGrid />}
+          label="Bundu apps"
+          value="News, Weather and Events"
+          data-section="apps"
+          onClick={onOpenApps}
+        />
+      </SettingsSection>
+      {/* An empty list can also mean that it was not read, so nothing is said. */}
+      {organizations.length > 0 && (
+        <SettingsSection title="Your organizations" quiet rows>
+          <OrganizationList
+            organizations={organizations.map((o) => ({
+              id: o.entityId,
+              name: o.entityName ?? "Unnamed organization",
+              role: roleLabel(o.title, o.role),
+              allows: allowsLine(o.capabilities),
+            }))}
+          />
+        </SettingsSection>
+      )}
+    </>
+  );
+}
+
+function InterestsTab() {
+  return <InterestPicker {...useSharedInterests()} />;
+}
+
+function ActivitiesTab({ onAddInterest }: { onAddInterest: () => void }) {
+  return (
+    <ActivityPicker
+      {...useSharedActivities()}
+      interests={useSharedInterests().selected}
+      onAddInterest={onAddInterest}
+    />
+  );
+}
