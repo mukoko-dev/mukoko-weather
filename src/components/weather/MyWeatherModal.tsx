@@ -19,11 +19,8 @@ import {
 } from "@/lib/weather-icons";
 import { ActivityIcon } from "@/lib/activity-icon";
 import { detectUserLocation, type GeoResult } from "@/lib/geolocation";
-import {
-  type Activity,
-  type ActivityCategory,
-  ACTIVITIES,
-} from "@/lib/activities";
+import { type Activity, ACTIVITIES } from "@/lib/activities";
+import { groupByInterest, interestOf } from "@/lib/activity-interests";
 import type { ActivityCategoryDoc } from "@/lib/db";
 import { CATEGORIES } from "@/lib/seed-categories";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -233,7 +230,6 @@ export function MyWeatherModal() {
           <TabsContent value="activities">
             <ActivitiesTab
               allActivities={allActivities}
-              activityCategories={activityCategories}
               getCategoryStyle={getCategoryStyle}
             />
           </TabsContent>
@@ -626,11 +622,9 @@ function SavedTab({
 
 function ActivitiesTab({
   allActivities,
-  activityCategories,
   getCategoryStyle,
 }: {
   allActivities: Activity[];
-  activityCategories: ActivityCategoryDoc[];
   getCategoryStyle: (category: string) => {
     bg: string;
     border: string;
@@ -640,13 +634,17 @@ function ActivitiesTab({
 }) {
   const selectedActivities = useAppStore((s) => s.selectedActivities);
   const toggleActivity = useAppStore((s) => s.toggleActivity);
-  const [activeCategory, setActiveCategory] = useState<
-    ActivityCategory | "all"
-  >("all");
+  const [activeInterest, setActiveInterest] = useState("all");
   const [activityQuery, setActivityQuery] = useState("");
 
-  // Filtered activities
-  const filteredActivities = useMemo(() => {
+  // The interests on offer: the same names as in Mukoko News and Events
+  const interests = useMemo(
+    () => groupByInterest(allActivities),
+    [allActivities],
+  );
+
+  // Filtered activities, under their interests
+  const groups = useMemo(() => {
     let items = allActivities;
     if (activityQuery) {
       const q = activityQuery.toLowerCase().trim();
@@ -654,14 +652,17 @@ function ActivitiesTab({
         (a) =>
           a.label.toLowerCase().includes(q) ||
           a.description.toLowerCase().includes(q) ||
-          a.category.includes(q),
+          a.category.includes(q) ||
+          interests.some(
+            (i) => i.id === interestOf(a) && i.label.toLowerCase().includes(q),
+          ),
       );
     }
-    if (activeCategory !== "all") {
-      items = items.filter((a) => a.category === activeCategory);
+    if (activeInterest !== "all") {
+      items = items.filter((a) => interestOf(a) === activeInterest);
     }
-    return items;
-  }, [activityQuery, activeCategory, allActivities]);
+    return groupByInterest(items);
+  }, [activityQuery, activeInterest, allActivities, interests]);
 
   return (
     <div className="flex flex-col gap-1">
@@ -676,42 +677,42 @@ function ActivitiesTab({
         </h4>
       </div>
 
-      {/* Category filter pills — 44px touch targets */}
+      {/* Interest filter pills — 44px touch targets */}
       <ToggleGroup
         type="single"
-        value={activeCategory}
+        value={activeInterest}
         onValueChange={(val) => {
-          if (val) setActiveCategory(val as ActivityCategory | "all");
+          if (val) setActiveInterest(val);
         }}
         variant="unstyled"
         className="flex gap-2 overflow-x-auto px-4 pt-1 pb-2 scrollbar-hide [overscroll-behavior-x:contain]"
-        aria-label="Activity categories"
+        aria-label="Interests"
       >
         <ToggleGroupItem
           value="all"
           className={cn(
             "shrink-0 rounded-[var(--radius-badge)] px-4 py-2 min-h-[var(--touch-target-min)] text-base font-medium transition-colors",
-            activeCategory === "all"
+            activeInterest === "all"
               ? "bg-primary text-primary-foreground"
               : "bg-surface-base text-text-secondary hover:text-text-primary",
           )}
         >
           All
         </ToggleGroupItem>
-        {activityCategories.map((cat) => {
-          const style = getCategoryStyle(cat.id);
+        {interests.map((interest) => {
+          const style = getCategoryStyle(interest.activities[0].category);
           return (
             <ToggleGroupItem
-              key={cat.id}
-              value={cat.id}
+              key={interest.id}
+              value={interest.id}
               className={cn(
                 "shrink-0 rounded-[var(--radius-badge)] px-4 py-2 min-h-[var(--touch-target-min)] text-base font-medium transition-colors",
-                activeCategory === cat.id
+                activeInterest === interest.id
                   ? style.badge
                   : "bg-surface-base text-text-secondary hover:text-text-primary",
               )}
             >
-              {cat.label}
+              {interest.label}
             </ToggleGroupItem>
           );
         })}
@@ -735,71 +736,77 @@ function ActivitiesTab({
         </div>
       </div>
 
-      {/* Activity grid */}
-      <div className="px-4 pb-4">
-        <div
-          className="grid grid-cols-2 gap-2.5"
-          role="group"
-          aria-label="Available activities"
-        >
-          {filteredActivities.map((activity) => {
-            const isSelected = selectedActivities.includes(activity.id);
-            const style = getCategoryStyle(activity.category);
-            return (
-              <button
-                key={activity.id}
-                onClick={() => {
-                  toggleActivity(activity.id);
-                  trackEvent("activity_toggled", {
-                    activityId: activity.id,
-                    enabled: !isSelected,
-                  });
-                }}
-                aria-pressed={isSelected}
-                aria-label={`${activity.label}: ${activity.description}`}
-                className={`press-scale relative flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border-2 p-3 transition-all ${
-                  isSelected
-                    ? `${style.border} ${style.bg} shadow-sm`
-                    : "border-transparent bg-surface-base hover:border-text-tertiary/30"
-                }`}
-              >
-                {isSelected && (
-                  <span
-                    className={`absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full animate-[scale-in_200ms_ease-out] ${style.badge}`}
-                    aria-hidden="true"
+      {/* Activities, under the interest each belongs to */}
+      <div className="flex flex-col gap-5 px-4 pb-4">
+        {groups.map((group) => (
+          <section key={group.id} aria-labelledby={`interest-${group.id}`}>
+            <h5
+              id={`interest-${group.id}`}
+              className="mb-2 text-base font-semibold text-text-primary"
+            >
+              {group.label}
+            </h5>
+            <div className="grid grid-cols-2 gap-2.5">
+              {group.activities.map((activity) => {
+                const isSelected = selectedActivities.includes(activity.id);
+                const style = getCategoryStyle(activity.category);
+                return (
+                  <button
+                    key={activity.id}
+                    onClick={() => {
+                      toggleActivity(activity.id);
+                      trackEvent("activity_toggled", {
+                        activityId: activity.id,
+                        enabled: !isSelected,
+                      });
+                    }}
+                    aria-pressed={isSelected}
+                    aria-label={`${activity.label}: ${activity.description}`}
+                    className={`press-scale relative flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border-2 p-3 transition-all ${
+                      isSelected
+                        ? `${style.border} ${style.bg} shadow-sm`
+                        : "border-transparent bg-surface-base hover:border-text-tertiary/30"
+                    }`}
                   >
-                    <svg
-                      width={12}
-                      height={12}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
+                    {isSelected && (
+                      <span
+                        className={`absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full animate-[scale-in_200ms_ease-out] ${style.badge}`}
+                        aria-hidden="true"
+                      >
+                        <svg
+                          width={12}
+                          height={12}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </span>
+                    )}
+                    <ActivityIcon
+                      activity={activity.id}
+                      icon={activity.icon}
+                      size={28}
+                      className={isSelected ? style.text : "text-text-tertiary"}
+                    />
+                    <span
+                      className={`text-base font-medium ${isSelected ? style.text : "text-text-secondary"}`}
                     >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </span>
-                )}
-                <ActivityIcon
-                  activity={activity.id}
-                  icon={activity.icon}
-                  size={28}
-                  className={isSelected ? style.text : "text-text-tertiary"}
-                />
-                <span
-                  className={`text-base font-medium ${isSelected ? style.text : "text-text-secondary"}`}
-                >
-                  {activity.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                      {activity.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
 
-        {filteredActivities.length === 0 && activityQuery && (
+        {groups.length === 0 && activityQuery && (
           <p className="py-8 text-center text-base text-text-tertiary">
             No activities found for &ldquo;{activityQuery}&rdquo;
           </p>
