@@ -1,4 +1,4 @@
-// Vendored from the Mzizi registry (`sheet`, 4.58.0) and only
+// Vendored from the Mzizi registry (`sheet`, 4.61.0) and only
 // reformatted: change it there, not here.
 "use client";
 

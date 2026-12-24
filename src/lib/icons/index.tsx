@@ -1,4 +1,4 @@
-// Vendored from the Mzizi registry (`mzizi-icons`, 4.58.0) and only
+// Vendored from the Mzizi registry (`mzizi-icons`, 4.61.0) and only
 // reformatted: change it there, not here.
 import * as React from "react";
 import type { LucideProps } from "lucide-react";
@@ -991,6 +991,78 @@ const CircleUserGlyph = /* @__PURE__ */ glyph(
   "circle-user",
   "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6.2 18.9a6.3 6.3 0 0 1 11.6 0",
 );
+const RadioTowerGlyph = /* @__PURE__ */ glyph(
+  "radio-tower",
+  "M12 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 10.5l-4 10M12 10.5l4 10M9.4 17h5.2M8.2 5.2a5.4 5.4 0 0 0 0 7.6M15.8 5.2a5.4 5.4 0 0 1 0 7.6M5.4 2.9a9 9 0 0 0 0 12.2M18.6 2.9a9 9 0 0 1 0 12.2",
+);
+const ArrowUpCircleGlyph = /* @__PURE__ */ glyph(
+  "arrow-up-circle",
+  "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.2V8M8.5 11.3L12 7.8l3.5 3.5",
+);
+const CloudUploadGlyph = /* @__PURE__ */ glyph(
+  "cloud-upload",
+  "M8 16.5H7a4 4 0 0 1-0.4-8 5.9 5.9 0 0 1 11.3-1 4.5 4.5 0 0 1-0.6 9H16M12 20.5V12M9 14.8l3-3 3 3",
+);
+const TrophyGlyph = /* @__PURE__ */ glyph(
+  "trophy",
+  "M8.5 4h7a1 1 0 0 1 1 1v5a4.5 4.5 0 0 1-9 0V5a1 1 0 0 1 1-1zM7.5 5.5H5a1 1 0 0 0-1 1c0 2.4 1.4 4 3.6 4.3M16.5 5.5H19a1 1 0 0 1 1 1c0 2.4-1.4 4-3.6 4.3M12 14.5v6M8.5 20.5h7",
+);
+const ShieldAlertGlyph = /* @__PURE__ */ glyph(
+  "shield-alert",
+  "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-0.7-8-4.5-8-9V6l8-3zM12 8v4.5M12 15.8h0.01",
+);
+const MessageWarningGlyph = /* @__PURE__ */ glyph(
+  "message-warning",
+  "M6 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-4 4V7a2 2 0 0 1 2-2zM12 7.8v3M12 13.3h0.01",
+);
+const CalendarRangeGlyph = /* @__PURE__ */ glyph(
+  "calendar-range",
+  "M6 6h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM4 10h16M8 3v4M16 3v4M8 14h5M11 17.3h5",
+);
+const CalendarPlusGlyph = /* @__PURE__ */ glyph(
+  "calendar-plus",
+  "M6 6h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM4 10h16M8 3v4M16 3v4M12 12.8v5.4M9.3 15.5h5.4",
+);
+const CalendarClockGlyph = /* @__PURE__ */ glyph(
+  "calendar-clock",
+  "M20 11V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4.5M4 10h16M8 3v4M16 3v4M17 21.7a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4zM17 15.6v2l1.4 0.9",
+);
+const ImagePlusGlyph = /* @__PURE__ */ glyph(
+  "image-plus",
+  "M12.5 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M4 15l4-4 4 4 3-3 5 5M18.5 3v6M15.5 6h6",
+);
+const Rows3Glyph = /* @__PURE__ */ glyph(
+  "rows-3",
+  "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 9.3h16M4 14.7h16",
+);
+const AccessibilityGlyph = /* @__PURE__ */ glyph(
+  "accessibility",
+  "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.3h0.01M7.8 10c2.7 0.9 5.7 0.9 8.4 0M12 10.7v3.3M12 14l-2 3.7M12 14l2 3.7",
+);
+const MountainGlyph = /* @__PURE__ */ glyph(
+  "mountain",
+  "M3.3 18.1L9 7.1a1.2 1.2 0 0 1 2.1 0l2.9 5.6 1.3-2a1.1 1.1 0 0 1 1.9 0.1l3.6 7.2a1 1 0 0 1-0.9 1.5H4.2a1 1 0 0 1-0.9-1.4z",
+);
+const VoteGlyph = /* @__PURE__ */ glyph(
+  "vote",
+  "M5.5 13h13a1.5 1.5 0 0 1 1.5 1.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-4.5A1.5 1.5 0 0 1 5.5 13zM7 13V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 17 5v8M9.6 8.2l1.7 1.7 3.1-3.4M9 16.8h6",
+);
+const UtensilsGlyph = /* @__PURE__ */ glyph(
+  "utensils",
+  "M7 3.5v17M4 3.5V8a3 3 0 0 0 6 0V3.5M17 20.5V3.7c-2.3 0.8-3.5 3-3.5 6.3v2a1.5 1.5 0 0 0 1.5 1.5h2",
+);
+const LightbulbGlyph = /* @__PURE__ */ glyph(
+  "lightbulb",
+  "M9 16.5c0-1.6-0.7-2.5-1.6-3.6a6 6 0 1 1 9.2 0c-0.9 1.1-1.6 2-1.6 3.6H9zM9.5 19h5M10.7 21.3h2.6",
+);
+const ShuffleGlyph = /* @__PURE__ */ glyph(
+  "shuffle",
+  "M4 17.5h2.3a4 4 0 0 0 3.4-1.9l4.2-7.2a4 4 0 0 1 3.4-1.9H20M17.3 3.8L20 6.5l-2.7 2.7M4 6.5h2.3a4 4 0 0 1 3 1.4M14.4 16.2a4 4 0 0 0 2.9 1.3H20M17.3 14.8l2.7 2.7-2.7 2.7",
+);
+const CornerDownLeftGlyph = /* @__PURE__ */ glyph(
+  "corner-down-left",
+  "M9 10l-4.5 4.5L9 19M4.5 14.5H17a2.5 2.5 0 0 0 2.5-2.5V5",
+);
 
 export {
   ArrowRightGlyph as ArrowRight,
@@ -1559,6 +1631,58 @@ export {
   CircleUserGlyph as CircleUserIcon,
   CircleUserGlyph as UserCircle,
   CircleUserGlyph as UserCircleIcon,
+  RadioTowerGlyph as RadioTower,
+  RadioTowerGlyph as RadioTowerIcon,
+  ArrowUpCircleGlyph as ArrowUpCircle,
+  ArrowUpCircleGlyph as ArrowUpCircleIcon,
+  ArrowUpCircleGlyph as CircleArrowUp,
+  ArrowUpCircleGlyph as CircleArrowUpIcon,
+  CloudUploadGlyph as CloudUpload,
+  CloudUploadGlyph as CloudUploadIcon,
+  CloudUploadGlyph as UploadCloud,
+  CloudUploadGlyph as UploadCloudIcon,
+  TrophyGlyph as Trophy,
+  TrophyGlyph as TrophyIcon,
+  ShieldAlertGlyph as ShieldAlert,
+  ShieldAlertGlyph as ShieldAlertIcon,
+  ShieldAlertGlyph as ShieldExclamationPoint,
+  ShieldAlertGlyph as ShieldExclamationPointIcon,
+  MessageWarningGlyph as MessageSquareWarning,
+  MessageWarningGlyph as MessageSquareWarningIcon,
+  MessageWarningGlyph as MessageSquareAlert,
+  MessageWarningGlyph as MessageSquareAlertIcon,
+  MessageWarningGlyph as MessageSquareExclamationPoint,
+  MessageWarningGlyph as MessageSquareExclamationPointIcon,
+  CalendarRangeGlyph as CalendarRange,
+  CalendarRangeGlyph as CalendarRangeIcon,
+  CalendarPlusGlyph as CalendarPlus,
+  CalendarPlusGlyph as CalendarPlusIcon,
+  CalendarClockGlyph as CalendarClock,
+  CalendarClockGlyph as CalendarClockIcon,
+  ImagePlusGlyph as ImagePlus,
+  ImagePlusGlyph as ImagePlusIcon,
+  Rows3Glyph as Rows3,
+  Rows3Glyph as Rows3Icon,
+  Rows3Glyph as PanelsTopBottom,
+  Rows3Glyph as PanelsTopBottomIcon,
+  AccessibilityGlyph as Accessibility,
+  AccessibilityGlyph as AccessibilityIcon,
+  AccessibilityGlyph as PersonWheelchairMobility,
+  AccessibilityGlyph as PersonWheelchairMobilityIcon,
+  MountainGlyph as Mountain,
+  MountainGlyph as MountainIcon,
+  VoteGlyph as Vote,
+  VoteGlyph as VoteIcon,
+  UtensilsGlyph as Utensils,
+  UtensilsGlyph as UtensilsIcon,
+  UtensilsGlyph as ForkKnife,
+  UtensilsGlyph as ForkKnifeIcon,
+  LightbulbGlyph as Lightbulb,
+  LightbulbGlyph as LightbulbIcon,
+  ShuffleGlyph as Shuffle,
+  ShuffleGlyph as ShuffleIcon,
+  CornerDownLeftGlyph as CornerDownLeft,
+  CornerDownLeftGlyph as CornerDownLeftIcon,
 };
 
 // END GENERATED: icons
