@@ -12,6 +12,11 @@ import {
   InterestPicker,
   OrganizationList,
 } from "@/components/ui/mzizi-profile-parts";
+import {
+  isAddressKind,
+  type AddressKind,
+  type MyAddresses,
+} from "@/lib/addresses";
 import { bunduAppsFor } from "@/components/ui/app-switcher";
 import {
   SettingsLinkRow,
@@ -24,6 +29,12 @@ import { useAlertBadge } from "@/lib/use-alerts";
 import { useSharedActivities } from "@/lib/use-shared-activities";
 import { useSharedInterests } from "@/lib/use-shared-interests";
 import { roleLabel } from "@/lib/user-display";
+import {
+  ADDRESS_SECTIONS,
+  AddressRows,
+  AddressSection,
+  useAddresses,
+} from "./Addresses";
 import { IdentityPage, type IdentityPerson } from "./IdentityPage";
 import { PlacesTab } from "./PlacesTab";
 import { useTabAddress } from "./use-tab-address";
@@ -55,6 +66,10 @@ export function ProfileView({
   const { tab, section, openTab, openSection, closeSection } =
     useTabAddress(PROFILE_TABS);
   const apps = tab === "you" && section === "apps";
+  const signedIn = person !== null;
+  const address = tab === "you" && isAddressKind(section) ? section : null;
+
+  const mine = useAddresses(signedIn);
 
   return (
     <IdentityPage
@@ -72,25 +87,34 @@ export function ProfileView({
               description: "One account works in all of them.",
               onBack: closeSection,
             }
-          : undefined
+          : address
+            ? {
+                id: address,
+                ...ADDRESS_SECTIONS[address],
+                onBack: closeSection,
+              }
+            : undefined
       }
     >
       {apps ? (
         <SettingsSection title="Bundu apps" hideTitle rows>
           <AppList apps={bunduAppsFor()} currentApp="weather" />
         </SettingsSection>
+      ) : address ? (
+        <AddressSection kind={address} signedIn={signedIn} {...mine} />
       ) : tab === "interests" ? (
-        <InterestsTab signedIn={person !== null} />
+        <InterestsTab signedIn={signedIn} />
       ) : tab === "activities" ? (
         <ActivitiesTab
-          signedIn={person !== null}
+          signedIn={signedIn}
           onAddInterest={() => openTab("interests")}
         />
       ) : tab === "places" ? (
         <PlacesTab />
       ) : (
         <YouTab
-          signedIn={person !== null}
+          addresses={mine.addresses}
+          onOpenAddress={openSection}
           organizations={organizations}
           onOpenApps={() => openSection("apps")}
         />
@@ -100,11 +124,13 @@ export function ProfileView({
 }
 
 function YouTab({
-  signedIn,
+  addresses,
+  onOpenAddress,
   organizations,
   onOpenApps,
 }: {
-  signedIn: boolean;
+  addresses: MyAddresses | null | undefined;
+  onOpenAddress: (kind: AddressKind) => void;
   organizations: ProfileOrganization[];
   onOpenApps: () => void;
 }) {
@@ -113,6 +139,7 @@ function YouTab({
   return (
     <>
       <SettingsSection title="Your account" quiet rows>
+        <AddressRows addresses={addresses} onOpen={onOpenAddress} />
         <SettingsLinkRow
           icon={<Bell />}
           label="Notifications"
