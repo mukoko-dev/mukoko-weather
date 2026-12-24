@@ -1,4 +1,4 @@
-// Vendored from the Mzizi registry (`mzizi-profile-parts`, 4.58.0) and only
+// Vendored from the Mzizi registry (`mzizi-profile-parts`, 4.61.0) and only
 // reformatted: change it there, not here.
 "use client";
 
@@ -35,6 +35,8 @@ export type { ProfileSignIn };
    Every part that shows something the app has to fetch takes `loading`,
    `failed` and `onRetry`. A read that failed never says "none".
 
+   The rows are marked for a TV remote, as `use-remote-navigation` describes.
+
    The look is in `styles/pattern/mzizi-profile.css`.
    ═══════════════════════════════════════════════════════════════ */
 
@@ -70,7 +72,7 @@ function PartState({
     );
   if (failed)
     return (
-      <div role="alert" data-slot="profile-failed">
+      <div role="alert" data-slot="profile-failed" data-remote-row="">
         <p>{what} did not load.</p>
         {onRetry && (
           <Button type="button" variant="outline" onClick={onRetry}>
@@ -114,6 +116,7 @@ export function ThemeChoice({
       role="radiogroup"
       aria-label={label}
       data-slot="theme-choice"
+      data-remote-row=""
       className={className}
     >
       {THEMES.map((theme) => (
@@ -171,7 +174,7 @@ export function DeviceList({
     >
       <ul data-slot="device-list" className={className}>
         {devices.map((device) => (
-          <li key={device.id} data-slot="profile-row">
+          <li key={device.id} data-slot="profile-row" data-remote-row="">
             <span aria-hidden="true" data-slot="profile-row-icon">
               {device.icon ?? <Smartphone />}
             </span>
@@ -258,7 +261,7 @@ export function OrganizationList({
             </>
           );
           return (
-            <li key={organization.id}>
+            <li key={organization.id} data-remote-row="">
               {organization.href !== undefined ? (
                 <a href={organization.href} data-slot="profile-row">
                   {inner}
@@ -295,7 +298,12 @@ function Chips({
   onToggle?: Toggle;
 }) {
   return (
-    <div role="group" aria-label={label} data-slot="profile-chips">
+    <div
+      role="group"
+      aria-label={label}
+      data-slot="profile-chips"
+      data-remote-row=""
+    >
       {options.map((option) => {
         const on = selected.includes(option.id);
         return (
@@ -489,12 +497,18 @@ export function AddressForm({
   const id = React.useId();
   const [draft, setDraft] = React.useState(value);
   const [saved, setSaved] = React.useState(value);
+  const [sent, setSent] = React.useState<{ text: string; before: string }>();
   const [finding, setFinding] = React.useState(false);
   const { progress, saving, run, clear } = useSaveProgress();
   // Follow the app's value when it changes, without losing what is being typed.
   if (saved !== value) {
     setSaved(value);
     if (draft === saved) setDraft(value);
+  }
+  // An app may tidy the address: once it is saved, the first new value takes the place of what was sent.
+  if (sent && sent.before !== value) {
+    setSent(undefined);
+    if (draft.trim() === sent.text) setDraft(value);
   }
   const clean = draft.trim();
   const busy = saving || finding;
@@ -509,12 +523,12 @@ export function AddressForm({
         className={className}
         onSubmit={(event) => {
           event.preventDefault();
-          if (clean && clean !== value && !busy)
-            void run(
-              () => onSave(clean),
-              "Saved",
-              "The address was not saved. Try again.",
-            );
+          if (!clean || clean === value || busy) return;
+          void run(
+            () => onSave(clean),
+            "Saved",
+            "The address was not saved. Try again.",
+          ).then((ok) => ok && setSent({ text: clean, before: value }));
         }}
       >
         <label htmlFor={id}>{label}</label>
@@ -634,7 +648,7 @@ export function AppList({
           </>
         );
         return (
-          <li key={app.id}>
+          <li key={app.id} data-remote-row="">
             {here ? (
               <span aria-current="true" data-slot="profile-row">
                 {inner}
@@ -692,9 +706,17 @@ export function WelcomeStep({
   const id = React.useId();
   const file = React.useRef<HTMLInputElement>(null);
   const [draft, setDraft] = React.useState(name);
+  const [known, setKnown] = React.useState(name);
   const [chosen, setChosen] = React.useState<File>();
   const [preview, setPreview] = React.useState<string>();
+  const [unreadable, setUnreadable] = React.useState(false);
+  const [reading, setReading] = React.useState(false);
   const { progress, saving, run, clear } = useSaveProgress();
+  // A name that arrives late is filled in, without losing what is being typed.
+  if (known !== name) {
+    setKnown(name);
+    if (draft === known) setDraft(name);
+  }
   const clean = draft.trim().replace(/\s+/g, " ");
 
   React.useEffect(() => {
@@ -702,8 +724,19 @@ export function WelcomeStep({
     let stale = false;
     // Only the picture's pixels are drawn, never the file itself.
     pictureOf(chosen).then(
-      (picture) => !stale && setPreview(picture),
-      () => !stale && setPreview(undefined),
+      (picture) => {
+        if (stale) return;
+        setPreview(picture);
+        setReading(false);
+      },
+      () => {
+        if (stale) return;
+        // A picture that cannot be shown here is not sent either.
+        setChosen(undefined);
+        setPreview(undefined);
+        setUnreadable(true);
+        setReading(false);
+      },
     );
     return () => {
       stale = true;
@@ -716,7 +749,7 @@ export function WelcomeStep({
       className={className}
       onSubmit={(event) => {
         event.preventDefault();
-        if (clean && !saving)
+        if (clean && !saving && !reading)
           void run(
             () => onDone({ name: clean, photo: chosen }),
             "Saved",
@@ -750,9 +783,17 @@ export function WelcomeStep({
             onChange={(event) => {
               const next = event.target.files?.[0];
               event.target.value = "";
-              if (next) setChosen(next);
+              if (!next) return;
+              if (next !== chosen) setReading(true);
+              setUnreadable(false);
+              setChosen(next);
             }}
           />
+          {unreadable && (
+            <p role="alert" data-slot="profile-hint">
+              That photo could not be opened. Try another one.
+            </p>
+          )}
         </>
       )}
       <div data-slot="welcome-step-field">
@@ -769,7 +810,7 @@ export function WelcomeStep({
           }}
         />
       </div>
-      <Button type="submit" size="lg" disabled={!clean || saving}>
+      <Button type="submit" size="lg" disabled={!clean || saving || reading}>
         {submitLabel}
       </Button>
       <SaveStatus progress={progress} />

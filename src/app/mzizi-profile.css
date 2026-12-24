@@ -1,4 +1,3 @@
-@import "./mzizi-profile-tokens.css";
 /* ════════════════════════════════════════════════════════════════════════════
  * mzizi-profile.css: the Mzizi look of a person's own Profile and Settings pages.
  *
@@ -277,7 +276,10 @@
   }
 }
 
-/* The pencil hangs off the name, so the name itself stays centred. */
+/* The pencil hangs off the name, so the name itself stays centred, in room kept on both sides. */
+[data-slot="profile-card-name"]:has(> [data-slot="profile-card-pencil"]) {
+  padding-inline: 2.8125rem;
+}
 [data-slot="profile-card-pencil"] {
   display: flex;
   flex-shrink: 0;
@@ -292,6 +294,10 @@
   background-color: transparent;
   color: var(--muted-foreground);
   cursor: pointer;
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
   & > svg {
     width: 1.3125rem;
     height: 1.3125rem;
@@ -414,6 +420,9 @@
   [data-slot="profile-card-pencil"] {
     margin-right: 0;
   }
+  [data-slot="profile-card-name"]:has(> [data-slot="profile-card-pencil"]) {
+    padding-inline: 0;
+  } /* mzizi-spacing-exempt: the card's body carries the inset */
   [data-slot="profile-card-form"] {
     margin-inline: 0;
   }
@@ -771,6 +780,18 @@
   }
   &[data-mineral="malachite"] {
     background-color: var(--mineral-malachite-light);
+  }
+  &[data-mineral="gold"] {
+    background-color: var(--mineral-gold-light);
+  }
+  &[data-mineral="terracotta"] {
+    background-color: var(--mineral-terracotta-light);
+  }
+  &[data-mineral="sodalite"] {
+    background-color: var(--mineral-sodalite-light);
+  }
+  &[data-mineral="copper"] {
+    background-color: var(--mineral-copper-light);
   }
   &[data-mineral="baobab"] {
     background-color: var(--heritage-baobab);

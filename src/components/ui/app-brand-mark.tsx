@@ -1,4 +1,4 @@
-// Vendored from the Mzizi registry (`app-brand-mark`, 4.58.0) and only
+// Vendored from the Mzizi registry (`app-brand-mark`, 4.61.0) and only
 // reformatted: change it there, not here.
 /**
  * BrandMark (React) — an ecosystem brand's official mark, with its wordmark

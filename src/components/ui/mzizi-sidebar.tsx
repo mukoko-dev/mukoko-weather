@@ -1,4 +1,4 @@
-// Vendored from the Mzizi registry (`mzizi-sidebar`, 4.59.0) and only
+// Vendored from the Mzizi registry (`mzizi-sidebar`, 4.61.0) and only
 // reformatted: change it there, not here.
 "use client";
 
@@ -105,7 +105,13 @@ export function MziziSidebar({
   const { isMobile, setOpenMobile } = useSidebar();
 
   // Over the page, choosing a place closes it: the page behind is the one just asked for.
-  React.useEffect(() => setOpenMobile(false), [pathname, setOpenMobile]);
+  // Not on the first render: an app may load this only when the menu is first opened.
+  const shown = React.useRef(pathname);
+  React.useEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    setOpenMobile(false);
+  }, [pathname, setOpenMobile]);
   // A link to the page already shown, or to another part of it, leaves the pathname as it was.
   const closeOnLink = (event: React.MouseEvent) => {
     if ((event.target as Element).closest("a")) setOpenMobile(false);
@@ -194,7 +200,13 @@ export function MziziSidebar({
         )}
       </SidebarHeader>
 
-      <SidebarSeparator />
+      {/* The strip takes 6px of the panel's left edge, so the line starts after it. */}
+      <SidebarSeparator
+        className={cn(
+          (mineralStrip || isMobile) &&
+            "ml-[14px] group-data-[collapsible=icon]:ml-2",
+        )}
+      />
 
       {/* spacing-floor: exception the collapsed rail centres its icons, so it takes no edge padding. */}
       <SidebarContent

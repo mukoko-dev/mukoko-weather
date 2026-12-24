@@ -1,4 +1,4 @@
-// Vendored from the Mzizi registry (`sidebar`, 4.59.0) and only
+// Vendored from the Mzizi registry (`sidebar`, 4.61.0) and only
 // reformatted: change it there, not here.
 "use client";
 
@@ -378,7 +378,10 @@ function SidebarSeparator({
     <Separator
       data-slot="sidebar-separator"
       data-sidebar="separator"
-      className={cn("mx-2 w-auto bg-sidebar-border", className)}
+      className={cn(
+        "mx-2 w-auto bg-sidebar-border data-horizontal:w-auto",
+        className,
+      )}
       {...props}
     />
   );
