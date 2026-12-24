@@ -530,3 +530,19 @@ describe("PUT: saved places have their own switch", () => {
     expect((await json(await GET(get()))).savedPlaces).toEqual([]);
   });
 });
+
+describe("with the switch off", () => {
+  it("GET and PUT are 503 preferences_unavailable and touch nothing", async () => {
+    flags.ready = false;
+    for (const res of [
+      await GET(get()),
+      await PUT(put({ activities: [activity()] })),
+    ]) {
+      expect(res.status).toBe(503);
+      expect((await json(res)).code).toBe("preferences_unavailable");
+    }
+    expect(rateLimitMock).not.toHaveBeenCalled();
+    expect(store.read).not.toHaveBeenCalled();
+    expect(store.merge).not.toHaveBeenCalled();
+  });
+});
