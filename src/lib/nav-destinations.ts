@@ -24,7 +24,7 @@ import {
   Shield,
   CloudSun,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 export type NavGroupId = "weather" | "developers" | "about";
 

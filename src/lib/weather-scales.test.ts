@@ -429,6 +429,10 @@ describe("no brand mineral in a weather data encoding (whole of src)", () => {
    */
   const CHROME = "UI chrome (not a weather value)";
   const ALLOWLIST: Record<string, string> = {
+    "app/layout.tsx": `${CHROME}: the mineral strip`,
+    "components/ui/mzizi-header.tsx": `${CHROME}: Mzizi's header`,
+    "components/ui/mzizi-sidebar.tsx": `${CHROME}: Mzizi's sidebar`,
+    "components/ui/site-mineral-strip.tsx": `${CHROME}: the mineral strip`,
     "app/api/og/route.tsx": "OG image: documented hex exception (Satori)",
     "app/aviation/AviationPlanner.tsx": `${CHROME}: warning text`,
     "app/history/HistoryDashboard.tsx":

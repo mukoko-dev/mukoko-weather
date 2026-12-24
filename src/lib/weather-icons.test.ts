@@ -120,9 +120,9 @@ describe("ActivityIcon component", () => {
     expect(activityIcon).toContain("return SunIcon");
   });
 
-  it("names the lucide icons the shipped activities use, and never imports the whole library statically", () => {
+  it("names the icons the shipped activities use, and never imports the whole library statically", () => {
     expect(activityIcon).toMatch(
-      /import \{[^}]*\bWheat\b[^}]*\} from "lucide-react"/,
+      /import \{[^}]*\bWheat\b[^}]*\} from "@\/lib\/icons"/,
     );
     expect(activityIcon).not.toMatch(
       /import\s*\{[^}]*\bicons\b[^}]*\}\s*from\s*"lucide-react"/,

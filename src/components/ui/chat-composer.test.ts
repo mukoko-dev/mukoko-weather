@@ -71,7 +71,7 @@ describe("ChatComposer behaviour (source contract)", () => {
 
   it("uses the shared icon-lg round button with an aria-hidden ArrowUp icon", () => {
     expect(source).toContain('size="icon-lg"');
-    expect(source).toContain('import { ArrowUp } from "lucide-react"');
+    expect(source).toContain('import { ArrowUp } from "@/lib/icons"');
     expect(source).toContain('<ArrowUp size={18} aria-hidden="true" />');
   });
 

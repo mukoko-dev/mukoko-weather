@@ -10,7 +10,7 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Layers, LocateFixed, X } from "lucide-react";
+import { ChevronDown, Layers, LocateFixed, X } from "@/lib/icons";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { QuickActions } from "@/components/layout/QuickActions";
 import { MapSkeleton } from "@/components/weather/map/MapSkeleton";
@@ -504,7 +504,7 @@ export function MapDashboard({ location }: MapDashboardProps) {
           this page and its loader are the only places that do, and a page
           that shows a header (the not-found of an unknown place) draws the
           group with the header instead, never both. */}
-      <QuickActions tone="solid" placement="float" />
+      <QuickActions />
 
       <MapLibreMap
         lat={location.lat}

@@ -146,7 +146,7 @@ describe("MziziBottomNav — the layout props are a union", () => {
     expect(imports.sort()).toEqual(
       [
         "@/lib/utils",
-        "lucide-react",
+        "@/lib/icons",
         "next/link",
         "next/navigation",
         "react",

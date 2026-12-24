@@ -61,9 +61,15 @@ const SIDE_ACCENT =
   /(?<![\w-])(?:[a-z-]+:)*border-[lr](?:-(?!transparent)[\w[\]()/.#-]+)?(?![\w-])/;
 
 /** Files where a side border is structural, not a card accent (with reason). */
+/** The sidebar's hairline is an edge against the page, not an accent. */
+const VENDORED =
+  "Mzizi's own part, taken unchanged from the registry; changes go to mzizi-registry";
+
 const SIDE_BORDER_ALLOWED: Record<string, string> = {
   "src/components/ui/scroll-area.tsx":
     "Radix scrollbar track gutter: border-l/-t with a transparent colour",
+  "src/components/ui/sheet.tsx": VENDORED,
+  "src/components/ui/sidebar.tsx": VENDORED,
 };
 
 describe("no single-side accent borders on card surfaces", () => {
@@ -84,6 +90,7 @@ describe("no single-side accent borders on card surfaces", () => {
       /absolute[^"'`]*\binset-y-0\b[^"'`]*\b(?:left|right|start|end)-0\b|absolute[^"'`]*\b(?:left|right|start|end)-0\b[^"'`]*\binset-y-0\b/;
     const offenders: string[] = [];
     for (const { file, src } of SOURCES) {
+      if (SIDE_BORDER_ALLOWED[file]) continue;
       src.split("\n").forEach((line, i) => {
         if (line.trim().startsWith("*") || line.trim().startsWith("//")) return;
         if (STRIPE.test(line)) offenders.push(`${file}:${i + 1}`);
@@ -384,6 +391,9 @@ function walkFiles(dir: string, match: RegExp, out: string[] = []): string[] {
  * off-token radii it may hold (a new one fails, and so does a stale entry).
  */
 const RADIUS_ALLOWED: Record<string, { count: number; reason: string }> = {
+  "src/components/ui/mzizi-sidebar.tsx": { count: 1, reason: VENDORED },
+  "src/components/ui/sidebar.tsx": { count: 10, reason: VENDORED },
+  "src/components/ui/tooltip.tsx": { count: 2, reason: VENDORED },
   "src/components/ui/app-switcher.tsx": {
     count: 2,
     reason:
@@ -405,7 +415,7 @@ const RADIUS_ALLOWED: Record<string, { count: number; reason: string }> = {
       "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
   },
   "src/app/mzizi-profile.css": {
-    count: 11,
+    count: 12,
     reason:
       "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
   },

@@ -1,13 +1,14 @@
 /**
- * What the site header offers, as data, so the desktop header and the phone
- * menu (`PhoneMenu`) can never drift apart: the text-nav destinations, the
+ * What the site header offers, as data, so the header and the phone bar can
+ * never drift apart: the text-nav destinations, the
  * weather-map link and the notifications copy live here once.
  *
- * Pure (no React, no store): the header and the menu pass in the pathname,
+ * Pure (no React, no store): the header passes in the pathname,
  * the current place slug and the feature-flag lookup.
  */
 
 import type { FLAGS } from "@/lib/feature-flags";
+import { LOCATIONS_HREF } from "@/lib/locations-href";
 import { navDestination, type NavDestinationId } from "@/lib/nav-destinations";
 
 export interface HeaderDestination {
@@ -61,9 +62,24 @@ export function weatherMapHref(slug: string | null): string {
   return slug ? `/${slug}/map` : "/explore";
 }
 
-/**
- * The name of the notifications entry point: the header's bell and the phone
- * menu's row both open the notifications centre (alerts for your places and
- * their settings, `components/notifications`) and call themselves this.
- */
+/** The name of the notifications centre, on the profile's row and on itself. */
 export const NOTIFICATIONS_LABEL = "Notifications";
+
+/** The header's search: the Locations page, which searches every place. */
+export const SEARCH_LABEL = "Search places";
+
+/**
+ * The sections in the middle of the header, from the `md` breakpoint: what the
+ * bottom bar holds on a phone, then Explore. Everything else is in the sidebar.
+ */
+export function headerSections(
+  mapHref: string,
+): { label: string; href: string }[] {
+  const explore = navDestination("explore").href;
+  return [
+    // With no place yet the map's own link is Explore, which is here already.
+    ...(mapHref === explore ? [] : [{ label: "Map", href: mapHref }]),
+    { label: "Places", href: LOCATIONS_HREF },
+    { label: "Explore", href: explore },
+  ];
+}

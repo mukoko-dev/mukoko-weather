@@ -7,7 +7,7 @@
  * `returnTo` once the upstream session is torn down.
  *
  * Two entry points, one behaviour: GET (the profile page's link) and POST
- * (the Mzizi account menu's sign-out form, `src/components/ui/app-account-menu.tsx`).
+ * (a sign-out form).
  * POST requires a same-origin `Origin` (a form on another site cannot sign a
  * visitor out) and answers 303 to the GET route, which runs the WorkOS
  * sign-out. A 303 turns the follow-up into a GET (a 307 would re-POST to the

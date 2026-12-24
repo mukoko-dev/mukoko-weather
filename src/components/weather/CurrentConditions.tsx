@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
-import Link from "next/link";
-import { MukokoLogo } from "@/components/brand/MukokoLogo";
+import { useState, useEffect, useMemo, type ReactNode } from "react";
 import { useRegisterSkyHero } from "@/lib/sky-hero";
 import { NavigationIcon, WeatherIcon, nightIcon } from "@/lib/weather-icons";
 import {
@@ -218,8 +216,7 @@ export function CurrentConditions({
   // hero's first line of content is and which place it shows: the group is
   // clear while only bare sky is behind it (until that line scrolls up to it),
   // and its Share names this place.
-  const contentRef = useRef<HTMLParagraphElement>(null);
-  useRegisterSkyHero(contentRef, { name: locationName, slug });
+  useRegisterSkyHero({ name: locationName, slug });
 
   return (
     <div className="pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
@@ -233,27 +230,7 @@ export function CurrentConditions({
         data-sky={family}
         className="relative text-[var(--sky-fg)]"
       >
-        {/* Top row, phones only: the mukoko mark at the left and nothing else
-            (owner, 2026-11-23: the hero says where you are, so no words
-            here). The phone header is not drawn over a sky hero, so the mark
-            lives here; from `sm` the site header carries it and this row is
-            not drawn. The Quick actions group (Share, Notifications,
-            Locations: the same on every page, owner 2026-11-11) is not drawn
-            here either: the layout mounts it once, fixed to the top right of
-            the screen, clear over this sky and solid after the page scrolls
-            past it (see QuickActions). The row is as tall as the group's
-            controls (45px), so what follows it is always below the group. */}
-        <div className="flex min-h-[var(--touch-target-min)] items-center justify-between gap-3 pt-1 sm:hidden">
-          <Link
-            href="/"
-            prefetch={false}
-            aria-label="mukoko weather — return to home page"
-            className="flex min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] items-center"
-          >
-            <MukokoLogo wordmarkClassName="hidden" />
-          </Link>
-        </div>
-        {/* Alerts: under the top row, never under the group, each one a
+        {/* Alerts: under the header, each one a
             banner that can be closed. Nothing is drawn (no gap) without one. */}
         {notices && <div className="space-y-3 pt-2">{notices}</div>}
         <div className="pt-4 pb-[26px]">
@@ -267,10 +244,7 @@ export function CurrentConditions({
                 the one the Quick actions group watches (the block's own
                 padding above it is bare sky, so the block's edge is not the
                 line's). */}
-            <p
-              ref={contentRef}
-              className="col-start-1 row-start-1 flex min-h-[calc(var(--text-caption)*var(--text-caption-leading))] flex-wrap items-center gap-x-2 font-mono text-[length:var(--text-caption)] leading-[var(--text-caption-leading)] font-semibold uppercase tracking-widest text-[var(--sky-fg-dim)]"
-            >
+            <p className="col-start-1 row-start-1 flex min-h-[calc(var(--text-caption)*var(--text-caption-leading))] flex-wrap items-center gap-x-2 font-mono text-[length:var(--text-caption)] leading-[var(--text-caption-leading)] font-semibold uppercase tracking-widest text-[var(--sky-fg-dim)]">
               {badges.length > 0
                 ? badges.map((badge, i) => (
                     <span

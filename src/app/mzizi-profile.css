@@ -7,6 +7,16 @@
  * in the app's global stylesheet, beside mzizi-theme.css (the button's look).
  * Those three components carry no class of their own, so without this sheet
  * they are plain.
+ *
+ * Tokens an app must define (all are in Mzizi's tokens.css; an app with its own
+ * token file adds the ones it lacks):
+ *   --background --border --border-control --card --destructive
+ *   --font-family-serif --foreground --fs-body --fs-small --heritage-baobab
+ *   --mineral-cobalt-light --mineral-copper-light --mineral-gold-light
+ *   --mineral-malachite-light --mineral-sodalite-light
+ *   --mineral-tanzanite-light --mineral-terracotta-light --muted
+ *   --muted-foreground --primary --primary-foreground --radius-unit --ring
+ *   --space-card-dense --space-control-gap
  * ════════════════════════════════════════════════════════════════════════════ */
 
 /* ── Shared ───────────────────────────────────────────────────────────────── */
@@ -15,15 +25,24 @@
 [data-slot="mzizi-profile-tabs"],
 [data-slot="welcome-step"] {
   color: var(--foreground);
-  & :is(h1, h2, h3, p, ul) {
-    margin: 0;
-  }
-  & ul {
-    padding: 0;
-    list-style: none;
-  } /* mzizi-spacing-exempt: the rows carry the inset */
   & svg {
     flex-shrink: 0;
+  }
+}
+/* In a layer, so that what an app puts inside the tabs keeps the app's own margins and lists. */
+@layer components {
+  :is(
+    [data-slot="mzizi-profile-card"],
+    [data-slot="mzizi-profile-tabs"],
+    [data-slot="welcome-step"]
+  ) {
+    & :is(h1, h2, h3, p, ul) {
+      margin: 0;
+    }
+    & ul {
+      padding: 0;
+      list-style: none;
+    } /* mzizi-spacing-exempt: the rows carry the inset */
   }
 }
 /* Low specificity, so that a control clipped by its container can draw the ring inside. */
@@ -71,6 +90,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-control-gap);
+}
+
+[data-slot="profile-card-text"] > [data-slot="profile-actions"] {
+  justify-content: center;
+  margin-top: 0.5625rem;
 }
 
 [data-slot="profile-loading"],
@@ -350,6 +374,9 @@
   & [data-slot="profile-failed"] {
     align-items: flex-start;
   }
+  & [data-slot="profile-card-text"] > [data-slot="profile-actions"] {
+    justify-content: flex-start;
+  }
 }
 
 @media (min-width: 48rem) {
@@ -380,6 +407,7 @@
     }
   }
   [data-slot="profile-card-name"],
+  [data-slot="profile-card-text"] > [data-slot="profile-actions"],
   [data-slot="profile-card-detail"] {
     justify-content: flex-start;
   }
@@ -627,8 +655,11 @@
   flex-direction: column;
   gap: 0.5625rem;
   & > h3 {
+    font-family: inherit;
     font-size: var(--fs-body);
     font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: normal;
   }
 }
 [data-slot="address-form"] {
@@ -679,6 +710,42 @@
   & > svg {
     width: 1.0625rem;
     height: 1.0625rem;
+  }
+}
+
+/* The buttons beside the chips are the chips' size and shape, whatever the app's own button looks like. */
+[data-slot="interest-picker"],
+[data-slot="activity-picker"],
+[data-slot="profile-failed"] {
+  & :is(button, a):not([data-slot="profile-chip"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4375rem;
+    height: auto;
+    min-height: 2.8125rem;
+    padding: 0.4375rem 0.875rem;
+    border: 1px solid var(--border-control);
+    border-radius: 9999px;
+    background-color: var(--background);
+    box-shadow: none;
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-decoration-line: none;
+    text-transform: none;
+    & > svg {
+      width: 1.0625rem;
+      height: 1.0625rem;
+    }
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--muted);
+      }
+    }
   }
 }
 

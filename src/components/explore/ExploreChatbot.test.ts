@@ -658,8 +658,8 @@ describe("scroll-to-bottom button", () => {
     expect(source).toContain("scrollIntoView");
   });
 
-  it("uses lucide ArrowDown for the scroll button", () => {
-    expect(source).toContain('import { ArrowDown } from "lucide-react"');
+  it("uses the ArrowDown icon for the scroll button", () => {
+    expect(source).toContain('import { ArrowDown } from "@/lib/icons"');
     expect(source).toContain('<ArrowDown size={16} aria-hidden="true" />');
   });
 

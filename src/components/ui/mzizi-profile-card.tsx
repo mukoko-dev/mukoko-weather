@@ -1,3 +1,5 @@
+// Vendored from the Mzizi registry (`mzizi-profile-card`, 4.58.0) and only
+// reformatted: change it there, not here.
 "use client";
 
 import * as React from "react";
@@ -20,6 +22,8 @@ export { profileInitials };
      and gets a callback. A callback may return a promise: the card shows
      that it is saving, then that it saved or did not.
    - Leave a callback out and its control is not drawn, as on a TV.
+   - Pass `signIn` when nobody is signed in: the card says so and offers the
+     button, so that no app has to invent a guest's name.
    - No words are drawn on the hexagons; the corner button has its own
      solid surface.
    - It carries no look of its own: `styles/pattern/mzizi-profile.css`
@@ -156,14 +160,42 @@ export function SaveStatus({ progress }: { progress?: SaveProgress }) {
   );
 }
 
+export interface ProfileSignIn {
+  /** Where "Sign in" goes. Give this or `onSignIn`. */
+  href?: string;
+  onSignIn?: () => void;
+  /** The line beside the button. Keep the default, so that every app says the same. */
+  text?: string;
+}
+
+/** The one Sign in button of the profile and settings pages: a link when there is an address. */
+export function SignInButton({
+  href,
+  onSignIn,
+  variant,
+}: Omit<ProfileSignIn, "text"> &
+  Pick<React.ComponentProps<typeof Button>, "variant">) {
+  return href !== undefined ? (
+    <Button asChild variant={variant}>
+      <a href={href} onClick={onSignIn}>
+        Sign in
+      </a>
+    </Button>
+  ) : (
+    <Button type="button" variant={variant} onClick={onSignIn}>
+      Sign in
+    </Button>
+  );
+}
+
 export interface MziziProfileCardProps extends Omit<
   React.ComponentProps<"section">,
   "title"
 > {
   /** "profile" is the full card; "settings" is the same card, shorter, with the page's title. */
   view?: "profile" | "settings";
-  /** The person's full name, as one field. */
-  name: string;
+  /** The person's full name, as one field. Leave it out when nobody is signed in. */
+  name?: string;
   photo?: string;
   /** One useful line under the name, such as a town or a family role. Left out when there is nothing to say. */
   detail?: React.ReactNode;
@@ -184,15 +216,22 @@ export interface MziziProfileCardProps extends Omit<
   onNameSave?: (name: string) => void | Promise<unknown>;
   /** Said once the name is saved, for example "Saved. Every Bundu app shows this name." */
   nameSavedText?: string;
+  /** Nobody is signed in. The card says so, and draws no photo, name or pencil of a person. */
+  signIn?: ProfileSignIn;
   loading?: boolean;
   /** The details could not be read. Said in words, never shown as an empty profile. */
   failed?: boolean;
   onRetry?: () => void;
 }
 
-export function MziziProfileCard({
+/** Starts again when someone signs in or out, so that nothing half typed passes to the next person. */
+export function MziziProfileCard(props: MziziProfileCardProps) {
+  return <Card key={props.signIn ? "signed-out" : "signed-in"} {...props} />;
+}
+
+function Card({
   view = "profile",
-  name,
+  name = "",
   photo,
   detail,
   detailIcon,
@@ -206,6 +245,7 @@ export function MziziProfileCard({
   onPhotoChange,
   onNameSave,
   nameSavedText = "Saved",
+  signIn,
   loading = false,
   failed = false,
   onRetry,
@@ -219,6 +259,8 @@ export function MziziProfileCard({
   const file = React.useRef<HTMLInputElement>(null);
   const inputId = React.useId();
   const editing = draft !== undefined;
+  // Whether the card can show a person at all.
+  const known = !loading && !failed && !signIn;
   const clean = (draft ?? "").trim().replace(/\s+/g, " ");
   const changed = clean !== "" && clean !== name;
 
@@ -268,6 +310,21 @@ export function MziziProfileCard({
           </Button>
         )}
       </div>
+    );
+  else if (signIn)
+    who = (
+      <>
+        <h1>{settings ? title : "You are not signed in"}</h1>
+        <p data-slot="profile-card-note">
+          {signIn.text ??
+            (settings
+              ? "You are not signed in"
+              : "Sign in to see your profile in every app")}
+        </p>
+        <div data-slot="profile-actions">
+          <SignInButton href={signIn.href} onSignIn={signIn.onSignIn} />
+        </div>
+      </>
     );
   else if (settings)
     who = (
@@ -360,10 +417,10 @@ export function MziziProfileCard({
       <div data-slot="profile-card-body">
         <div data-slot="profile-card-photo">
           <ProfilePhoto
-            name={loading || failed ? "" : name}
-            photo={loading || failed ? undefined : photo}
+            name={known ? name : ""}
+            photo={known ? photo : undefined}
           />
-          {!settings && onPhotoChange && !loading && !failed && (
+          {!settings && onPhotoChange && known && (
             <>
               <button
                 type="button"
@@ -396,9 +453,7 @@ export function MziziProfileCard({
         </div>
         <div data-slot="profile-card-text">
           {who}
-          {!settings && !loading && !failed && (
-            <SaveStatus progress={progress} />
-          )}
+          {!settings && known && <SaveStatus progress={progress} />}
         </div>
       </div>
       {switchHref !== undefined ? (

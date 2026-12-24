@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { LOCATIONS_HREF } from "@/components/layout/LocationsLink";
-import { X } from "lucide-react";
+import { LOCATIONS_HREF } from "@/lib/locations-href";
+import { X } from "@/lib/icons";
 import { NavigationIcon } from "@/lib/weather-icons";
 import { Spinner } from "@/components/ui/spinner";
 import { FLOATING_CARD_CLASS } from "@/components/ui/floating-stack";

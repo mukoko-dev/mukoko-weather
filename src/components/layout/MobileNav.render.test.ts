@@ -1,8 +1,7 @@
 /**
  * The phone bottom bar rendered for real (react-dom/server): what a visitor's
  * HTML contains for no places, a few and many, on each kind of page, with the
- * account control (the avatar, the Mzizi account menu through PhoneMenu) as the
- * lane's last slot, at the far right of the bar, and My Location as the lane's
+ * profile link (the person's picture, or the icon) as the lane's last slot, at the far right of the bar, and My Location as the lane's
  * first chip, second from the left after Map. Effects do not run on the server, so the scroll-into-view
  * and fade are covered by the pure maths in src/lib/location-pager.test.ts
  * and, in a real browser, by the PR's runtime check.
@@ -18,10 +17,6 @@ const store = vi.hoisted(() => ({
   presetAnchor: null as unknown,
   locationLabels: {} as Record<string, string>,
   locationNames: {} as Record<string, string>,
-  // What the account menu (PhoneMenu) reads.
-  selectedLocation: "harare",
-  openNotifications: () => undefined,
-  setSelectedLocation: () => undefined,
 }));
 const auth = vi.hoisted(() => ({
   user: null as null | Record<string, string | null>,
@@ -34,8 +29,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/store", () => ({
   useAppStore: (select: (s: typeof store) => unknown) => select(store),
 }));
-// The real account menu is rendered; only the AuthKit client (it needs the
-// Next runtime) is replaced by the signed-in user this test sets.
+// The AuthKit client needs the Next runtime: this test sets who is signed in.
 vi.mock("@workos-inc/authkit-nextjs/components", () => ({
   useAuth: () => ({ user: auth.user }),
 }));
@@ -80,37 +74,12 @@ beforeEach(() => {
   auth.user = null;
 });
 
-/** The markup without the account menu (its panel holds links of its own). */
-const withoutMenu = (html: string) =>
-  html.replace(/<details[\s\S]*?<\/details>/, "");
-
-/** The lane's chips: from their group to the account control. */
+/** The lane's chips: from their group to the profile link. */
 const placesOf = (html: string) =>
   html.slice(
     html.indexOf('aria-label="Places"'),
-    html.indexOf('data-slot="account-menu"'),
+    html.indexOf('aria-label="Profile"'),
   );
-
-/**
- * The open tags a node sits inside, outermost first, as `<tag class="...">`
- * strings: a small stack walk over the markup (React emits void elements
- * without a closing tag and everything else with one).
- */
-function ancestorsOf(html: string, nodeStart: number): string[] {
-  const VOID = new Set(["img", "br", "hr", "input", "meta", "link"]);
-  const stack: Array<{ name: string; tag: string }> = [];
-  for (const m of html
-    .slice(0, nodeStart)
-    .matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^>]*?(\/?)>/g)) {
-    const [tag, close, name, selfClose] = m;
-    if (close) {
-      while (stack.length && stack.pop()!.name !== name);
-    } else if (!selfClose && !VOID.has(name)) {
-      stack.push({ name, tag });
-    }
-  }
-  return stack.map((entry) => entry.tag);
-}
 
 describe("MobileNav render — one bar, one landmark", () => {
   it("renders exactly one <nav>, labelled, with no second pager pill", () => {
@@ -130,19 +99,19 @@ describe("MobileNav render — one bar, one landmark", () => {
     expect(html).toContain("h-[var(--mobile-nav-bar-height)]");
   });
 
-  it("has Map first, then My Location and the places lane, and the account control last", () => {
+  it("has Map first, then My Location and the places lane, and the profile last", () => {
     const html = render("/", ["harare"]);
     const map = html.indexOf('aria-label="Weather map"');
     const lane = html.indexOf('data-slot="mzizi-bottom-nav-lane"');
     const group = html.indexOf('aria-label="Places"');
     const home = html.indexOf('aria-label="My Location"');
-    const account = html.indexOf('data-slot="account-menu"');
+    const profile = html.indexOf('aria-label="Profile"');
     expect(map).toBeGreaterThan(0);
     expect(lane).toBeGreaterThan(map);
     expect(group).toBeGreaterThan(lane);
     expect(home).toBeGreaterThan(group);
-    expect(account).toBeGreaterThan(home);
-    // Locations left the bar: it is the list link at the top right of the page.
+    expect(profile).toBeGreaterThan(home);
+    // The list of places is the header's.
     expect(html).not.toContain('aria-label="All locations"');
     expect(html).not.toContain('href="/locations"');
   });
@@ -167,7 +136,6 @@ describe("MobileNav render — one bar, one landmark", () => {
     expect(map).toContain("size-[var(--touch-target-min)]");
     expect(map).toContain("rounded-full");
     expect(map).toContain("plover");
-    expect(map).toContain("lucide-map");
     // No visible label: the link holds the glyph and nothing else.
     expect(map).toMatch(/^<a\b[^>]*><svg\b[\s\S]*<\/svg><\/a>$/);
     expect(map).not.toContain("<span");
@@ -187,113 +155,30 @@ describe("MobileNav render — one bar, one landmark", () => {
   });
 });
 
-describe("MobileNav render — the account control, last in the lane", () => {
-  it("is the Mzizi account menu: a <details> whose summary is a round 45px target, after every place", () => {
+describe("MobileNav render — the profile, last in the lane", () => {
+  const link = (html: string) =>
+    html.match(/<a\b[^>]*aria-label="Profile"[^>]*>[\s\S]*?<\/a>/)![0];
+
+  it("is a link in a round 45px target, after every place, with no menu to open", () => {
     const html = render("/", ["harare"]);
-    expect(html.match(/<details\b/g)).toHaveLength(1);
-    const summary = html.match(/<summary[^>]*>/)![0];
-    expect(summary).toContain("plover");
-    expect(summary).toContain("size-[var(--touch-target-min)]");
-    expect(summary).toContain("rounded-full");
-    expect(summary).toContain('aria-controls="');
-    // Nothing of the places comes after it in the lane: it is the far right.
-    expect(html.indexOf("<summary")).toBeGreaterThan(
-      html.indexOf('aria-label="Saved places and suggestions"'),
-    );
+    expect(link(html)).toContain('href="/profile"');
+    expect(link(html)).toContain("plover");
+    expect(link(html)).toContain("size-[var(--touch-target-min)]");
+    expect(link(html)).toContain("<svg");
+    expect(html).not.toContain("<details");
   });
 
-  it("signed out it is the user icon named Account menu, with a Sign in row", () => {
-    const html = render("/", ["harare"]);
-    const summary = html.slice(
-      html.indexOf("<summary"),
-      html.indexOf("</summary>"),
-    );
-    expect(summary).toContain("lucide-user");
-    expect(summary).toContain("Account menu");
-    expect(summary).not.toContain("Account menu for");
-    expect(html).toContain('href="/auth/signin"');
-    expect(html).not.toContain("Sign out");
+  it("shows the person's picture when they have one", () => {
+    auth.user = { profilePictureUrl: "https://example.com/t.png" };
+    expect(link(render("/"))).toContain('src="https://example.com/t.png"');
   });
 
-  it("signed in it is the photo or the initials, named for the person, with Account and Sign out rows", () => {
-    auth.user = {
-      firstName: "Tendai",
-      lastName: "Moyo",
-      email: "t@example.com",
-    };
-    const initials = render("/", ["harare"]);
-    const summary = initials.slice(
-      initials.indexOf("<summary"),
-      initials.indexOf("</summary>"),
-    );
-    expect(summary).toContain(">TM</span>");
-    expect(summary).toContain("Account menu for Tendai Moyo");
-    expect(initials).toContain('href="/profile"');
-    expect(initials).toContain('action="/auth/signout"');
-
-    auth.user = {
-      firstName: "Tendai",
-      email: "t@example.com",
-      profilePictureUrl: "https://example.com/t.png",
-    };
-    const photo = render("/", ["harare"]);
-    expect(photo).toContain('src="https://example.com/t.png"');
-  });
-
-  it("keeps every row of the account menu: Profile, Settings, Use my location, the map, Notifications and the destinations", () => {
-    const html = render("/", ["harare"]);
-    for (const row of [
-      "Profile",
-      "Settings",
-      "Use my location",
-      "Weather map",
-      "Notifications",
-      "Explore",
-      "History",
-      "Aviation",
-    ]) {
-      expect(html, row).toContain(row);
+  it("is current on Profile and on Settings", () => {
+    for (const page of ["/profile", "/settings"]) {
+      const html = render(page, ["harare"]);
+      expect(current(html), page).toBe(1);
+      expect(link(html), page).toContain('aria-current="page"');
     }
-  });
-
-  it("opens its panel UPWARD from the bar, against the bar: absolute, bottom-full, right-0, no fixed and no right gutter", () => {
-    const html = render("/", ["harare"]);
-    const panel = html.match(
-      /<div[^>]*class="([^"]*)"[^>]*data-slot="account-menu-panel"/,
-    )![1];
-    const tokens = panel.split(/\s+/);
-    expect(tokens).toContain("absolute");
-    expect(tokens).toContain("bottom-full");
-    expect(tokens).toContain("right-0");
-    expect(tokens).toContain("mb-[var(--float-gap)]");
-    expect(tokens).not.toContain("fixed");
-    expect(tokens).not.toContain("left-0");
-    expect(tokens).not.toContain("right-2");
-    expect(tokens.some((t) => t.startsWith("sm:"))).toBe(false);
-    // The width stays inside the bar's span; the height inside the room above the bar.
-    expect(panel).toContain(
-      "w-[min(18rem,calc(100vw-var(--float-left)-var(--float-right)))]",
-    );
-    expect(panel).toContain(
-      "max-h-[calc(100dvh-var(--float-top)-var(--float-bottom)-var(--mobile-nav-bar-height)-var(--float-gap))]",
-    );
-    expect(tokens).toContain("overflow-y-auto");
-  });
-
-  it("hangs the panel from the bar: the bar is the nearest positioned ancestor and nothing between them is positioned, clipped or a containing block", () => {
-    const html = render("/", ["harare"]);
-    const ancestors = ancestorsOf(html, html.indexOf("<details"));
-    // nav (the bar) > lane slot > the account/places wrapper > harness >
-    // the details itself is the node.
-    expect(ancestors[0]).toMatch(/^<nav\b/);
-    expect(ancestors[0]).toContain("fixed");
-    const between = ancestors.slice(1).join(" ");
-    expect(between).not.toMatch(
-      /\b(relative|absolute|fixed|sticky)\b|overflow-(hidden|clip|auto|scroll)|\b(transform|filter|backdrop-|contain-|will-change)/,
-    );
-    // The details is not itself positioned: the panel must not hang from the 45px trigger.
-    const details = html.match(/<details[^>]*>/)![0];
-    expect(details).not.toContain("relative");
   });
 });
 
@@ -319,12 +204,12 @@ describe("MobileNav render — the places lane", () => {
     expect(html).toContain(">Nairobi</span>");
   });
 
-  it("is never empty: with no places it is My Location alone, spelled out, and the account control stays", () => {
+  it("is never empty: with no places it is My Location alone, spelled out, and the profile stays", () => {
     const html = render("/");
     const chips = html.match(/class="lark[^"]*"/g) ?? [];
     expect(chips).toHaveLength(1);
     expect(html).toContain(">My Location</span>");
-    expect(html).toContain('data-slot="account-menu"');
+    expect(html).toContain('aria-label="Profile"');
   });
 
   it("shows My Location as the glyph alone once places sit beside it", () => {
@@ -345,9 +230,9 @@ describe("MobileNav render — the places lane", () => {
     expect(html.indexOf('aria-label="My Location"')).toBeLessThan(
       html.indexOf("sanderling"),
     );
-    // The account control follows the scroller: the far right of the bar.
+    // The profile follows the scroller: the far right of the bar.
     expect(html.indexOf("sanderling")).toBeLessThan(
-      html.indexOf('data-slot="account-menu"'),
+      html.indexOf('aria-label="Profile"'),
     );
     expect(html).not.toContain("sticky");
     expect(html).toContain("overflow-x-auto");
@@ -372,7 +257,7 @@ describe("MobileNav render — the places lane", () => {
 
 describe("MobileNav render — aria-current is on exactly the current item", () => {
   it("is My Location on /", () => {
-    const html = withoutMenu(render("/", ["harare", "nairobi-ke"]));
+    const html = render("/", ["harare", "nairobi-ke"]);
     expect(current(html)).toBe(1);
     const tag = anchors(html).find((a) => a.includes('aria-current="page"'))!;
     expect(tag).toContain('href="/"');
@@ -380,54 +265,31 @@ describe("MobileNav render — aria-current is on exactly the current item", () 
   });
 
   it("is the place's chip on its page", () => {
-    const html = withoutMenu(
-      render(`/${c("nairobi-ke")}`, ["harare", "nairobi-ke"]),
-    );
+    const html = render(`/${c("nairobi-ke")}`, ["harare", "nairobi-ke"]);
     expect(current(html)).toBe(1);
     expect(anchors(html).find((a) => a.includes("aria-current"))).toContain(
       `href="/${c("nairobi-ke")}"`,
     );
     // A legacy URL a stored page can still show is the same place.
-    expect(
-      current(withoutMenu(render("/nairobi-ke", ["harare", "nairobi-ke"]))),
-    ).toBe(1);
+    expect(current(render("/nairobi-ke", ["harare", "nairobi-ke"]))).toBe(1);
   });
 
   it("is the place's chip on a sub-route like its map", () => {
-    const html = withoutMenu(
-      render("/harare/map", ["harare"], { mapHref: "/harare/map" }),
-    );
+    const html = render("/harare/map", ["harare"], { mapHref: "/harare/map" });
     expect(current(html)).toBe(1);
   });
 
-  it("is nothing on /locations: the list link is at the top of the page, not in the bar", () => {
-    const html = withoutMenu(render("/locations", ["harare"]));
+  it("is nothing on /locations: the list of places is the header's, not in the bar", () => {
+    const html = render("/locations", ["harare"]);
     expect(current(html)).toBe(0);
   });
 
   it("is nothing on /explore (Map never lights up there, even though it links to Explore)", () => {
-    const html = withoutMenu(
-      render("/explore", ["harare"], {
-        mapHref: "/explore",
-        hasMapLocation: false,
-      }),
-    );
-    expect(current(html)).toBe(0);
-  });
-
-  it("marks the account menu's own row for the page, not the bar's items", () => {
-    // The destinations inside the menu carry aria-current for their own page.
     const html = render("/explore", ["harare"], {
       mapHref: "/explore",
       hasMapLocation: false,
     });
-    const panel = html.slice(
-      html.indexOf("<details"),
-      html.indexOf("</details>"),
-    );
-    expect(panel).toMatch(
-      /<a[^>]*aria-current="page"[^>]*href="\/explore"|<a[^>]*href="\/explore"[^>]*aria-current="page"/,
-    );
+    expect(current(html)).toBe(0);
   });
 
   it("marks the active chip with the lark class that the CSS fills, not a colour in markup", () => {

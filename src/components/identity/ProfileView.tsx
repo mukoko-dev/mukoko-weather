@@ -5,7 +5,7 @@
  * It opens without an account too, because everything but the name works there.
  */
 
-import { Bell, LayoutGrid, User } from "@/lib/icons";
+import { Bell, LayoutGrid } from "@/lib/icons";
 import {
   ActivityPicker,
   AppList,
@@ -113,14 +113,6 @@ function YouTab({
   return (
     <>
       <SettingsSection title="Your account" quiet rows>
-        {!signedIn && (
-          <SettingsLinkRow
-            icon={<User />}
-            label="Sign in"
-            value="Keep one name in every Mukoko app"
-            href={signInHref(profileHref())}
-          />
-        )}
         <SettingsLinkRow
           icon={<Bell />}
           label="Notifications"
@@ -131,6 +123,7 @@ function YouTab({
           }
           highlight={alerts > 0}
           aria-haspopup="dialog"
+          data-notifications-trigger
           onClick={() => openNotifications()}
         />
         <SettingsLinkRow

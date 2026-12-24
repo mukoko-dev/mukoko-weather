@@ -616,14 +616,11 @@ describe("NotificationsCentre: the container", () => {
     expect(src).toContain('trackEvent("alert_report_started", { kind })');
   });
 
-  it("gives focus back to the opener, the bell or the account menu, and marks the bell", () => {
+  it("gives focus back to the opener, or to the profile's Notifications row", () => {
     const src = read("NotificationsCentre.tsx");
     expect(NOTIFICATIONS_TRIGGER_ATTR).toBe("data-notifications-trigger");
     expect(src).toContain("function focusTargetFor(");
-    expect(src).toContain("[data-slot='account-menu'] summary");
-    expect(src).toContain(
-      "opener.closest(\"[data-slot='account-menu-panel']\")",
-    );
+    expect(src).toContain("`[${NOTIFICATIONS_TRIGGER_ATTR}]`");
   });
 
   it("closes the popover on Escape, an outside press and focus leaving it", () => {
@@ -647,12 +644,6 @@ describe("NotificationsCentre: the container", () => {
     expect(read("NotificationsCentre.tsx")).toContain(
       "opener !== document.body",
     );
-  });
-
-  it("looks for the first visible bell or account trigger to give focus back to", () => {
-    const src = read("NotificationsCentre.tsx");
-    expect(src).toContain("document.querySelectorAll(selector)");
-    expect(src).toContain("firstVisible(`[${NOTIFICATIONS_TRIGGER_ATTR}]`)");
   });
 
   it("records that it opened", () => {
