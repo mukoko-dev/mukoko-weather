@@ -345,7 +345,7 @@ A signed-in person's selected activities are kept on their own `identity.persons
 - **The database needed no change.** The live `identity.persons` validator allows fields it does not name, so it already accepts `activities`. nyuchi/data-infra#212 adds the field to the model.
 - **Do not apply the regenerated `identity.persons` validator as a whole.** On 2026-12-24 it was missing the checks on fields inside `bundu` that the live one has, and applying a validator replaces all of it.
 - **To check a change to the sync:** use a made-up person, never a real one. Sign in, add an activity, open a second browser, remove it there, and watch the Network tab (`GET` then `PUT /api/profile/preferences`, nothing on a signed-out page).
-- **To stop saving:** set the switch to `false`. The route then answers `503 preferences_unavailable`, the browser sends nothing, and picks stay on the device. `preferences-route-shipped.test.ts` pins the shipped state and changes in the same pull request.
+- **To stop saving:** set the switch to `false`. The route then answers `503 preferences_unavailable`, the browser sends nothing, and activities stay on the device. Interests have no switch: they were already saved by News and Events. `preferences-route-shipped.test.ts` pins the shipped state and changes in the same pull request.
 
 Saved places stay off. They say where a person lives, so data-infra ADR-0002 keeps them encrypted on the device, and nothing here writes one until the key that would encrypt them has a home and the owner has chosen between ciphertext and a readable catalogue slug (the open question in the pull request for #484).
 

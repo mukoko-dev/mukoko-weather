@@ -80,9 +80,12 @@ export function ProfileView({
           <AppList apps={bunduAppsFor()} currentApp="weather" />
         </SettingsSection>
       ) : tab === "interests" ? (
-        <InterestsTab />
+        <InterestsTab signedIn={person !== null} />
       ) : tab === "activities" ? (
-        <ActivitiesTab onAddInterest={() => openTab("interests")} />
+        <ActivitiesTab
+          signedIn={person !== null}
+          onAddInterest={() => openTab("interests")}
+        />
       ) : tab === "places" ? (
         <PlacesTab />
       ) : (
@@ -155,16 +158,32 @@ function YouTab({
   );
 }
 
-function InterestsTab() {
-  return <InterestPicker {...useSharedInterests()} />;
+/** Signed out, both tabs work, and this says how to keep what is chosen. */
+const signInFor = (signedIn: boolean, tab: "interests" | "activities") =>
+  signedIn ? undefined : { href: signInHref(profileHref(tab)) };
+
+function InterestsTab({ signedIn }: { signedIn: boolean }) {
+  return (
+    <InterestPicker
+      {...useSharedInterests()}
+      signIn={signInFor(signedIn, "interests")}
+    />
+  );
 }
 
-function ActivitiesTab({ onAddInterest }: { onAddInterest: () => void }) {
+function ActivitiesTab({
+  signedIn,
+  onAddInterest,
+}: {
+  signedIn: boolean;
+  onAddInterest: () => void;
+}) {
   return (
     <ActivityPicker
       {...useSharedActivities()}
       interests={useSharedInterests().selected}
       onAddInterest={onAddInterest}
+      signIn={signInFor(signedIn, "activities")}
     />
   );
 }

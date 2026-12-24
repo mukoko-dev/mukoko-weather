@@ -1,8 +1,8 @@
 /**
  * What the rest of the app may know about the person-preferences sync
- * (mukoko-dev/mukoko-weather#484): whether it is running, and which of the
- * device's activities it could not take onto the profile. Two values in module
- * memory and nothing else, in a module of their own so the legacy device-profile
+ * (mukoko-dev/mukoko-weather#484): whether it is running, which of the
+ * device's activities it could not take onto the profile, and a way to ask for
+ * a pass now. Kept in module memory, in a module of their own so the legacy device-profile
  * replication (`rxdb/replication.ts`) can read the first without loading the sync.
  */
 
@@ -21,6 +21,42 @@ export function isPersonSyncActive(): boolean {
 export function setPersonSyncActive(value: boolean): void {
   active = value;
   if (!value) overflow = [];
+}
+
+/** One pass of the running sync: true when the account was read and merged. */
+type Pass = () => Promise<boolean>;
+
+/** How long a page waits for the sync to start before it says it failed. */
+export const SYNC_START_WAIT_MS = 15_000;
+
+let pass: Pass | null = null;
+const waiting = new Set<(run: Pass) => void>();
+
+/** Set by the sync while it runs, null when it stops. */
+export function setPersonSyncPass(run: Pass | null): void {
+  pass = run;
+  if (!run) return;
+  for (const start of waiting) start(run);
+  waiting.clear();
+}
+
+/**
+ * Brings the account's activities to this device now, and says whether that
+ * worked. The sync starts after first paint, so this waits for it.
+ */
+export function syncPersonNow(): Promise<boolean> {
+  if (pass) return pass();
+  return new Promise((resolve) => {
+    const start = (run: Pass) => {
+      clearTimeout(timer);
+      resolve(run());
+    };
+    const timer = setTimeout(() => {
+      waiting.delete(start);
+      resolve(false);
+    }, SYNC_START_WAIT_MS);
+    waiting.add(start);
+  });
 }
 
 /**

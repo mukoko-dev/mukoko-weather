@@ -93,10 +93,11 @@ export function PrivacyContent() {
             storage.
           </p>
           <p className="mt-2">
-            When you are signed in, the activities you choose are also saved on
-            your Mukoko profile, so they are there on your other devices. Remove
-            an activity and it is removed from your profile too. Your saved
-            locations are not saved on your profile.
+            When you are signed in, the interests and activities you choose are
+            saved on your Mukoko profile, so they are there on your other
+            devices and in Mukoko News and Mukoko Events. Remove one and it is
+            removed from your profile too. Your saved locations are not saved on
+            your profile.
           </p>
           <p className="mt-2">
             So that the app can show your weather straight away when you open it

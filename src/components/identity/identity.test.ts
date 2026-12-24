@@ -14,6 +14,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(page.search),
   useRouter: () => ({ push: vi.fn() }),
 }));
+vi.mock("@workos-inc/authkit-nextjs/components", () => ({
+  useAuth: () => ({ user: null, loading: false }),
+}));
 vi.mock("@/app/profile/actions", () => ({ updateProfileAction: vi.fn() }));
 vi.mock("@/lib/use-device-push", () => ({
   useDevicePush: () => ({
@@ -33,7 +36,7 @@ import {
 } from "@/lib/identity-links";
 import { splitFullName } from "@/lib/user-display";
 import { activityList } from "@/lib/use-shared-activities";
-import { SHARED_INTERESTS, knownInterests } from "@/lib/use-shared-interests";
+import { SHARED_INTERESTS } from "@/lib/shared-interests";
 import { inAppHref } from "./IdentityPage";
 import { ProfileView, allowsLine } from "./ProfileView";
 import { SettingsView, deviceRow } from "./SettingsView";
@@ -121,8 +124,14 @@ describe("Profile", () => {
   });
 
   it("opens the tab in the address, and the first one for an unknown tab", () => {
-    expect(profile("tab=interests")).toContain("Fintech &amp; Mobile Money");
-    expect(profile("tab=activities")).toContain("Choose an interest first");
+    // The choices are on this device or on the account, so the browser reads them.
+    expect(profile("tab=interests")).toContain("Loading. Your interests");
+    const activities = profile("tab=activities");
+    expect(activities).toContain("Choose an interest first");
+    expect(activities).toContain("Sign in to keep these");
+    expect(activities).toContain(
+      "/auth/signin?returnTo=%2Fprofile%3Ftab%3Dactivities",
+    );
     expect(profile("tab=places")).toContain("Saved places");
     expect(profile("tab=nonsense")).toContain("Bundu apps");
   });
@@ -199,12 +208,13 @@ describe("the shared interests and activities", () => {
     expect(new Set(SHARED_INTERESTS.map((i) => i.id)).size).toBe(40);
   });
 
-  it("keeps only known interests, in the list's order", () => {
-    expect(knownInterests(["football", "nope", "technology"])).toEqual([
-      "technology",
-      "football",
-    ]);
-    expect(knownInterests("football")).toEqual([]);
+  it("groups activities as News and Events do, with the same names", () => {
+    expect(activityList(ACTIVITIES)).toEqual(
+      SHARED_INTERESTS.filter((i) => i.activities.length > 0).map((i) => ({
+        ...i,
+        activities: expect.arrayContaining(i.activities),
+      })),
+    );
   });
 
   it("hands the picker every activity once, under the interest it belongs to", () => {
@@ -220,7 +230,7 @@ describe("the shared interests and activities", () => {
 
   it("the tabs are Mzizi's pickers, unchanged, and the only pickers in the app", () => {
     const src = read("components/identity/ProfileView.tsx");
-    expect(src).toContain("<InterestPicker {...useSharedInterests()} />");
+    expect(src).toMatch(/<InterestPicker\s+\{\.\.\.useSharedInterests\(\)\}/);
     expect(src).toMatch(
       /<ActivityPicker\s+\{\.\.\.useSharedActivities\(\)\}\s+interests=\{useSharedInterests\(\)\.selected\}/,
     );

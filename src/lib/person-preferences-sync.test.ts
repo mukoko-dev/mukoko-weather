@@ -740,6 +740,31 @@ describe("the controller", () => {
     expect(sched.pending()).toEqual([]);
   });
 
+  it("runs at once when the person asks, and tells them the outcome", async () => {
+    const retry: SyncOutcome = { kind: "retry" };
+    const { sched, run, c } = make([
+      { kind: "synced", overflow: [] },
+      { kind: "stopped", reason: "401" },
+      retry,
+    ]);
+    c.start(3_000);
+    const first = c.now();
+    // Asking twice is one pass, and the waiting one is not needed any more.
+    expect(c.now()).toBe(first);
+    expect((await first).kind).toBe("synced");
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(sched.pending()).toEqual([]);
+    // "Try again" works after an answer that waiting would not change.
+    expect((await c.now()).kind).toBe("stopped");
+    c.localChanged();
+    expect(sched.pending()).toEqual([]);
+    expect((await c.now()).kind).toBe("retry");
+    expect(sched.pending()).toEqual([30_000]);
+    c.stop();
+    expect((await c.now()).kind).toBe("stopped");
+    expect(run).toHaveBeenCalledTimes(3);
+  });
+
   it("folds a burst of changes into one run after the debounce", async () => {
     const { sched, run, c } = make([]);
     c.localChanged();
