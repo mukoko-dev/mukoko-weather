@@ -100,6 +100,13 @@ export function PrivacyContent() {
             your profile.
           </p>
           <p className="mt-2">
+            When you are signed in, you can add a home and a work address to
+            your Mukoko profile. Both are optional, only you can see them, and
+            you can remove them at any time. To know roughly where an address
+            is, we ask OpenStreetMap for its street or suburb, never the house
+            number and never who is asking.
+          </p>
+          <p className="mt-2">
             So that the app can show your weather straight away when you open it
             again, it also keeps a copy of the last forecast it showed on your
             home screen: one place, in your browser&apos;s local storage on this

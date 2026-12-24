@@ -18,6 +18,11 @@ vi.mock("@workos-inc/authkit-nextjs/components", () => ({
   useAuth: () => ({ user: null, loading: false }),
 }));
 vi.mock("@/app/profile/actions", () => ({ updateProfileAction: vi.fn() }));
+vi.mock("@/app/profile/address-actions", () => ({
+  getMyAddressesAction: vi.fn(),
+  saveMyAddressAction: vi.fn(),
+  removeMyAddressAction: vi.fn(),
+}));
 vi.mock("@/lib/use-device-push", () => ({
   useDevicePush: () => ({
     row: { title: "Push", state: "Off", detail: "", status: "x" },
@@ -38,6 +43,7 @@ import { splitFullName } from "@/lib/user-display";
 import { activityList } from "@/lib/use-shared-activities";
 import { SHARED_INTERESTS } from "@/lib/shared-interests";
 import { inAppHref } from "@/hooks/use-in-app-links";
+import { AddressRows } from "./Addresses";
 import { ProfileView, allowsLine } from "./ProfileView";
 import { SettingsView, deviceRow } from "./SettingsView";
 
@@ -141,6 +147,29 @@ describe("Profile", () => {
     expect(out).toContain("Mukoko News");
     expect(out).toContain("You are here");
     expect(out).not.toContain("Bundu Family");
+  });
+
+  it("home and work address: rows for an adult, none for a child or before they are read", () => {
+    const rows = (canSave: boolean) =>
+      renderToStaticMarkup(
+        createElement(AddressRows, {
+          addresses: { home: "Avondale, Harare", work: "", canSave },
+          onOpen: vi.fn(),
+        }),
+      );
+    expect(rows(true)).toContain("Avondale, Harare");
+    expect(rows(true)).toContain("Work address");
+    expect(rows(false)).toBe("");
+    expect(profile("", person)).not.toContain("Home address");
+  });
+
+  it("each address opens by its own link, and asks a visitor to sign in", () => {
+    expect(profile("section=home", person)).toContain(
+      "Loading. Your home address",
+    );
+    const visitor = profile("section=work");
+    expect(visitor).toContain("Work address");
+    expect(visitor).toContain("Then you can add this to your profile");
   });
 
   it("says what a membership allows in words", () => {
