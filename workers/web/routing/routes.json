@@ -129,6 +129,12 @@
       "phase": "3"
     },
     {
+      "pattern": "/api/profile/picks",
+      "next_file": "src/app/api/profile/picks/route.ts",
+      "status": "not_migrated",
+      "phase": "3"
+    },
+    {
       "pattern": "/api/profile/preferences",
       "next_file": "src/app/api/profile/preferences/route.ts",
       "status": "not_migrated",
