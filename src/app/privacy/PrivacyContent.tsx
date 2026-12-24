@@ -93,6 +93,12 @@ export function PrivacyContent() {
             storage.
           </p>
           <p className="mt-2">
+            When you are signed in, the activities you choose are also saved on
+            your Mukoko profile, so they are there on your other devices. Remove
+            an activity and it is removed from your profile too. Your saved
+            locations are not saved on your profile.
+          </p>
+          <p className="mt-2">
             So that the app can show your weather straight away when you open it
             again, it also keeps a copy of the last forecast it showed on your
             home screen: one place, in your browser&apos;s local storage on this

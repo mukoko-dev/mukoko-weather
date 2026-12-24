@@ -1,9 +1,8 @@
 /**
- * With the switches as shipped (off), the route answers 503
- * `preferences_unavailable` to a signed-in person and touches neither the
- * limiter nor storage. Anonymous callers still get 401, so the route does not
- * confirm anything to the signed-out. Nothing here mocks the switches: flipping
- * `PERSON_PREFERENCES_READY` must change this file in the same pull request.
+ * What ships: activities are saved for a signed-in person, saved places are
+ * not, and the signed-out are refused. Nothing here mocks the switches:
+ * changing one must change this file in the same pull request. How the route
+ * answers with a switch off is in `preferences-route.test.ts`.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -48,29 +47,26 @@ beforeEach(() => {
 });
 
 describe("the route as shipped", () => {
-  it("has both switches off", () => {
-    expect(PERSON_PREFERENCES_READY).toBe(false);
+  it("saves activities and not places", () => {
+    expect(PERSON_PREFERENCES_READY).toBe(true);
     expect(PERSON_SAVED_PLACES_READY).toBe(false);
   });
 
-  it("GET is 503 preferences_unavailable and reads nothing", async () => {
+  it("GET reads the signed-in person's own record", async () => {
+    store.read.mockResolvedValue({ activities: [], savedPlaces: [] });
     const res = await GET(get());
-    expect(res.status).toBe(503);
-    expect(((await res.json()) as { code: string }).code).toBe(
-      "preferences_unavailable",
-    );
-    expect(rateLimitMock).not.toHaveBeenCalled();
-    expect(store.read).not.toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect(store.read).toHaveBeenCalledWith("user_1");
   });
 
-  it("PUT is 503 preferences_unavailable and writes nothing", async () => {
-    const res = await PUT(put());
-    expect(res.status).toBe(503);
-    expect(((await res.json()) as { code: string }).code).toBe(
-      "preferences_unavailable",
-    );
-    expect(rateLimitMock).not.toHaveBeenCalled();
-    expect(store.merge).not.toHaveBeenCalled();
+  it("PUT merges into the signed-in person's own record", async () => {
+    store.merge.mockResolvedValue({
+      kind: "ok",
+      stored: { activities: [activity()], savedPlaces: [] },
+    });
+    expect((await PUT(put())).status).toBe(200);
+    expect(store.merge).toHaveBeenCalledTimes(1);
+    expect(store.merge.mock.calls[0][0]).toBe("user_1");
   });
 
   it("is still 401 for the signed-out, and the CSRF guard still comes first", async () => {
