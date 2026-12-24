@@ -15,6 +15,7 @@
  */
 
 import type { Activity } from "./activities";
+import { SHARED_INTERESTS } from "./shared-interests";
 
 export interface Interest {
   id: string;
@@ -126,12 +127,26 @@ export interface InterestGroup<T> extends Interest {
   activities: T[];
 }
 
-/** The activities under their interests; an interest with none is left out. */
+/** Where each activity stands in the list every Mukoko app shares. */
+const SHARED_ORDER: ReadonlyMap<string, number> = new Map(
+  SHARED_INTERESTS.flatMap((i) => i.activities).map((a, n) => [a.id, n]),
+);
+
+const orderOf = (a: { id: string }): number =>
+  SHARED_ORDER.get(a.id) ?? SHARED_ORDER.size;
+
+/**
+ * The activities under their interests; an interest with none is left out.
+ * The order is the shared list's, whatever order they came in, because the
+ * database sends them by name. One the shared list lacks goes last.
+ */
 export function groupByInterest<T extends Pick<Activity, "id" | "category">>(
   activities: readonly T[],
 ): InterestGroup<T>[] {
   return INTERESTS.map((interest) => ({
     ...interest,
-    activities: activities.filter((a) => interestOf(a) === interest.id),
+    activities: activities
+      .filter((a) => interestOf(a) === interest.id)
+      .sort((a, b) => orderOf(a) - orderOf(b)),
   })).filter((group) => group.activities.length > 0);
 }
