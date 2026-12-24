@@ -55,23 +55,18 @@ function isVisible(el: Element | null): el is HTMLElement {
  */
 function focusTargetFor(opener: Element | null): HTMLElement | null {
   // The page itself is no opener: when the control that was focused is
-  // hidden by the time the centre mounts (a menu row whose menu just closed),
+  // hidden by the time the centre mounts,
   // the browser reports the body as focused.
-  if (
-    isVisible(opener) &&
-    opener !== document.body &&
-    !opener.closest("[data-slot='account-menu-panel']")
-  ) {
+  if (isVisible(opener) && opener !== document.body) {
     return opener;
   }
-  // The first one on screen: the bell is in the Quick actions group, on every
-  // page with it; the account menu (the phone bottom bar's last slot) is the
-  // fallback when no bell is drawn.
-  const firstVisible = (selector: string): HTMLElement | null =>
-    [...document.querySelectorAll(selector)].find(isVisible) ?? null;
+  // The profile's Notifications row, when it is on screen.
   return (
-    firstVisible(`[${NOTIFICATIONS_TRIGGER_ATTR}]`) ??
-    firstVisible("[data-slot='account-menu'] summary")
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        `[${NOTIFICATIONS_TRIGGER_ATTR}]`,
+      ),
+    ].find(isVisible) ?? null
   );
 }
 
@@ -206,8 +201,8 @@ function NotificationsPopover({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       onClose();
-      anchorRef.current
-        ?.querySelector<HTMLElement>(`[${NOTIFICATIONS_TRIGGER_ATTR}]`)
+      document
+        .querySelector<HTMLElement>(`[${NOTIFICATIONS_TRIGGER_ATTR}]`)
         ?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown);

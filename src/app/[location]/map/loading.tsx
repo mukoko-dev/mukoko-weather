@@ -7,7 +7,7 @@ export default function MapLoading() {
       {/* The same solid group the map draws, so it is already there (and live)
           while the map loads and does not appear when the map arrives. The
           loader is replaced by the page, never shown beside it. */}
-      <QuickActions tone="solid" placement="float" />
+      <QuickActions />
       <MapSkeleton fill className="rounded-none" />
     </div>
   );

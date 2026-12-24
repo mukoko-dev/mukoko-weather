@@ -150,22 +150,16 @@ function GeneralTab({ signedIn }: { signedIn: boolean }) {
       <p role="status" className="sr-only">
         {installed}
       </p>
-      <SettingsSection title="Account" quiet rows>
-        {signedIn ? (
+      {signedIn && (
+        <SettingsSection title="Account" quiet rows>
           <SettingsLinkRow
             icon={<LogOut />}
             label="Sign out"
             tone="danger"
             href="/auth/signout"
           />
-        ) : (
-          <SettingsLinkRow
-            icon={<User />}
-            label="Sign in"
-            href={signInHref(settingsHref())}
-          />
-        )}
-      </SettingsSection>
+        </SettingsSection>
+      )}
     </>
   );
 }

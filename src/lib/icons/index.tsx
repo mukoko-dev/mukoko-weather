@@ -1,3 +1,5 @@
+// Vendored from the Mzizi registry (`mzizi-icons`, 4.58.0) and only
+// reformatted: change it there, not here.
 import * as React from "react";
 import type { LucideProps } from "lucide-react";
 
@@ -211,6 +213,14 @@ const PanelLeftGlyph = /* @__PURE__ */ glyph(
 const ChevronsUpDownGlyph = /* @__PURE__ */ glyph(
   "chevrons-up-down",
   "M8 9l4-4 4 4M8 15l4 4 4-4",
+);
+const LogInGlyph = /* @__PURE__ */ glyph(
+  "log-in",
+  "M15 4h2a2 2 0 012 2v12a2 2 0 01-2 2h-2M10 8l4 4-4 4M14 12H4",
+);
+const LaptopGlyph = /* @__PURE__ */ glyph(
+  "laptop",
+  "M6 5h12a1.5 1.5 0 011.5 1.5V16h-15V6.5A1.5 1.5 0 016 5zM2.5 19h19",
 );
 const LogOutGlyph = /* @__PURE__ */ glyph(
   "log-out",
@@ -961,6 +971,10 @@ const PhoneOffGlyph = /* @__PURE__ */ glyph(
   "phone-off",
   "M5 4h3.5l1.5 4.5-2.2 1.4a11 11 0 006.3 6.3l1.4-2.2 4.5 1.5V19a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2zM20 4L4 20",
 );
+const VideoOffGlyph = /* @__PURE__ */ glyph(
+  "video-off",
+  "M9.5 6.5h3a3 3 0 0 1 3 3v3M15.5 11l3.9-2.7a1 1 0 0 1 1.6 0.8v5.8a1 1 0 0 1-1.6 0.8L16.8 13.9M5 6.7A3 3 0 0 0 3 9.5v5a3 3 0 0 0 3 3h6.5a3 3 0 0 0 1.9-0.7M4 4l16 16",
+);
 const PinGlyph = /* @__PURE__ */ glyph(
   "pin",
   "M9 3.5h6M10 3.5v5.2L7 12.4a0.8 0.8 0 0 0 0.6 1.3h8.8a0.8 0.8 0 0 0 0.6-1.3L14 8.7V3.5M12 13.7v6.8",
@@ -1073,6 +1087,10 @@ export {
   PanelLeftGlyph as SidebarIcon,
   ChevronsUpDownGlyph as ChevronsUpDown,
   ChevronsUpDownGlyph as ChevronsUpDownIcon,
+  LogInGlyph as LogIn,
+  LogInGlyph as LogInIcon,
+  LaptopGlyph as Laptop,
+  LaptopGlyph as LaptopIcon,
   LogOutGlyph as LogOut,
   LogOutGlyph as LogOutIcon,
   BookGlyph as Book,
@@ -1529,6 +1547,8 @@ export {
   CameraOffGlyph as CameraOffIcon,
   PhoneOffGlyph as PhoneOff,
   PhoneOffGlyph as PhoneOffIcon,
+  VideoOffGlyph as VideoOff,
+  VideoOffGlyph as VideoOffIcon,
   PinGlyph as Pin,
   PinGlyph as PinIcon,
   ArrowDownRightGlyph as ArrowDownRight,

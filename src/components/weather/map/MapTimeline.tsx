@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "@/lib/icons";
 import type { TimelineFrame } from "@/lib/map-layers";
 import { frameStops, type TimelineStop } from "@/lib/map-timeline";
 import { useMziziHarness } from "@/lib/harness";

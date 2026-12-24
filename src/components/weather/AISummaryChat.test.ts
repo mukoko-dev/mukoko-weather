@@ -123,13 +123,13 @@ describe("AISummaryChat — Phase 1D auth gating", () => {
     expect(source).not.toContain("rounded-lg");
   });
 
-  it("uses lucide chevrons (aria-hidden) and no local SVG icon copies", async () => {
+  it("uses the shared chevrons (aria-hidden) and no local SVG icon copies", async () => {
     const fs = await import("fs");
     const source = fs.readFileSync(
       "src/components/weather/AISummaryChat.tsx",
       "utf-8",
     );
-    expect(source).toContain('from "lucide-react"');
+    expect(source).toContain('from "@/lib/icons"');
     expect(source).toContain('<ChevronUp size={16} aria-hidden="true" />');
     expect(source).toContain('<ChevronDown size={16} aria-hidden="true" />');
     expect(source).not.toContain("function ChevronDownIcon");

@@ -180,7 +180,11 @@ describe("a visible Close at the top of every modal", () => {
         /@radix-ui\/react-dialog|\bDialog\b[^}]*} from "radix-ui"/.test(s.src),
       )
       .map((s) => s.file);
-    expect(own).toEqual(["src/components/ui/dialog.tsx"]);
+    // sheet.tsx is Mzizi's sheet (the sidebar's panel), kept as it is published.
+    expect(own.sort()).toEqual([
+      "src/components/ui/dialog.tsx",
+      "src/components/ui/sheet.tsx",
+    ]);
   });
 });
 

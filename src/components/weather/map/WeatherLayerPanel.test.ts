@@ -7,7 +7,7 @@ import { createElement } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { Flame, Layers } from "lucide-react";
+import { Flame, Layers } from "@/lib/icons";
 import {
   MAP_CHIPS,
   AIR_QUALITY_LAYER_ID,
@@ -110,7 +110,7 @@ describe("WeatherLayerPanel — labelled chips", () => {
     expect(MAP_CHIPS[0].id).toBe(AIR_QUALITY_LAYER_ID);
   });
 
-  it("draws the Wildfires chip with the Lucide flame, next to its text label", () => {
+  it("draws the Wildfires chip with the flame, next to its text label", () => {
     expect(CHIP_ICONS[WILDFIRE_LAYER_ID]).toBe(Flame);
     expect(chipIcon("wildfire")).toBe(Flame);
     expect(MAP_CHIPS.find((c) => c.id === WILDFIRE_LAYER_ID)!.label).toBe(

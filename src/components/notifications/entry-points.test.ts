@@ -11,33 +11,18 @@ const read = (file: string) =>
   readFileSync(resolve(__dirname, "../..", file), "utf-8");
 
 describe("entry points", () => {
-  it("the group's bell and the phone menu's row open the same centre", () => {
-    expect(read("components/layout/NotificationsButton.tsx")).toContain(
-      "openNotifications()",
-    );
-    expect(read("components/layout/PhoneMenu.tsx")).toContain(
-      "openNotifications()",
-    );
-  });
-
-  it("every way in opens the one centre the group's bell mounts: nothing else mounts it", () => {
-    // The open state is the store's, so a second mount would open two centres
-    // (or anchor one to an element that is not drawn). Only the bell mounts it.
+  it("one place mounts the centre: nothing else does", () => {
+    // The open state is the store's, so a second mount would open two centres.
     const mounts = [
       "components/layout/Header.tsx",
       "components/layout/AppChrome.tsx",
       "components/layout/QuickActions.tsx",
-      "components/layout/PhoneMenu.tsx",
       "components/layout/MobileNav.tsx",
+      "components/layout/NotificationsMount.tsx",
       "components/identity/ProfileView.tsx",
       "components/identity/SettingsView.tsx",
     ].filter((file) => /<NotificationsCentre\b/.test(read(file)));
-    expect(mounts).toEqual([]);
-    expect(
-      read("components/layout/NotificationsButton.tsx").match(
-        /<NotificationsCentre\b/g,
-      ),
-    ).toHaveLength(1);
+    expect(mounts).toEqual(["components/layout/NotificationsMount.tsx"]);
   });
 
   it("the profile has a Notifications row that opens the same centre", () => {

@@ -1,3 +1,5 @@
+// Vendored from the Mzizi registry (`mzizi-profile-parts`, 4.58.0) and only
+// reformatted: change it there, not here.
 "use client";
 
 import * as React from "react";
@@ -7,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import {
   ProfilePhoto,
   SaveStatus,
+  SignInButton,
   useSaveProgress,
+  type ProfileSignIn,
 } from "@/components/ui/mzizi-profile-card";
 import {
   Camera,
@@ -18,6 +22,8 @@ import {
   type LucideIcon,
 } from "@/lib/icons";
 import { activityGroups } from "@/lib/mzizi-identity";
+
+export type { ProfileSignIn };
 
 /* ═══════════════════════════════════════════════════════════════
    MZIZI PROFILE PARTS: what goes inside the profile and settings tabs.
@@ -310,28 +316,12 @@ function Chips({
   );
 }
 
-export interface ProfileSignIn {
-  /** Where "Sign in" goes. Give this or `onSignIn`. */
-  href?: string;
-  onSignIn?: () => void;
-  /** The line before the button. Keep the default, so that every app says the same. */
-  text?: string;
-}
-
 /** For someone who is signed out: their choices work, and this says how to keep them. */
 function SignInLine({ href, onSignIn, text }: ProfileSignIn) {
   return (
     <div data-slot="profile-sign-in">
       <p>{text ?? "Sign in to keep these in News, Events and Weather"}</p>
-      {href !== undefined ? (
-        <Button asChild variant="outline">
-          <a href={href}>Sign in</a>
-        </Button>
-      ) : (
-        <Button type="button" variant="outline" onClick={onSignIn}>
-          Sign in
-        </Button>
-      )}
+      <SignInButton href={href} onSignIn={onSignIn} variant="outline" />
     </div>
   );
 }

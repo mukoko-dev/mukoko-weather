@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp } from "@/lib/icons";
 import { SparklesIcon } from "@/lib/weather-icons";
 import { ChatComposer } from "@/components/ui/chat-composer";
 import { SafeMarkdown } from "@/components/ui/safe-markdown";

@@ -189,32 +189,6 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(render()).not.toContain("min-h-[calc(2*");
   });
 
-  it("draws the mukoko mark alone in the top row on phones: no breadcrumb, no words, before the place's name", () => {
-    const html = render(
-      {},
-      {
-        breadcrumb: createElement(
-          "nav",
-          { "aria-label": "Breadcrumb" },
-          "Home / Harare",
-        ),
-      },
-    );
-    const sky = skyOf(html);
-    const mark = sky.indexOf(
-      'aria-label="mukoko weather — return to home page"',
-    );
-    expect(mark).toBeGreaterThan(-1);
-    expect(mark).toBeLessThan(sky.indexOf('id="current-conditions-heading"'));
-    // A row for phones only (the site header carries the mark from `sm`), as
-    // tall as the group's controls; the trail is not in it.
-    expect(sky).toContain("sm:hidden");
-    expect(sky).not.toContain("Home / Harare");
-    // The group floats at the top right, mounted once by the layout: the row
-    // no longer reserves room beside it, because nothing is drawn beside it.
-    expect(html).not.toContain("pr-[var(--hadeda-reserve)]");
-  });
-
   it("puts the breadcrumb under the data card, after the sky", () => {
     const html = render(
       {},

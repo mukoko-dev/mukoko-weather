@@ -7,7 +7,7 @@ import {
   Store,
   Volleyball,
   Wheat,
-} from "lucide-react";
+} from "@/lib/icons";
 import { ICON_REGISTRY, SunIcon } from "@/lib/weather-icons";
 
 interface IconProps {

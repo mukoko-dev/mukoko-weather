@@ -6,48 +6,28 @@
  * the same in every Mukoko app; this file only passes this app's values in.
  */
 
-import { useState, type MouseEvent, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
 import { MziziProfileCard } from "@/components/ui/mzizi-profile-card";
 import {
   MziziProfileTabs,
   type ProfileOpenSection,
   type ProfileTab,
 } from "@/components/ui/mzizi-profile-tabs";
+import { useInAppLinks } from "@/hooks/use-in-app-links";
 import { updateProfileAction } from "@/app/profile/actions";
-import { profileHref, settingsHref } from "@/lib/identity-links";
+import {
+  profileHref,
+  settingsHref,
+  signInHref,
+  type ProfileTabId,
+  type SettingsTabId,
+} from "@/lib/identity-links";
 import { isValidImageUrl } from "@/lib/user-display";
 
 export interface IdentityPerson {
   name: string;
   email: string | null;
   pictureUrl: string | null;
-}
-
-/**
- * Mzizi's rows and buttons are plain links. Inside the app a plain press on
- * one is a page change without a reload; a new tab, a download, sign-in and
- * other sites stay the browser's own business.
- */
-export function inAppHref(event: {
-  target: EventTarget | null;
-  button: number;
-  metaKey: boolean;
-  ctrlKey: boolean;
-  shiftKey: boolean;
-  altKey: boolean;
-  defaultPrevented: boolean;
-}): string | null {
-  if (event.defaultPrevented || event.button !== 0) return null;
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-    return null;
-  }
-  const link = (event.target as Element | null)?.closest?.("a[href]");
-  const href = link?.getAttribute("href");
-  if (!link || !href?.startsWith("/") || href.startsWith("//")) return null;
-  if (link.hasAttribute("target") || link.hasAttribute("download")) return null;
-  if (href.startsWith("/auth/") || href.startsWith("/api/")) return null;
-  return href;
 }
 
 export function IdentityPage({
@@ -70,7 +50,7 @@ export function IdentityPage({
   columns?: boolean;
   children: ReactNode;
 }) {
-  const router = useRouter();
+  const onClick = useInAppLinks();
   // The page was drawn with the old name; show what was just saved.
   const [savedName, setSavedName] = useState<string>();
 
@@ -80,25 +60,28 @@ export function IdentityPage({
     setSavedName(name);
   };
 
-  const onClick = (event: MouseEvent) => {
-    const href = inAppHref(event);
-    if (!href) return;
-    event.preventDefault();
-    router.push(href);
-  };
-
   return (
     <div onClick={onClick} className="flex min-w-0 flex-col gap-2">
       <MziziProfileCard
         view={view}
-        name={person ? (savedName ?? person.name) : "Guest"}
+        name={person ? (savedName ?? person.name) : undefined}
         photo={
           person && isValidImageUrl(person.pictureUrl)
             ? (person.pictureUrl ?? undefined)
             : undefined
         }
-        detail={person ? undefined : "You are not signed in"}
         email={person?.email ?? undefined}
+        signIn={
+          person
+            ? undefined
+            : {
+                href: signInHref(
+                  view === "profile"
+                    ? profileHref(activeTab as ProfileTabId)
+                    : settingsHref(activeTab as SettingsTabId),
+                ),
+              }
+        }
         switchHref={view === "profile" ? settingsHref() : profileHref()}
         onNameSave={person ? saveName : undefined}
         nameSavedText="Saved. Every Mukoko app shows this name."

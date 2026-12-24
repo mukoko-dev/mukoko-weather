@@ -227,9 +227,9 @@ describe("focus on the sky (WCAG 1.4.11, 3:1)", () => {
     }
   });
 
-  it("points --focus-ring at the sky foreground for the unscrolled header's brand mark and desktop links", () => {
+  it("points --focus-ring at the sky foreground for the unscrolled header", () => {
     const sel =
-      "body:has([data-sky-hero]) [data-site-header]:not([data-scrolled]) [data-header-ink]";
+      'body:has([data-sky-hero]) [data-slot="mzizi-header"]:not([data-scrolled])';
     expect(declsFor(sel)).toMatch(/--focus-ring:\s*var\(--sky-fg\)\s*;/);
   });
 
@@ -242,7 +242,7 @@ describe("focus on the sky (WCAG 1.4.11, 3:1)", () => {
     expect(declsFor("[data-site-header]")).not.toContain("--focus-ring");
   });
 
-  it("draws the Quick actions group's ring in the group's own colour: the sky foreground while clear over the sky, the on-primary foreground on the brand pill", () => {
+  it("draws the Quick actions group's ring in the group's own colour, the on-primary foreground on the brand pill", () => {
     // The group is not inside the hero, so it takes no sky scope: its
     // controls (.bee) read --hadeda-ring, which the group sets per look.
     expect(declsFor("[data-sky-hero] .hadeda")).toBe("");
@@ -260,7 +260,6 @@ describe("focus on the sky (WCAG 1.4.11, 3:1)", () => {
     expect(group.slice(0, group.indexOf("}"))).toContain(
       "--hadeda-ring: var(--color-primary-foreground)",
     );
-    expect(css).toMatch(/--hadeda-ring:\s*var\(--sky-fg\)\s*;/);
   });
 
   it("has no .kestrel-round left: Share is a .bee in the group", () => {

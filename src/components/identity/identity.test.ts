@@ -37,7 +37,7 @@ import {
 import { splitFullName } from "@/lib/user-display";
 import { activityList } from "@/lib/use-shared-activities";
 import { SHARED_INTERESTS } from "@/lib/shared-interests";
-import { inAppHref } from "./IdentityPage";
+import { inAppHref } from "@/hooks/use-in-app-links";
 import { ProfileView, allowsLine } from "./ProfileView";
 import { SettingsView, deviceRow } from "./SettingsView";
 
@@ -294,7 +294,7 @@ describe("My Weather is gone", () => {
   it("no control opens it and nothing names it", () => {
     for (const file of [
       "components/layout/Header.tsx",
-      "components/layout/PhoneMenu.tsx",
+      "components/layout/SiteSidebar.tsx",
       "components/weather/HeroDataCard.tsx",
       "components/weather/ActivityInvite.tsx",
       "app/help/FAQ.tsx",

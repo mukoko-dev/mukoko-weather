@@ -7,7 +7,7 @@ import {
   Snowflake,
   Waves,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import type { Alert, AlertKind } from "@/lib/alerts";
 import { ALERTS_INTRO, emptyAlertsCopy } from "@/lib/alerts";
 import type { AlertSnapshot } from "@/lib/alerts-watch";

@@ -188,7 +188,7 @@ describe('CurrentConditions — open sky (the owner-approved "open sky with a da
   });
 });
 
-describe("CurrentConditions — top row (the mark; the Quick actions group is the layout's)", () => {
+describe("CurrentConditions — slots (the mark and the buttons are the header's)", () => {
   it("takes the alerts, the sources and the breadcrumb as slots", () => {
     expect(source).toContain("notices?: ReactNode");
     expect(source).toContain("sources?: ReactNode");
@@ -198,60 +198,27 @@ describe("CurrentConditions — top row (the mark; the Quick actions group is th
     expect(source).toContain("{breadcrumb}");
   });
 
-  it("draws the mukoko mark alone in a 45px top row on phones: no words, a full touch target, a client-side link home", () => {
-    expect(source).toContain(
-      'import { MukokoLogo } from "@/components/brand/MukokoLogo"',
-    );
-    expect(source).toContain('<MukokoLogo wordmarkClassName="hidden" />');
-    expect(source).toContain(
-      "flex min-h-[var(--touch-target-min)] items-center justify-between gap-3 pt-1 sm:hidden",
-    );
-    expect(source).toContain('href="/"');
-    expect(source).toContain("prefetch={false}");
-    expect(source).toContain(
-      "min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)]",
-    );
-    // From `sm` the site header carries the mark: the row is not drawn.
-    expect(source).toContain("sm:hidden");
-  });
-
-  it("draws no group of its own: Share, Notifications and Locations are the layout's, one mount for every page", () => {
+  it("draws no mark and no buttons of its own: they are the header's", () => {
     expect(source).not.toContain('className="hadeda');
     expect(source).not.toContain("<ShareControl");
-    expect(source).not.toContain("<LocationsLink");
-    expect(source).not.toContain("<NotificationsButton");
+    expect(source).not.toContain("<MukokoLogo");
     expect(source).not.toContain("kestrel-round");
-    expect(source).not.toContain("PhoneMenu");
-    expect(source).not.toContain("<AccountMenu");
   });
 
-  it("puts the alerts under the top row and above the identity stack, never above the row the group floats over", () => {
-    const row = source.indexOf("sm:hidden");
-    const notices = source.indexOf("{notices}");
-    const eyebrow = source.indexOf("ref={contentRef}");
-    expect(row).toBeGreaterThan(-1);
-    expect(notices).toBeGreaterThan(row);
-    expect(notices).toBeLessThan(eyebrow);
-    // Nothing (no gap) without an alert.
+  it("puts the alerts first, above the identity stack, with no gap without one", () => {
+    expect(source.indexOf("{notices}")).toBeLessThan(
+      source.indexOf('id="current-conditions-heading"'),
+    );
     expect(source).toContain("{notices && <div");
   });
 
-  it("registers its first line of content (the eyebrow) and its place as the sky hero, for the group's tone and its Share", () => {
+  it("registers its place as the sky hero, for the header's Share", () => {
     expect(source).toContain(
       'import { useRegisterSkyHero } from "@/lib/sky-hero"',
     );
     expect(source).toContain(
-      "useRegisterSkyHero(contentRef, { name: locationName, slug })",
+      "useRegisterSkyHero({ name: locationName, slug })",
     );
-    expect(source).toContain("ref={contentRef}");
-    // The eyebrow is the first line of the stack after the top row and the
-    // alerts; the block's own padding above it is bare sky, so the block is
-    // not the target.
-    expect(source.indexOf("ref={contentRef}")).toBeGreaterThan(
-      source.indexOf("{notices}"),
-    );
-    expect(source).toContain("useRef<HTMLParagraphElement>(null)");
-    expect(source).not.toMatch(/<div\s+ref=\{contentRef\}/);
   });
 
   it("puts the sources and then the breadcrumb under the data card, after the identity stack", () => {
