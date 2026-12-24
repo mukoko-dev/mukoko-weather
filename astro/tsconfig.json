@@ -14,6 +14,10 @@
       "@/lib/store": ["./src/shims/store.ts"],
       "@/lib/analytics": ["./src/shims/analytics.ts"],
       "@/components/layout/ProfileSlot": ["./src/shims/ProfileSlot.tsx"],
+      // One copy of React's types: ../src would otherwise find the ones in
+      // ../node_modules, which TypeScript holds to be different types.
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
       "@/*": ["../src/*"],
       "~/*": ["./src/*"]
     }
