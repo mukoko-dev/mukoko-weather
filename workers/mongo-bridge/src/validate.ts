@@ -48,7 +48,7 @@ export const NEVER_VERIFIED_REPORT_TYPES = ["wildfire"] as const;
 
 export const SEVERITIES = ["mild", "moderate", "severe"] as const;
 
-export const MAX_ACTIVITIES = 30;
+export const MAX_ACTIVITIES = 60;
 export const MAX_SAVED_LOCATIONS = 10;
 export const MAX_DESCRIPTION = 300;
 export const MAX_LOCATION_NAME = 120;

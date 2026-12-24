@@ -493,7 +493,7 @@ pub fn limit_refusal(decision: Decision, what: Limited) -> Option<Refusal> {
 // Device profiles
 // ---------------------------------------------------------------------------
 
-pub const MAX_ACTIVITIES: usize = 30;
+pub const MAX_ACTIVITIES: usize = 60;
 pub const MAX_SAVED_LOCATIONS: usize = 10;
 
 /// Every forecast model id a device may store (the blend members, the map's

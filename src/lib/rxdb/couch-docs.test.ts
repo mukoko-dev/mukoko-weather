@@ -1139,16 +1139,28 @@ describe("documents -> state", () => {
       expect(isKnownActivityId(42)).toBe(false);
     });
 
-    describe("the device profile holds at most 30", () => {
+    describe("the device profile holds at most 60", () => {
       it("is the Worker's limit and the app's own", () => {
         expect(
           read("workers", "crates", "weather-core", "src", "community.rs"),
-        ).toMatch(/pub const MAX_ACTIVITIES: usize = 30;/);
+        ).toMatch(/pub const MAX_ACTIVITIES: usize = 60;/);
         expect(read("src", "lib", "platform-devices.ts")).toMatch(
-          /const MAX_ACTIVITIES = 30;/,
+          /const MAX_ACTIVITIES = 60;/,
         );
-        expect(MAX_SYNCED_ACTIVITIES).toBe(30);
+        expect(MAX_SYNCED_ACTIVITIES).toBe(60);
       });
+
+      it("has room for every activity there is", () => {
+        expect(known.length).toBeLessThanOrEqual(MAX_SYNCED_ACTIVITIES);
+        const patch = patchFromDocs(
+          known.map((id) => act(id)),
+          state(),
+        );
+        expect(patch.selectedActivities).toHaveLength(known.length);
+      });
+
+      // The rules at the limit, with one small enough to reach.
+      const LIMIT = 30;
 
       it("keeps the person's own activities first and takes the oldest remote ones up to the cap", () => {
         const mine = known.slice(0, 10);
@@ -1156,8 +1168,10 @@ describe("documents -> state", () => {
         const patch = patchFromDocs(
           [...mine, ...remote].map((id, i) => act(id, T0 + i * 1000)),
           state({ selectedActivities: mine }),
+          new Set(),
+          LIMIT,
         );
-        expect(patch.selectedActivities).toHaveLength(MAX_SYNCED_ACTIVITIES);
+        expect(patch.selectedActivities).toHaveLength(LIMIT);
         expect(patch.selectedActivities?.slice(0, 10)).toEqual(mine);
         expect(patch.selectedActivities?.slice(10)).toEqual(
           remote.slice(0, 20),
@@ -1169,31 +1183,37 @@ describe("documents -> state", () => {
         const a = patchFromDocs(
           ids.map((id) => act(id, T0)),
           state(),
+          new Set(),
+          LIMIT,
         );
         const b = patchFromDocs(
           [...ids].reverse().map((id) => act(id, T0)),
           state(),
+          new Set(),
+          LIMIT,
         );
-        expect(a.selectedActivities).toHaveLength(MAX_SYNCED_ACTIVITIES);
+        expect(a.selectedActivities).toHaveLength(LIMIT);
         expect(a.selectedActivities).toEqual(b.selectedActivities);
-        expect(a.selectedActivities).toEqual(
-          [...ids].sort().slice(0, MAX_SYNCED_ACTIVITIES),
-        );
+        expect(a.selectedActivities).toEqual([...ids].sort().slice(0, LIMIT));
       });
 
       it("a device already at the cap takes nothing more, and one over it loses nothing", () => {
-        const full = known.slice(0, MAX_SYNCED_ACTIVITIES);
+        const full = known.slice(0, LIMIT);
         expect(
           patchFromDocs(
             [...full, known[40]].map((id) => act(id)),
             state({ selectedActivities: full }),
+            new Set(),
+            LIMIT,
           ),
         ).toEqual({});
-        const over = known.slice(0, MAX_SYNCED_ACTIVITIES + 5);
+        const over = known.slice(0, LIMIT + 5);
         expect(
           patchFromDocs(
             over.map((id) => act(id)),
             state({ selectedActivities: over }),
+            new Set(),
+            LIMIT,
           ),
         ).toEqual({});
       });
