@@ -722,10 +722,40 @@ pub fn open_meteo_meta(payload: &Value) -> Value {
     })
 }
 
+/// NASA POWER rain, in mm a day, from which the day is not taken on its word.
+///
+/// POWER answered 21 to 417 mm a day for two weeks in Singapore where ERA5 had
+/// 1 to 33 mm. A stored day is insert-only, so a wrong one would stay.
+pub const NASA_SUSPECT_RAIN_MM: f64 = 100.0;
+
+/// Drop the NASA POWER days whose rain is suspect, and the day on either side
+/// of each: in a bad stretch the smaller values between the peaks are wrong too.
+///
+/// A dropped day is not lost. It stays missing, so the next provider in the
+/// chain is asked for it, and nothing is stored when none has it. A real storm
+/// is therefore still recorded, from ERA5.
+pub fn drop_suspect_rain(days: Vec<Day>) -> Vec<Day> {
+    let date = |d: &Day| d.get("date").and_then(Value::as_str).and_then(parse_date);
+    let suspect: BTreeSet<NaiveDate> = days
+        .iter()
+        .filter(|d| {
+            d.get("precipitation_sum")
+                .and_then(Value::as_f64)
+                .is_some_and(|mm| mm >= NASA_SUSPECT_RAIN_MM)
+        })
+        .filter_map(date)
+        .flat_map(|d| [d.pred_opt(), Some(d), d.succ_opt()])
+        .flatten()
+        .collect();
+    days.into_iter()
+        .filter(|d| date(d).is_none_or(|x| !suspect.contains(&x)))
+        .collect()
+}
+
 /// Parse a provider's raw payload into canonical days.
 pub fn parse_provider(id: &str, payload: &Value) -> Vec<Day> {
     match id {
-        SOURCE_NASA_POWER => parse_nasa_power(payload, None),
+        SOURCE_NASA_POWER => drop_suspect_rain(parse_nasa_power(payload, None)),
         SOURCE_OPEN_METEO_ARCHIVE => parse_open_meteo_daily(payload),
         _ => Vec::new(),
     }
@@ -1286,6 +1316,55 @@ mod tests {
         assert_eq!(days[2]["wind_direction_10m_dominant"], json!(360.0));
         assert!(days[3].get("wind_direction_10m_dominant").is_none());
         assert!(days[0].get("sunrise").is_none());
+    }
+
+    #[test]
+    fn nasa_power_days_with_suspect_rain_are_left_to_the_next_provider() {
+        // What POWER answered for Sembawang, Singapore, with ordinary days around it.
+        let rain = json!({
+            "20260917": 4.2, "20260918": 12.0,
+            "20260920": 133.24, "20260921": 21.63, "20260922": 70.15, "20260923": 138.95,
+            "20260924": 143.96, "20260925": 212.42, "20260926": 305.48, "20260927": 377.67,
+            "20260928": 229.7, "20260929": 273.68, "20260930": 417.42, "20261001": 191.29,
+            "20261002": 272.33, "20261003": 242.5, "20261004": 310.53,
+            "20261005": 1.84, "20261006": 0.17,
+        });
+        let same = |v: f64| -> Value {
+            rain.as_object()
+                .unwrap()
+                .keys()
+                .map(|k| (k.clone(), json!(v)))
+                .collect::<serde_json::Map<_, _>>()
+                .into()
+        };
+        let payload = json!({"properties": {"parameter": {
+            "T2M_MAX": same(31.0), "T2M_MIN": same(26.0), "PRECTOTCORR": rain,
+        }}});
+        let kept = |days: Vec<Day>| -> Vec<String> {
+            days.iter()
+                .filter_map(|d| d["date"].as_str().map(str::to_owned))
+                .collect()
+        };
+        // The 15 bad days go, and Oct 5 with them, as the neighbour of one.
+        assert_eq!(
+            kept(parse_provider(SOURCE_NASA_POWER, &payload)),
+            ["2026-09-17", "2026-09-18", "2026-10-06"]
+        );
+
+        // Heavy but believable rain is kept, and so is a day without a figure.
+        let days = json!([
+            {"date": "2026-11-08", "precipitation_sum": 99.99},
+            {"date": "2026-11-09"},
+        ]);
+        let days: Vec<Day> = serde_json::from_value(days).unwrap();
+        assert_eq!(drop_suspect_rain(days.clone()), days);
+
+        // ERA5 is the check on POWER, so its own figures are never dropped.
+        let era5 = json!({"daily": {
+            "time": ["2026-09-20"], "temperature_2m_max": [31.0],
+            "temperature_2m_min": [26.0], "precipitation_sum": [180.0],
+        }});
+        assert_eq!(parse_provider(SOURCE_OPEN_METEO_ARCHIVE, &era5).len(), 1);
     }
 
     #[test]
