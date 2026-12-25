@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { X } from "@/lib/icons";
 
 import { cn } from "@/lib/utils";
 import { setRef } from "@/lib/node-ref";
@@ -59,7 +59,7 @@ interface DialogContentProps extends React.ComponentProps<
   heading?: React.ReactNode;
   /** Classes for the pinned title (a label style, say). */
   headingClassName?: string;
-  /** Controls between the title and Close, such as My Weather's Apply. */
+  /** Controls between the title and Close, such as an Apply button. */
   actions?: React.ReactNode;
 }
 

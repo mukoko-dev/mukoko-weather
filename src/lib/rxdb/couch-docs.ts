@@ -298,8 +298,11 @@ export function isKnownActivityId(v: unknown): v is string {
  * `weather_core::community`, and `platform-devices.ts`). Activities that
  * arrive from other devices are taken only up to this many; what the person
  * already holds here is never dropped to make room.
+ *
+ * It is above the number of activities there are, so nobody's list is cut
+ * short: News and Events save to the same list and have no limit of their own.
  */
-export const MAX_SYNCED_ACTIVITIES = 30;
+export const MAX_SYNCED_ACTIVITIES = 60;
 
 /** True for a deleted document: RxDB's `_deleted` or CouchDB's. */
 function isDeleted(doc: { _deleted?: boolean }): boolean {
@@ -532,6 +535,7 @@ export function patchFromDocs(
   docs: readonly UserDocType[],
   current: SyncableState,
   deletedIds: ReadonlySet<string> = new Set(),
+  maxActivities: number = MAX_SYNCED_ACTIVITIES,
 ): SyncedPatch {
   // Ours by id, and written against a model version this client reads.
   const live = docs.filter(
@@ -585,7 +589,7 @@ export function patchFromDocs(
       wanted.has(id) ||
       !deletedIds.has(activityDocId(id)),
   );
-  const room = Math.max(0, MAX_SYNCED_ACTIVITIES - kept.length);
+  const room = Math.max(0, maxActivities - kept.length);
   const next = [
     ...kept,
     ...fromDocs.filter((id) => !held.has(id)).slice(0, room),

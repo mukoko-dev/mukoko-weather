@@ -429,14 +429,16 @@ describe("no brand mineral in a weather data encoding (whole of src)", () => {
    */
   const CHROME = "UI chrome (not a weather value)";
   const ALLOWLIST: Record<string, string> = {
+    "app/layout.tsx": `${CHROME}: the mineral strip`,
+    "components/ui/mzizi-header.tsx": `${CHROME}: Mzizi's header`,
+    "components/ui/mzizi-sidebar.tsx": `${CHROME}: Mzizi's sidebar`,
+    "components/ui/site-mineral-strip.tsx": `${CHROME}: the mineral strip`,
     "app/api/og/route.tsx": "OG image: documented hex exception (Satori)",
     "app/aviation/AviationPlanner.tsx": `${CHROME}: warning text`,
     "app/history/HistoryDashboard.tsx":
       "activity suitability rating colours (a rating, not a physical scale)",
     "app/shamwari/ShamwariPageClient.tsx": CHROME,
     "app/status/StatusDashboard.tsx": "service status, not weather",
-    "components/profile/GroupedRow.tsx": CHROME,
-    "components/profile/ProfileIdentity.tsx": CHROME,
     "components/releases/ReleaseEntry.tsx": CHROME,
     "components/ui/alert.tsx": `${CHROME}: alert variants`,
     "components/ui/inline-error.tsx": `${CHROME}: error tone`,
@@ -457,7 +459,6 @@ describe("no brand mineral in a weather data encoding (whole of src)", () => {
     "components/weather/LocationWeatherCard.tsx": "destructive menu item text",
     "components/weather/MetricCard.tsx":
       "generic gauge keeps its severity stroke ramp for non-scale callers (wx strokes are handled first and solid)",
-    "components/weather/MyWeatherModal.tsx": CHROME,
     "components/weather/ShamwariCTA.tsx": CHROME,
     "components/weather/ShamwariSignInCTA.tsx": CHROME,
     "components/weather/charts/DaylightChart.tsx":

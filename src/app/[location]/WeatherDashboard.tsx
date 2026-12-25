@@ -206,7 +206,7 @@ export function WeatherDashboard({
   isCurrentLocation = false,
   device = null,
 }: WeatherDashboardProps) {
-  // A user-picked forecast model (My Weather → Settings) becomes the
+  // A user-picked forecast model (Settings → General) becomes the
   // baseline the whole dashboard renders (issue #246). Null = the server
   // seed, which is the Africa-weighted multi-model blend.
   //
@@ -506,8 +506,8 @@ export function WeatherDashboard({
         <li aria-hidden="true" className="shrink-0">
           /
         </li>
-        {/* Country — always shown */}
-        {countryName && (
+        {/* Country — skip only if identical to location name (Singapore) */}
+        {countryName && countryName !== location.name && (
           <>
             <li className="min-w-0 shrink-[3] truncate">
               <span>{countryName}</span>
@@ -517,17 +517,20 @@ export function WeatherDashboard({
             </li>
           </>
         )}
-        {/* Province — skip only if identical to location name */}
-        {location.province && location.province !== location.name && (
-          <>
-            <li className="min-w-0 shrink-[3] truncate">
-              <span>{location.province}</span>
-            </li>
-            <li aria-hidden="true" className="shrink-0">
-              /
-            </li>
-          </>
-        )}
+        {/* Province — skip if identical to location name, or if the place is
+            its own country: "Central Region / Singapore" reads upside down */}
+        {location.province &&
+          location.province !== location.name &&
+          countryName !== location.name && (
+            <>
+              <li className="min-w-0 shrink-[3] truncate">
+                <span>{location.province}</span>
+              </li>
+              <li aria-hidden="true" className="shrink-0">
+                /
+              </li>
+            </>
+          )}
         <li aria-current="page" className="min-w-0 truncate">
           <span>{location.name}</span>
         </li>
@@ -543,7 +546,7 @@ export function WeatherDashboard({
   //    trademark, legal link and the notice that its data was modified); nothing
   //    for the blend or an Open-Meteo model.
   // (The licence notice for observations the server used in `current`, NEA in
-  // Singapore, is an information banner with the alerts, below.)
+  // Singapore, is an information banner of its own, below.)
   const hasSources = Boolean(device || (modelBaseline && modelIsExternal));
   const sources = hasSources ? (
     <>
@@ -563,13 +566,9 @@ export function WeatherDashboard({
   ) : null;
 
   // Banners a person can close, drawn under the hero's top row: the weather
-  // being unavailable, the frost warning, and the data source notice (NEA in
-  // Singapore, when the server used its observations).
-  // (Read inline, with no helper call or const: that made the React Compiler
-  // skip this component. The banner itself draws nothing for a source with no
-  // credit due.)
+  // being unavailable and the frost warning.
   const notices =
-    banner.show || frostAlert || weather.current_overlay?.source ? (
+    banner.show || frostAlert ? (
       <>
         {banner.show && (
           <WeatherUnavailableBanner
@@ -579,14 +578,18 @@ export function WeatherDashboard({
           />
         )}
         {frostAlert && <FrostAlertBanner alert={frostAlert} className="" />}
-        {weather.current_overlay?.source && (
-          <DataSourceBanner
-            source={weather.current_overlay.source}
-            className=""
-          />
-        )}
       </>
     ) : null;
+
+  // The data source notice (NEA in Singapore, when the server used its
+  // observations), a banner a person can close, under the data card: it says
+  // where the numbers come from, so the numbers come first.
+  // (Read inline, with no helper call or const: that made the React Compiler
+  // skip this component. The banner itself draws nothing for a source with no
+  // credit due.)
+  const dataNotice = weather.current_overlay?.source ? (
+    <DataSourceBanner source={weather.current_overlay.source} className="" />
+  ) : null;
 
   return (
     <>
@@ -730,6 +733,7 @@ export function WeatherDashboard({
                                   isCurrentLocation={isCurrentLocation}
                                   notices={notices}
                                   sources={sources}
+                                  dataNotice={dataNotice}
                                   breadcrumb={breadcrumb}
                                 />
                               </ChartErrorBoundary>
@@ -1035,7 +1039,7 @@ export function WeatherDashboard({
                       About {location.name}
                     </h2>
                     <dl className="mt-[var(--space-stack)] space-y-2 text-base">
-                      {countryName && (
+                      {countryName && countryName !== location.name && (
                         <InfoRow label="Country" value={countryName} />
                       )}
                       <InfoRow label="Province" value={location.province} />

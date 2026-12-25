@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CloudOff } from "lucide-react";
+import { CloudOff } from "@/lib/icons";
 import { DeviceSnapshot } from "@/components/weather/DeviceSnapshot";
 import { LAST_HOME_PLACE_KEY } from "@/lib/last-location";
 import { recallPlace } from "@/lib/rxdb/weather-places";

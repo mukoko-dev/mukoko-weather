@@ -121,12 +121,12 @@ describe("locations list — client", () => {
     expect(searchSource).toContain("Search for a city or airport");
   });
 
-  it("offers Edit list, Units, Explore, History and Aviation from the ⋯ menu", () => {
+  it("offers Edit list, Settings, Explore, History and Aviation from the ⋯ menu", () => {
     expect(menuSource).toContain(
-      'aria-label="More: edit list, units, Explore, History, Aviation"',
+      'aria-label="More: edit list, settings, Explore, History, Aviation"',
     );
     expect(menuSource).toContain("Edit list");
-    expect(menuSource).toContain('openMyWeather("settings")');
+    expect(menuSource).toContain("href={settingsHref()}");
     // Destinations come from lib/nav-destinations (one list for every surface).
     expect(menuSource).toContain('["explore", "history", "aviation"]');
     expect(menuSource).toContain("navDestination(");

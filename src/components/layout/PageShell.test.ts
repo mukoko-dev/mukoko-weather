@@ -49,6 +49,7 @@ describe("every ordinary page route has a loader and an error boundary", () => {
   const routes = [
     "history",
     "profile",
+    "settings",
     "status",
     "locations",
     "releases",

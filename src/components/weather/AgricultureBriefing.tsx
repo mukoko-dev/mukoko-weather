@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useAppStore } from "@/lib/store";
+import Link from "next/link";
+import { profileHref } from "@/lib/identity-links";
 import { SafeMarkdown } from "@/components/ui/safe-markdown";
 import { SkeletonLines } from "@/components/ui/skeleton";
 
@@ -33,7 +34,6 @@ type Result =
   | { key: string; ok: false };
 
 export function AgricultureBriefing({ location, crops, user, enabled }: Props) {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
   const { slug, name, country, elevation, lat, lon } = location;
   const body = useMemo(
     () =>
@@ -81,13 +81,13 @@ export function AgricultureBriefing({ location, crops, user, enabled }: Props) {
         </h2>
         <p className="gazelle mt-3">
           Tell us what you farm and Shamwari will write a briefing for {name}.{" "}
-          <button
-            type="button"
-            onClick={() => openMyWeather("activities")}
+          <Link
+            href={profileHref("activities")}
+            prefetch={false}
             className="sunbird dik-dik"
           >
             Pick your crops
-          </button>
+          </Link>
         </p>
       </section>
     );

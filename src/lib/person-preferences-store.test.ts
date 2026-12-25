@@ -143,6 +143,12 @@ const storeOver = (col: FakePersons) => createIdentityPersonsStore(() => col);
 
 // --- read -----------------------------------------------------------------------
 
+/** More ids than one person can keep: the app's own, then made-up ones. */
+const IDS = [
+  ...ACTIVITIES.map((a) => a.id),
+  ...Array.from({ length: MAX_PERSON_ACTIVITIES }, (_, i) => `activity-${i}`),
+];
+
 describe("read", () => {
   it("is null when the person has no active record", async () => {
     expect(await storeOver(new FakePersons(null)).read(ME)).toBeNull();
@@ -361,8 +367,8 @@ describe("merge: activities", () => {
   it("refuses an activity over the cap and applies nothing", async () => {
     const col = new FakePersons(
       person({
-        activities: ACTIVITIES.slice(0, MAX_PERSON_ACTIVITIES).map((a) =>
-          storedActivity(a.id, T1),
+        activities: IDS.slice(0, MAX_PERSON_ACTIVITIES).map((id) =>
+          storedActivity(id, T1),
         ),
       }),
     );
@@ -370,13 +376,13 @@ describe("merge: activities", () => {
       ME,
       patch({
         activities: [
-          activity({ activityId: ACTIVITIES[MAX_PERSON_ACTIVITIES].id }),
+          activity({ activityId: IDS[MAX_PERSON_ACTIVITIES] }),
           activity({
-            activityId: ACTIVITIES[0].id,
+            activityId: IDS[0],
             updatedAt: T2,
             tombstone: true,
           }),
-          activity({ activityId: ACTIVITIES[MAX_PERSON_ACTIVITIES + 1].id }),
+          activity({ activityId: IDS[MAX_PERSON_ACTIVITIES + 1] }),
         ],
       }),
       NOW,
@@ -395,8 +401,8 @@ describe("merge: activities", () => {
   it("lets a person at the cap swap one for another", async () => {
     const col = new FakePersons(
       person({
-        activities: ACTIVITIES.slice(0, MAX_PERSON_ACTIVITIES).map((a) =>
-          storedActivity(a.id, T1),
+        activities: IDS.slice(0, MAX_PERSON_ACTIVITIES).map((id) =>
+          storedActivity(id, T1),
         ),
       }),
     );
@@ -405,12 +411,12 @@ describe("merge: activities", () => {
       patch({
         activities: [
           activity({
-            activityId: ACTIVITIES[0].id,
+            activityId: IDS[0],
             updatedAt: T2,
             tombstone: true,
           }),
           activity({
-            activityId: ACTIVITIES[MAX_PERSON_ACTIVITIES].id,
+            activityId: IDS[MAX_PERSON_ACTIVITIES],
             createdAt: T2,
             updatedAt: T2,
           }),
@@ -624,12 +630,12 @@ describe("when the record changes between the read and the write", () => {
   });
 
   it("judges the cap on what is written: two devices each adding the last slot cannot both succeed", async () => {
-    const full = ACTIVITIES.slice(0, MAX_PERSON_ACTIVITIES - 1).map((a) =>
-      storedActivity(a.id, T1),
+    const full = IDS.slice(0, MAX_PERSON_ACTIVITIES - 1).map((id) =>
+      storedActivity(id, T1),
     );
     const col = new FakePersons(person({ activities: full }));
-    const slotA = ACTIVITIES[MAX_PERSON_ACTIVITIES].id;
-    const slotB = ACTIVITIES[MAX_PERSON_ACTIVITIES + 1].id;
+    const slotA = IDS[MAX_PERSON_ACTIVITIES];
+    const slotB = IDS[MAX_PERSON_ACTIVITIES + 1];
     col.beforeWrite = (doc) => {
       if (col.writes.length > 1) return;
       doc.activities = [

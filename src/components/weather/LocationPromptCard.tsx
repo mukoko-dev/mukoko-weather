@@ -1,6 +1,8 @@
 "use client";
 
-import { X } from "lucide-react";
+import Link from "next/link";
+import { LOCATIONS_HREF } from "@/lib/locations-href";
+import { X } from "@/lib/icons";
 import { NavigationIcon } from "@/lib/weather-icons";
 import { Spinner } from "@/components/ui/spinner";
 import { FLOATING_CARD_CLASS } from "@/components/ui/floating-stack";
@@ -24,7 +26,6 @@ export function LocationPromptCard({
   message,
   onUseLocation,
   onDismiss,
-  onSearch,
 }: {
   /** The place currently on screen, e.g. "Harare". */
   placeName: string;
@@ -35,7 +36,6 @@ export function LocationPromptCard({
   onUseLocation: () => void;
   onDismiss: () => void;
   /** Opens location search — the way forward when GPS is blocked. */
-  onSearch: () => void;
 }) {
   return (
     <section aria-label="Use your location" className={FLOATING_CARD_CLASS}>
@@ -61,13 +61,13 @@ export function LocationPromptCard({
         </div>
         <div className="flex items-center gap-[var(--float-gap)]">
           {message ? (
-            <button
-              type="button"
-              onClick={onSearch}
+            <Link
+              href={LOCATIONS_HREF}
+              prefetch={false}
               className="kudu-sm flex-1 sm:flex-none"
             >
               Search
-            </button>
+            </Link>
           ) : (
             <button
               type="button"

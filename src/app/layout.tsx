@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AuthKitProvider } from "@workos-inc/authkit-nextjs/components";
 import { withAuth } from "@workos-inc/authkit-nextjs";
-import { MineralsStripe } from "@/components/brand/MineralsStripe";
+import { MineralStrip } from "@/components/ui/site-mineral-strip";
 import { AppChrome } from "@/components/layout/AppChrome";
 import { ThemeProvider } from "@/components/brand/ThemeProvider";
 import { PersonPreferencesSync } from "@/components/profile/PersonPreferencesSync";
@@ -207,8 +207,8 @@ export default async function RootLayout({
         <AuthKitProvider initialAuth={initialAuth}>
           <ThemeProvider>
             <PersonPreferencesSync />
-            <MineralsStripe />
-            <div className="overflow-x-clip pl-0 min-[480px]:pl-2">
+            <MineralStrip />
+            <div className="overflow-x-clip pl-1.5">
               <AppChrome>{children}</AppChrome>
             </div>
             <PWAInstallPrompt />

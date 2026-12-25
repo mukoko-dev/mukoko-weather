@@ -31,9 +31,8 @@ import { handlePlaceLinkClick, isPlainLeftClick } from "@/lib/place-bus";
  * suggested place, scrolling sideways beside it. It is the first part of the
  * `lane` slot of the vendored Mzizi bottom nav
  * (src/components/ui/mzizi-bottom-nav.tsx); Map is that bar's pinned item and
- * the account control (PhoneMenu) is the lane's last slot, after this
- * component (owner, 2026-11-11). Locations is the round list link at the top
- * of the page (LocationsLink).
+ * the profile link (ProfileSlot) is the lane's last slot, after this
+ * component. The list of places is the header's search.
  *
  * My Location sits OUTSIDE the scroller, so it can never scroll away and the
  * places are simply clipped at its edge (a sticky chip would have to hide

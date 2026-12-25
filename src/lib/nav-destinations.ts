@@ -1,9 +1,9 @@
 /**
  * Every main destination in the app, once. The header, the mobile ⋯ menu, the
- * `/locations` ⋯ menu, the footer and the profile navigation all read from
+ * `/locations` ⋯ menu, the footer and Settings all read from
  * here, so a route is renamed in one place.
  *
- * Labels are the profile's (the "where can I go" surface). A surface that
+ * Labels are the full ones (Settings shows them). A surface that
  * reads a shorter or different label sets `footerLabel`; the header and the
  * `/locations` menu use `label`. `shamwari` stays behind
  * `FLAGS.shamwari_chat` at each call site, not here.
@@ -24,7 +24,7 @@ import {
   Shield,
   CloudSun,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 
 export type NavGroupId = "weather" | "developers" | "about";
 
@@ -43,8 +43,6 @@ export interface NavDestination {
   description: string;
   icon: LucideIcon;
   group: NavGroupId;
-  /** Listed on the profile navigation page. */
-  profile: boolean;
 }
 
 export type NavDestinationId =
@@ -72,7 +70,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Weather where you are right now",
     icon: CloudSun,
     group: "weather",
-    profile: true,
   },
   {
     id: "saved",
@@ -81,7 +78,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "The places you follow",
     icon: MapPin,
     group: "weather",
-    profile: true,
   },
   {
     id: "explore",
@@ -90,7 +86,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Browse places by category and country",
     icon: Compass,
     group: "weather",
-    profile: true,
   },
   {
     id: "history",
@@ -100,7 +95,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Recorded weather and trends",
     icon: Clock,
     group: "weather",
-    profile: true,
   },
   {
     id: "aviation",
@@ -109,7 +103,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "METAR, TAF and pre-flight briefings",
     icon: Plane,
     group: "weather",
-    profile: true,
   },
   {
     id: "shamwari",
@@ -119,7 +112,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Ask Shamwari about the weather",
     icon: Compass,
     group: "weather",
-    profile: false,
   },
   {
     id: "embed",
@@ -128,7 +120,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Add a weather widget to your site",
     icon: Code2,
     group: "developers",
-    profile: false,
   },
   {
     id: "api-keys",
@@ -137,7 +128,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Create and revoke developer keys",
     icon: KeyRound,
     group: "developers",
-    profile: true,
   },
   {
     id: "developers",
@@ -147,7 +137,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Build with mukoko weather data",
     icon: Code2,
     group: "developers",
-    profile: true,
   },
   {
     id: "help",
@@ -157,7 +146,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Answers to common questions",
     icon: HelpCircle,
     group: "about",
-    profile: true,
   },
   {
     id: "releases",
@@ -166,7 +154,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "What's new in each release",
     icon: Megaphone,
     group: "about",
-    profile: true,
   },
   {
     id: "status",
@@ -175,7 +162,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Live health of every data source",
     icon: Activity,
     group: "about",
-    profile: true,
   },
   {
     id: "about",
@@ -185,7 +171,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "Who builds this and why",
     icon: Info,
     group: "about",
-    profile: true,
   },
   {
     id: "terms",
@@ -195,7 +180,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "The rules for using the app",
     icon: FileText,
     group: "about",
-    profile: true,
   },
   {
     id: "privacy",
@@ -205,7 +189,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     description: "What we collect and why",
     icon: Shield,
     group: "about",
-    profile: true,
   },
 ];
 
@@ -217,8 +200,3 @@ export function navDestination(id: NavDestinationId): NavDestination {
   if (!d) throw new Error(`Unknown nav destination: ${id}`);
   return d;
 }
-
-/** The destinations listed on the profile navigation page, in group order. */
-export const PROFILE_DESTINATIONS: NavDestination[] = NAV_DESTINATIONS.filter(
-  (d) => d.profile,
-);
