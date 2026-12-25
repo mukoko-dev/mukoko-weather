@@ -29,7 +29,7 @@ const messages: Record<string, Record<string, string>> = {
     "nav.locationFailed": "Unable to detect your location. Select one below.",
 
     // Geolocation status — the single source for denied/error copy, shared
-    // by HomeLanding and MyWeatherModal (previously three hand-rolled copies).
+    // by every place that asks for the position.
     "geo.denied": "Location access denied — please search for your city.",
     "geo.error": "Could not detect location — please search for your city.",
 

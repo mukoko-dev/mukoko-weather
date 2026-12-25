@@ -1,9 +1,10 @@
 "use client";
 
 import { Suspense, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import type { Activity } from "@/lib/activities";
 import type { WeatherData, WeatherInsights } from "@/lib/weather";
-import { useAppStore } from "@/lib/store";
+import { profileHref } from "@/lib/identity-links";
 import { trackEvent } from "@/lib/analytics";
 import { getScrollBehavior } from "@/lib/utils";
 import { DetailSheet } from "@/components/ui/detail-sheet";
@@ -40,7 +41,7 @@ export function ActivitiesDetailSheet({
   activities,
   weather,
 }: ActivitiesDetailSheetProps) {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
+  const router = useRouter();
 
   useEffect(() => {
     if (open) trackEvent("modal_opened", { modal: "activities" });
@@ -84,7 +85,7 @@ export function ActivitiesDetailSheet({
             heading="Advice for today"
             onEdit={() => {
               onClose();
-              openMyWeather("activities");
+              router.push(profileHref("activities"));
             }}
           />
         </Suspense>

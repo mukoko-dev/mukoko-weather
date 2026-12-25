@@ -6,7 +6,7 @@
 //
 // The ONLY places this app differs from how ../src is written are the five
 // aliases below (src/shims): `next/link`, `next/navigation`, `@/lib/store`,
-// `@/lib/analytics` and the account control (`PhoneMenu`). That list is the
+// `@/lib/analytics` and the profile link (`ProfileSlot`). That list is the
 // whole cost of reusing a Next-written component here; it must not grow
 // without a reason written next to it.
 import { fileURLToPath } from "node:url";
@@ -84,8 +84,8 @@ export default defineConfig({
           replacement: here("./src/shims/analytics.ts"),
         },
         {
-          find: /^@\/components\/layout\/PhoneMenu$/,
-          replacement: here("./src/shims/PhoneMenu.tsx"),
+          find: /^@\/components\/layout\/ProfileSlot$/,
+          replacement: here("./src/shims/ProfileSlot.tsx"),
         },
         { find: /^@\//, replacement: here("../src/") },
       ],

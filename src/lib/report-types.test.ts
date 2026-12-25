@@ -6,7 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { Flame } from "lucide-react";
+import { Flame } from "@/lib/icons";
 import {
   EMERGENCY_NOTICE,
   REPORT_TYPES,
@@ -108,7 +108,7 @@ describe("REPORT_TYPES", () => {
 describe("wildfire", () => {
   const info = getReportTypeInfo("wildfire");
 
-  it("is offered with its own label and the Lucide Flame icon", () => {
+  it("is offered with its own label and the Flame icon", () => {
     expect(info?.label).toBe("Wildfire");
     expect(info?.icon).toBe(Flame);
   });

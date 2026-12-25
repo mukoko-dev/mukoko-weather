@@ -7,7 +7,7 @@ import {
   Store,
   Volleyball,
   Wheat,
-} from "lucide-react";
+} from "@/lib/icons";
 import { ICON_REGISTRY, SunIcon } from "@/lib/weather-icons";
 
 interface IconProps {
@@ -20,7 +20,7 @@ type IconComponent = ComponentType<IconProps>;
 /*
  * The whole lucide library (`icons`: 1,600+ icons, about 130 KB gzipped) is
  * never imported statically. A static import put it in front of whoever opened
- * the My Weather modal or the activity advice (issue 551). The icons the
+ * the Activities tab or the activity advice (issue 551). The icons the
  * shipped activities use are imported by name instead (each ships alone), and
  * the library is fetched only for an icon name nothing here knows, which only
  * an activity stored in the database with a new icon can ask for.

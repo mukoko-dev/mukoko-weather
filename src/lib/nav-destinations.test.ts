@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   NAV_DESTINATIONS,
   NAV_GROUPS,
-  PROFILE_DESTINATIONS,
   navDestination,
   type NavDestinationId,
 } from "./nav-destinations";
@@ -25,30 +24,6 @@ describe("NAV_DESTINATIONS", () => {
       expect(d.label.length).toBeGreaterThan(0);
       expect(d.description.length).toBeGreaterThan(0);
     }
-  });
-
-  it("keeps the profile page's routes, in its order", () => {
-    expect(PROFILE_DESTINATIONS.map((d) => d.href)).toEqual([
-      "/",
-      "/locations",
-      "/explore",
-      "/history",
-      "/aviation",
-      "/developers/keys",
-      "/developers",
-      "/help",
-      "/releases",
-      "/status",
-      "/about",
-      "/terms",
-      "/privacy",
-    ]);
-  });
-
-  it("does not list the paused Shamwari page on the profile", () => {
-    expect(PROFILE_DESTINATIONS.some((d) => d.href === "/shamwari")).toBe(
-      false,
-    );
   });
 
   it("keeps footer labels where the footer reads them differently", () => {

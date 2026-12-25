@@ -16,12 +16,11 @@ import { canonicalSlug } from "@/lib/slug-migration";
 import { trackEvent } from "@/lib/analytics";
 import { useAppStore } from "@/lib/store";
 import { useAlertSnapshot } from "@/lib/use-alerts";
-import { useDevicePush } from "@/lib/use-device-push";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { currentLocationSlug } from "@/lib/current-slug";
 import { NOTIFICATIONS_LABEL } from "@/lib/header-nav";
-import { usePathname } from "next/navigation";
-import { NotificationSettingsView } from "./NotificationSettings";
+import { settingsHref } from "@/lib/identity-links";
+import { usePathname, useRouter } from "next/navigation";
 import {
   NotificationsPanelView,
   type ReportableKind,
@@ -31,7 +30,6 @@ import {
 export const NOTIFICATIONS_TRIGGER_ATTR = "data-notifications-trigger";
 
 const NOTIFICATIONS_TITLE = NOTIFICATIONS_LABEL;
-const SETTINGS_TITLE = "Notification settings";
 
 /** The report buttons this build can offer (type known, reporting on). */
 export function offeredReportKinds(
@@ -57,31 +55,26 @@ function isVisible(el: Element | null): el is HTMLElement {
  */
 function focusTargetFor(opener: Element | null): HTMLElement | null {
   // The page itself is no opener: when the control that was focused is
-  // hidden by the time the centre mounts (a menu row whose menu just closed),
+  // hidden by the time the centre mounts,
   // the browser reports the body as focused.
-  if (
-    isVisible(opener) &&
-    opener !== document.body &&
-    !opener.closest("[data-slot='account-menu-panel']")
-  ) {
+  if (isVisible(opener) && opener !== document.body) {
     return opener;
   }
-  // The first one on screen: the bell is in the Quick actions group, on every
-  // page with it; the account menu (the phone bottom bar's last slot) is the
-  // fallback when no bell is drawn.
-  const firstVisible = (selector: string): HTMLElement | null =>
-    [...document.querySelectorAll(selector)].find(isVisible) ?? null;
+  // The profile's Notifications row, when it is on screen.
   return (
-    firstVisible(`[${NOTIFICATIONS_TRIGGER_ATTR}]`) ??
-    firstVisible("[data-slot='account-menu'] summary")
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        `[${NOTIFICATIONS_TRIGGER_ATTR}]`,
+      ),
+    ].find(isVisible) ?? null
   );
 }
 
 /**
  * The notifications centre. ONE component with two containers around the same
  * contents: a bottom sheet on phones (the shared `DetailSheet`) and a popover
- * under the bell from `sm` up. The settings always open in the sheet (a form
- * needs room, and they can be opened from anywhere: the profile, My Weather).
+ * under the bell from `sm` up. Which alerts to be told about is a page of its
+ * own: the Notifications tab of Settings.
  *
  * Mounted only while open (the header renders it behind `notificationsOpen`),
  * and loaded on demand, so the alerts code is never in a page's first-load
@@ -93,19 +86,15 @@ export function NotificationsCentre({
   /** The bell's wrapper: the popover hangs under it and ignores clicks on it. */
   anchorRef: RefObject<HTMLElement | null>;
 }) {
-  const view = useAppStore((s) => s.notificationsView);
   const open = useAppStore((s) => s.notificationsOpen);
-  const openNotifications = useAppStore((s) => s.openNotifications);
   const closeNotifications = useAppStore((s) => s.closeNotifications);
   const openReportModal = useAppStore((s) => s.openReportModal);
-  const prefs = useAppStore((s) => s.notificationPrefs);
-  const setPrefs = useAppStore((s) => s.setNotificationPrefs);
   const selectedLocation = useAppStore((s) => s.selectedLocation);
   const pathname = usePathname();
+  const router = useRouter();
   const phone = useMediaQuery(PHONE_QUERY);
 
   const snapshot = useAlertSnapshot(open);
-  const push = useDevicePush();
 
   // The control that opened the centre (read once, at mount). Where focus goes
   // back to is decided when the sheet closes, because a menu row is gone by
@@ -152,29 +141,24 @@ export function NotificationsCentre({
 
   if (!open) return null;
 
-  const settings = view === "settings";
-  const body = settings ? (
-    <NotificationSettingsView
-      prefs={prefs}
-      onChange={setPrefs}
-      push={push}
-      onBack={() => openNotifications("list")}
-    />
-  ) : (
+  const body = (
     <NotificationsPanelView
       snapshot={snapshot}
       reportKinds={reportKinds}
       reportPlace={placeOnScreen}
       onReport={report}
-      onOpenSettings={() => openNotifications("settings")}
+      onOpenSettings={() => {
+        closeNotifications();
+        router.push(settingsHref("notifications"));
+      }}
     />
   );
 
-  if (settings || phone) {
+  if (phone) {
     return (
       <DetailSheet
         open
-        title={settings ? SETTINGS_TITLE : NOTIFICATIONS_TITLE}
+        title={NOTIFICATIONS_TITLE}
         onClose={closeNotifications}
         returnFocusTo={() => focusTargetFor(opener)}
       >
@@ -217,8 +201,8 @@ function NotificationsPopover({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       onClose();
-      anchorRef.current
-        ?.querySelector<HTMLElement>(`[${NOTIFICATIONS_TRIGGER_ATTR}]`)
+      document
+        .querySelector<HTMLElement>(`[${NOTIFICATIONS_TRIGGER_ATTR}]`)
         ?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown);

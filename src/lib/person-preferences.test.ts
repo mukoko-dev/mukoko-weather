@@ -51,7 +51,7 @@ const NOW = Date.parse("2026-11-04T12:00:00.000Z");
 describe("constants", () => {
   it("takes the activity cap and the id pattern from the one shared definition", () => {
     expect(MAX_PERSON_ACTIVITIES).toBe(MAX_SYNCED_ACTIVITIES);
-    expect(MAX_PERSON_ACTIVITIES).toBe(30);
+    expect(MAX_PERSON_ACTIVITIES).toBe(60);
     expect(ACTIVITY_ID_RE).toBe(SHARED_ACTIVITY_ID_RE);
   });
   it("caps live saved places at the number the app itself allows", () => {
@@ -505,7 +505,9 @@ describe("mergeItem and mergeById: the later updatedAt wins", () => {
 
 describe("capProblem", () => {
   const acts = (n: number, over: Partial<ActivityItem> = {}) =>
-    ACTIVITIES.slice(0, n).map((a) => activity({ activityId: a.id, ...over }));
+    Array.from({ length: n }, (_, i) =>
+      activity({ activityId: `activity-${i}`, ...over }),
+    );
   const empty = { activities: [], savedPlaces: [] };
 
   it("allows a full list and refuses one more", () => {

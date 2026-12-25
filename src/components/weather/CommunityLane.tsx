@@ -39,7 +39,7 @@ export interface CommunityLaneProps {
   lat: number;
   lon: number;
   weather: WeatherData;
-  /** Activity ids from the user's My Weather selection, in display order. */
+  /** Activity ids a person chose on their Profile, in display order. */
   selectedActivities: string[];
   /**
    * Opens the full activity advice sheet. Called with an activity id when a

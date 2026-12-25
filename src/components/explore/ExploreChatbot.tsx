@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown } from "@/lib/icons";
 import { SparklesIcon, MapPinIcon } from "@/lib/weather-icons";
 import { ChatComposer } from "@/components/ui/chat-composer";
 import { SafeMarkdown } from "@/components/ui/safe-markdown";

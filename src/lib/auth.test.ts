@@ -90,6 +90,7 @@ describe("upsertPlatformPerson", () => {
     expect(insertedDoc.emailVerified).toBe(true);
     expect(insertedDoc.givenName).toBe("Bryan");
     expect(insertedDoc.familyName).toBe("Fawcett");
+    expect(insertedDoc.name).toBe("Bryan Fawcett");
     expect(insertedDoc.picture).toBe(sampleUser.profilePictureUrl);
     expect(insertedDoc.isActive).toBe(true);
     expect(insertedDoc.phoneNumberVerified).toBe(false);
@@ -129,7 +130,8 @@ describe("upsertPlatformPerson", () => {
     expect(result.created).toBe(false);
     expect(result.person._id).toBe(existingDoc._id);
     expect(mockPersons.insertOne).not.toHaveBeenCalled();
-    expect(mockPersons.updateOne).toHaveBeenCalledTimes(1);
+    // One write for the account, one that fills the empty name and picture.
+    expect(mockPersons.updateOne).toHaveBeenCalledTimes(2);
 
     const [filter, update] = mockPersons.updateOne.mock.calls[0] as [
       Record<string, unknown>,
@@ -140,6 +142,75 @@ describe("upsertPlatformPerson", () => {
     expect(update.$set.emailVerified).toBe(true);
     expect(update.$set.workosUserId).toBe(sampleUser.id);
     expect(update.$set.isActive).toBe(true);
+  });
+
+  describe("the name and picture of someone who already has a profile", () => {
+    const person = {
+      _id: "person-uuid-123",
+      _schemaVersion: "v3.1",
+      workosUserId: sampleUser.id,
+      phoneNumberVerified: false,
+      isActive: true,
+      createdAt: new Date("2024-01-01T00:00:00Z"),
+      updatedAt: new Date("2024-01-01T00:00:00Z"),
+    };
+    const signIn = async (saved: Record<string, unknown>) => {
+      mockPersons.findOne.mockResolvedValueOnce({ ...person, ...saved });
+      mockCredentials.findOne.mockResolvedValue(null);
+      const { person: result } = await upsertPlatformPerson(sampleUser);
+      return {
+        result,
+        writes: mockPersons.updateOne.mock.calls as [
+          Record<string, unknown>,
+          { $set: Record<string, unknown> },
+        ][],
+      };
+    };
+
+    it("stay as saved, whatever WorkOS says", async () => {
+      const { result, writes } = await signIn({
+        name: "Mai Moyo",
+        givenName: "Mai",
+        familyName: "Moyo",
+        picture: "https://example.com/mine.png",
+      });
+      expect(writes).toHaveLength(1);
+      for (const field of ["name", "givenName", "familyName", "picture"]) {
+        expect(writes[0][1].$set).not.toHaveProperty(field);
+      }
+      expect(result.givenName).toBe("Mai");
+    });
+
+    it("gain no surname beside a single name", async () => {
+      const { writes } = await signIn({
+        name: "Mai",
+        givenName: "Mai",
+        familyName: null,
+        picture: "https://example.com/mine.png",
+      });
+      expect(writes).toHaveLength(1);
+    });
+
+    it("are filled from WorkOS while still empty, unless an edit wins", async () => {
+      const { result, writes } = await signIn({ name: null, picture: "" });
+      expect(writes).toHaveLength(2);
+      const [filter, update] = writes[1];
+      const empty = { $in: [null, ""] };
+      expect(filter).toEqual({
+        _id: person._id,
+        name: empty,
+        givenName: empty,
+        familyName: empty,
+        picture: empty,
+      });
+      expect(update.$set).toEqual({
+        name: "Bryan Fawcett",
+        givenName: "Bryan",
+        familyName: "Fawcett",
+        picture: sampleUser.profilePictureUrl,
+      });
+      expect(result.name).toBe("Bryan Fawcett");
+    });
   });
 
   it("claims legacy email-only person records (no workosUserId)", async () => {
@@ -164,7 +235,8 @@ describe("upsertPlatformPerson", () => {
     expect(result.created).toBe(false);
     expect(result.person._id).toBe(legacyDoc._id);
     expect(mockPersons.insertOne).not.toHaveBeenCalled();
-    expect(mockPersons.updateOne).toHaveBeenCalledTimes(1);
+    // One write for the account, one that fills the empty name and picture.
+    expect(mockPersons.updateOne).toHaveBeenCalledTimes(2);
   });
 
   it("writes an activityLog entry on every call", async () => {

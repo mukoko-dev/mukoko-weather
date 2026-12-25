@@ -98,7 +98,6 @@ const PROMPT_COPY: Record<Exclude<PromptMessage, null>, string> = {
  *   browsed locations; they are untouched by this flow.
  */
 export function CurrentLocationHome({ initial }: Props) {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
   // The signed-in person, read in the browser from AuthKit's provider; the
   // server render does not wait for the session (issue #452).
   const user = useAiUser();
@@ -387,7 +386,6 @@ export function CurrentLocationHome({ initial }: Props) {
             message={message ? PROMPT_COPY[message] : null}
             onUseLocation={handleGps}
             onDismiss={dismissCard}
-            onSearch={() => openMyWeather()}
           />
         )}
       </PlaceView>
@@ -397,6 +395,6 @@ export function CurrentLocationHome({ initial }: Props) {
   // ── Nothing seeded yet — the home page's own skeleton, never a chooser ────
   // The server could not seed a place in time and the device holds none: Harare
   // is loading from the Worker (see the effect above). Search and browse stay
-  // one tap away in My Weather and on the Locations list.
+  // one tap away on the Locations list.
   return <LocationSkeleton />;
 }

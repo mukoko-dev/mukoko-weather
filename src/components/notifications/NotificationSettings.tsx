@@ -1,6 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  SettingsRow,
+  SettingsSection,
+  SettingsSwitchRow,
+} from "@/components/ui/settings-layout";
 import { ALERT_KINDS, ALERT_KIND_ABOUT, ALERT_KIND_LABELS } from "@/lib/alerts";
 import {
   COMING_SOON_CHANNELS,
@@ -15,21 +20,18 @@ import {
   quietSwitchPatch,
   type NotificationPrefs,
 } from "@/lib/notification-prefs";
-import { ToggleRow } from "@/components/weather/ToggleRow";
 import { trackEvent } from "@/lib/analytics";
 
 export interface NotificationSettingsViewProps {
   prefs: NotificationPrefs;
   onChange: (patch: Partial<NotificationPrefs>) => void;
   push: { row: PushRow; busy: boolean; onAction: () => void };
-  /** Back to the list; omit when the settings were opened on their own. */
-  onBack?: () => void;
 }
 
 /**
- * The notification settings: which alerts, quiet hours, and how they reach the
- * person. A store-free view (the container wires the store and the push hook),
- * so it renders and tests on its own.
+ * The Notifications tab of Settings: which alerts, quiet hours, and how they
+ * reach the person. A store-free view (the page wires the store and the push
+ * hook), so it renders and tests on its own.
  *
  * Honest by construction: the push row is `pushRow()`'s answer and shows a
  * button only when there is something to do; Campfire is a plain "Coming
@@ -39,171 +41,101 @@ export function NotificationSettingsView({
   prefs,
   onChange,
   push,
-  onBack,
 }: NotificationSettingsViewProps) {
   const quietOn = quietModeOf(prefs) !== "off";
   return (
-    <div className="flex flex-col gap-[var(--space-section)]">
-      {onBack && (
-        <div>
-          <button type="button" onClick={onBack} className="impala-sm">
-            Back to alerts
-          </button>
-        </div>
-      )}
-
-      <section
-        aria-labelledby="ns-alerts-heading"
-        className="flex flex-col gap-[var(--space-stack)]"
+    <>
+      <SettingsSection
+        title="Alerts"
+        description="Choose what to be told about at your places. Your choices are saved on this device."
+        quiet
+        rows
       >
-        <div>
-          <h3 id="ns-alerts-heading" className="giraffe">
-            Alerts
-          </h3>
-          <p className="dove mt-1">
-            Choose what to be told about at your places.
-          </p>
-        </div>
-        <div className="flex flex-col gap-[var(--gap-floor)]">
-          {ALERT_KINDS.map((kind) => (
-            <ToggleRow
-              key={kind}
-              id={`alert-kind-${kind}`}
-              label={ALERT_KIND_LABELS[kind]}
-              description={ALERT_KIND_ABOUT[kind]}
-              checked={prefs[kind]}
-              onChange={(next) => {
-                onChange({ [kind]: next });
-                trackEvent("alert_kind_toggled", { kind, enabled: next });
-              }}
-            />
-          ))}
-        </div>
-      </section>
+        {ALERT_KINDS.map((kind) => (
+          <SettingsSwitchRow
+            key={kind}
+            id={`alert-kind-${kind}`}
+            label={ALERT_KIND_LABELS[kind]}
+            description={ALERT_KIND_ABOUT[kind]}
+            checked={prefs[kind]}
+            onCheckedChange={(next) => {
+              onChange({ [kind]: next });
+              trackEvent("alert_kind_toggled", { kind, enabled: next });
+            }}
+          />
+        ))}
+      </SettingsSection>
 
-      <section
-        aria-labelledby="ns-quiet-heading"
-        className="flex flex-col gap-[var(--space-stack)]"
+      <SettingsSection
+        title="Quiet hours"
+        description="On this device’s clock. Quiet hours pause the dot on the bell; the list still shows your alerts."
+        quiet
+        rows
       >
-        <div>
-          <h3 id="ns-quiet-heading" className="giraffe">
-            Quiet hours
-          </h3>
-          <p className="dove mt-1">
-            On this device&rsquo;s clock. Quiet hours pause the dot on the bell;
-            the list still shows your alerts.
-          </p>
-        </div>
-        <ToggleRow
+        <SettingsSwitchRow
           id="quiet-hours"
           label="Use quiet hours"
           description="Off unless you switch them on."
           checked={quietOn}
-          onChange={(next) => onChange(quietSwitchPatch(next))}
+          onCheckedChange={(next) => onChange(quietSwitchPatch(next))}
         />
         {quietOn && (
-          <div className="grid grid-cols-2 gap-[var(--gap-floor)]">
-            <HourPicker
-              id="quiet-from"
-              label="From"
-              value={prefs.quietStart as number}
-              onPick={(hour) => onChange(quietEndPatch(prefs, "start", hour))}
-            />
-            <HourPicker
-              id="quiet-to"
-              label="To"
-              value={prefs.quietEnd as number}
-              onPick={(hour) => onChange(quietEndPatch(prefs, "end", hour))}
-            />
-          </div>
+          <HourPicker
+            id="quiet-from"
+            label="From"
+            value={prefs.quietStart as number}
+            onPick={(hour) => onChange(quietEndPatch(prefs, "start", hour))}
+          />
         )}
-      </section>
+        {quietOn && (
+          <HourPicker
+            id="quiet-to"
+            label="To"
+            value={prefs.quietEnd as number}
+            onPick={(hour) => onChange(quietEndPatch(prefs, "end", hour))}
+          />
+        )}
+      </SettingsSection>
 
-      <section
-        aria-labelledby="ns-delivery-heading"
-        className="flex flex-col gap-[var(--space-stack)]"
+      <SettingsSection
+        title="Delivery"
+        description={`${DELIVERY_BEST_EFFORT} An alert can arrive late or not at all.`}
+        quiet
+        rows
       >
-        <div>
-          <h3 id="ns-delivery-heading" className="giraffe">
-            Delivery
-          </h3>
-          <p className="dove mt-1">
-            {DELIVERY_BEST_EFFORT} An alert can arrive late or not at all.
-          </p>
-        </div>
-        <ul className="flex flex-col gap-[var(--gap-floor)]">
-          <li>
-            <DeliveryCard
-              title={IN_APP_DELIVERY.title}
-              state={IN_APP_DELIVERY.status}
-              detail={IN_APP_DELIVERY.detail}
-            />
-          </li>
-          <li>
-            <DeliveryCard
-              title={push.row.title}
-              state={push.row.state}
-              detail={push.row.detail}
-              statusId={push.row.status}
+        <SettingsRow
+          label={IN_APP_DELIVERY.title}
+          description={IN_APP_DELIVERY.detail}
+          note={IN_APP_DELIVERY.status}
+        />
+        <SettingsRow
+          data-delivery-status={push.row.status}
+          label={push.row.title}
+          description={push.row.detail}
+          note={push.row.state}
+        >
+          {push.row.action ? (
+            <Button
+              type="button"
+              variant={push.row.action === "enable" ? "default" : "outline"}
+              onClick={push.onAction}
+              disabled={push.busy}
+              aria-busy={push.busy}
             >
-              {push.row.action && (
-                <button
-                  type="button"
-                  onClick={push.onAction}
-                  disabled={push.busy}
-                  aria-busy={push.busy}
-                  className={
-                    push.row.action === "enable" ? "kudu-sm" : "impala-sm"
-                  }
-                >
-                  {push.busy ? "Working…" : push.row.actionLabel}
-                </button>
-              )}
-            </DeliveryCard>
-          </li>
-          {COMING_SOON_CHANNELS.map((channel) => (
-            <li key={channel.id}>
-              <DeliveryCard
-                title={channel.title}
-                state="Coming soon"
-                detail={channel.detail}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <p className="dove">Your choices are saved on this device.</p>
-    </div>
-  );
-}
-
-function DeliveryCard({
-  title,
-  state,
-  detail,
-  statusId,
-  children,
-}: {
-  title: string;
-  state: string;
-  detail: string;
-  /** Marks the state for tests and styling hooks. */
-  statusId?: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div
-      className="acacia flex flex-col gap-[var(--gap-floor)]"
-      data-delivery-status={statusId}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <h4 className="text-base font-semibold text-text-primary">{title}</h4>
-        <p className="shrink-0 text-sm text-text-secondary">{state}</p>
-      </div>
-      <p className="dove">{detail}</p>
-      {children && <div className="pt-1">{children}</div>}
-    </div>
+              {push.busy ? "Working…" : push.row.actionLabel}
+            </Button>
+          ) : null}
+        </SettingsRow>
+        {COMING_SOON_CHANNELS.map((channel) => (
+          <SettingsRow
+            key={channel.id}
+            label={channel.title}
+            description={channel.detail}
+            note="Coming soon"
+          />
+        ))}
+      </SettingsSection>
+    </>
   );
 }
 
@@ -219,10 +151,7 @@ function HourPicker({
   onPick: (hour: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-[var(--gap-floor)]">
-      <label htmlFor={id} className="text-base font-medium text-text-primary">
-        {label}
-      </label>
+    <SettingsRow label={<label htmlFor={id}>{label}</label>}>
       <select
         id={id}
         value={value}
@@ -235,6 +164,6 @@ function HourPicker({
           </option>
         ))}
       </select>
-    </div>
+    </SettingsRow>
   );
 }

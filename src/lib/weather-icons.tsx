@@ -1,6 +1,6 @@
 /* SVG weather icons as React components */
 import type React from "react";
-import { CloudMoon } from "lucide-react";
+import { CloudMoon } from "@/lib/icons";
 
 interface IconProps {
   className?: string;

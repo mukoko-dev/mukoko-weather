@@ -57,7 +57,7 @@ body:
         - About page (/about)
         - Help page (/help)
         - Embed widget (/embed)
-        - My Weather modal
+        - Profile and Settings pages
         - Community weather reporting
         - Other
     validations:

@@ -83,10 +83,10 @@ describe("preferences", () => {
       detail: "Too many saved locations (max 10)",
     });
     expect(
-      validatePreferences({ selectedActivities: Array(31).fill("a") }),
+      validatePreferences({ selectedActivities: Array(61).fill("a") }),
     ).toEqual({
       ok: false,
-      detail: "Too many activities (max 30)",
+      detail: "Too many activities (max 60)",
     });
     expect(validatePreferences({ selectedForecastModel: "nope" })).toEqual({
       ok: false,
