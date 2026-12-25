@@ -63,7 +63,8 @@ pub const NYUCHI_STATIONS_API_KEY: &str = "NYUCHI_STATIONS_API_KEY";
 /// `nys_` secret alone, so it is sent beside the client id
 /// ([`servers_api_headers`]) over the `SERVERS_API` service binding. The places
 /// Worker uses it for the live place search (Kweli, then OpenStreetMap), and
-/// for stored places when `PLACES_BACKEND=servers`.
+/// for stored places when `PLACES_BACKEND=servers`; the forecast Worker for the
+/// season calendars when `SEASONS_BACKEND=servers`.
 pub const SERVERS_API_KEY: &str = "SERVERS_API_KEY";
 /// The client id the Servers API knows [`SERVERS_API_KEY`] by.
 pub const SERVERS_API_CLIENT_ID: &str = "nyk_weather";
@@ -158,7 +159,7 @@ pub const ALL: [SecretSpec; 8] = [
         store: "MUKOKO_WEATHER_SERVERS_API_KEY",
         secret_name: "MUKOKO_WEATHER_SERVERS_API_KEY",
         required: true,
-        workers: &["places"],
+        workers: &["forecast", "places"],
     },
     // The store secret was created as `OPEN_METEO_API_KEY` (owner,
     // 2026-11-02); only the binding carries the app prefix.

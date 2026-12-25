@@ -11,8 +11,10 @@
 //! - the cell's monthly normals (ERA5 1991–2020, one archive request per
 //!   0.25° cell, behind the Open-Meteo breaker) and the soil (SoilGrids, behind
 //!   its own breaker), both kept in KV;
-//! - the country's season calendar: MongoDB `weather.seasons` when the Worker
-//!   can read it (it may hold AI-made rows), else the compiled seed;
+//! - the country's season calendar: with `SEASONS_BACKEND=servers` the shared
+//!   `weather.seasons` rows from the Servers API; else MongoDB `weather.seasons`
+//!   when the Worker can read it (it may hold AI-made rows), else the compiled
+//!   seed;
 //! - ENSO from the `enso:v1` KV entry the `/enso` route keeps (absent until
 //!   something has asked for it, as the Python's was until its first warm).
 //!
@@ -31,7 +33,9 @@ use weather_core::budget::Action;
 use weather_core::cache::Slot;
 use weather_core::climate_normals as nm;
 use weather_core::place_profile as pp;
-use weather_edge::{error, get_with_timeout, json, now, now_ms, query_pairs};
+use weather_edge::{
+    config, error, get_with_timeout, json, log_throttled, now, now_ms, query_pairs, servers_api,
+};
 use weather_mongo::conn::FindOptions;
 use worker::wasm_bindgen::{JsCast, JsValue};
 use worker::{Context, Env, Request, Response, Result};
@@ -49,10 +53,17 @@ const NORMALS_TTL_SECONDS: u64 = 400 * 24 * 3_600;
 const SOIL_TTL_SECONDS: u64 = 30 * 24 * 3_600;
 /// After a MongoDB failure, skip it for this long.
 const MONGO_BACKOFF_MS: u64 = 60_000;
+/// The same for the Servers API.
+const SERVERS_BACKOFF_MS: u64 = 60_000;
+const SERVERS_TIMEOUT: Duration = Duration::from_millis(2_500);
+/// A country's shared season rows are kept this long, so a corrected record
+/// shows within the hour.
+const SEASONS_TTL_SECONDS: u64 = 3_600;
 
 thread_local! {
     static SOILGRIDS: RefCell<Breaker> = const { RefCell::new(Breaker::new(breaker::SOILGRIDS)) };
     static MONGO_DOWN_UNTIL: Cell<u64> = const { Cell::new(0) };
+    static SERVERS_DOWN_UNTIL: Cell<u64> = const { Cell::new(0) };
 }
 
 fn normals_key(lat: f64, lon: f64) -> String {
@@ -88,6 +99,47 @@ async fn mongo(env: &Env) -> Option<weather_mongo::edge::Mongo> {
 
 fn mongo_failed() {
     MONGO_DOWN_UNTIL.with(|d| d.set(now_ms() + MONGO_BACKOFF_MS));
+}
+
+/// The country's shared season rows from the Servers API, with
+/// `SEASONS_BACKEND=servers`. `None` when that is off, it did not answer, or
+/// its rows leave a month without a season.
+async fn servers_season_rows(env: &Env, country: &str) -> Option<Vec<pp::SeasonRow>> {
+    let backend = pp::SeasonsBackend::from_var(config(env, "SEASONS_BACKEND").as_deref());
+    let two_capitals = country.len() == 2 && country.bytes().all(|b| b.is_ascii_uppercase());
+    if backend != pp::SeasonsBackend::Servers || !two_capitals {
+        return None;
+    }
+    let key = format!("seasons:v1:{country}");
+    let body = match cached::<Value>(env, &key).await {
+        Some(body) => body,
+        None => {
+            if SERVERS_DOWN_UNTIL.with(|d| d.get()) > now_ms() {
+                return None;
+            }
+            let path = format!("/v1/weather/seasons?country={country}");
+            match servers_api::get(env, &path, SERVERS_TIMEOUT).await {
+                Ok(body) => {
+                    if let Ok(kv) = env.kv(CACHE_BINDING) {
+                        if let Ok(put) = kv.put(&key, body.to_string()) {
+                            let _ = put.expiration_ttl(SEASONS_TTL_SECONDS).execute().await;
+                        }
+                    }
+                    body
+                }
+                Err(why) => {
+                    SERVERS_DOWN_UNTIL.with(|d| d.set(now_ms() + SERVERS_BACKOFF_MS));
+                    log_throttled(
+                        "forecast_servers_api",
+                        false,
+                        &format!("seasons: the Servers API gave no usable answer ({why:?}); using the compiled rows"),
+                    );
+                    return None;
+                }
+            }
+        }
+    };
+    pp::servers_season_rows(country, &body)
 }
 
 /// The country's season rows from `weather.seasons`, when MongoDB answers
@@ -477,13 +529,16 @@ async fn assemble(
     normals: Option<&pp::NormalsBundle>,
     soil: (Option<pp::Soil>, bool),
 ) -> pp::LocationProfile {
-    // The country's calendar: MongoDB's rows (seed and AI-made) when it
-    // answers, else the compiled seed.
+    // The country's calendar: the shared rows from the Servers API when that is
+    // on, MongoDB's rows (seed and AI-made) when it answers, else the compiled
+    // seed.
     let seasons = match place.country.as_deref() {
         Some(iso) => {
-            let rows = match mongo_season_rows(env, iso).await {
+            let rows = match servers_season_rows(env, iso).await {
                 Some(rows) => rows,
-                None => pp::seed_season_rows(iso),
+                None => mongo_season_rows(env, iso)
+                    .await
+                    .unwrap_or_else(|| pp::seed_season_rows(iso)),
             };
             pp::seasons_from_rows(&rows)
         }
