@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
-import Link from "next/link";
-import { MukokoLogo } from "@/components/brand/MukokoLogo";
+import { useState, useEffect, useMemo, type ReactNode } from "react";
 import { useRegisterSkyHero } from "@/lib/sky-hero";
 import { NavigationIcon, WeatherIcon, nightIcon } from "@/lib/weather-icons";
 import {
@@ -29,11 +27,13 @@ import {
   type HeroBadge,
 } from "@/lib/hero";
 import { HeroDataCard, type HeroActivityLine } from "./HeroDataCard";
+import { HERO_SUMMARY_CLASS } from "./hero-card-classes";
 
 interface Props {
   current: CurrentWeather;
   locationName: string;
-  /** The country's name, under the place name. Left out when not known. */
+  /** The country's name, under the place name. Left out when not known, and
+   *  when it is the place's own name (Singapore, Singapore). */
   countryName?: string;
   daily?: DailyWeather;
   /** Hourly forecast — powers the one-sentence outlook, the data card's hours
@@ -58,6 +58,11 @@ interface Props {
    * closable: a licence notice has to stay on the page.
    */
   sources?: ReactNode;
+  /**
+   * The data source banner, under the data card: where the numbers come from,
+   * after the numbers.
+   */
+  dataNotice?: ReactNode;
   /**
    * The breadcrumb trail: one quiet line under the data card (the hero already
    * says where you are, so the trail is for going up, not for orientation).
@@ -110,6 +115,7 @@ export function CurrentConditions({
   isCurrentLocation = false,
   notices,
   sources,
+  dataNotice,
   breadcrumb,
 }: Props) {
   const info = weatherCodeToInfo(current.weather_code);
@@ -210,8 +216,7 @@ export function CurrentConditions({
   // hero's first line of content is and which place it shows: the group is
   // clear while only bare sky is behind it (until that line scrolls up to it),
   // and its Share names this place.
-  const contentRef = useRef<HTMLParagraphElement>(null);
-  useRegisterSkyHero(contentRef, { name: locationName, slug });
+  useRegisterSkyHero({ name: locationName, slug });
 
   return (
     <div className="pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
@@ -225,27 +230,7 @@ export function CurrentConditions({
         data-sky={family}
         className="relative text-[var(--sky-fg)]"
       >
-        {/* Top row, phones only: the mukoko mark at the left and nothing else
-            (owner, 2026-11-23: the hero says where you are, so no words
-            here). The phone header is not drawn over a sky hero, so the mark
-            lives here; from `sm` the site header carries it and this row is
-            not drawn. The Quick actions group (Share, Notifications,
-            Locations: the same on every page, owner 2026-11-11) is not drawn
-            here either: the layout mounts it once, fixed to the top right of
-            the screen, clear over this sky and solid after the page scrolls
-            past it (see QuickActions). The row is as tall as the group's
-            controls (45px), so what follows it is always below the group. */}
-        <div className="flex min-h-[var(--touch-target-min)] items-center justify-between gap-3 pt-1 sm:hidden">
-          <Link
-            href="/"
-            prefetch={false}
-            aria-label="mukoko weather — return to home page"
-            className="flex min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] items-center"
-          >
-            <MukokoLogo wordmarkClassName="hidden" />
-          </Link>
-        </div>
-        {/* Alerts: under the top row, never under the group, each one a
+        {/* Alerts: under the header, each one a
             banner that can be closed. Nothing is drawn (no gap) without one. */}
         {notices && <div className="space-y-3 pt-2">{notices}</div>}
         <div className="pt-4 pb-[26px]">
@@ -259,10 +244,7 @@ export function CurrentConditions({
                 the one the Quick actions group watches (the block's own
                 padding above it is bare sky, so the block's edge is not the
                 line's). */}
-            <p
-              ref={contentRef}
-              className="col-start-1 row-start-1 flex min-h-[calc(var(--text-caption)*var(--text-caption-leading))] flex-wrap items-center gap-x-2 font-mono text-[length:var(--text-caption)] leading-[var(--text-caption-leading)] font-semibold uppercase tracking-widest text-[var(--sky-fg-dim)]"
-            >
+            <p className="col-start-1 row-start-1 flex min-h-[calc(var(--text-caption)*var(--text-caption-leading))] flex-wrap items-center gap-x-2 font-mono text-[length:var(--text-caption)] leading-[var(--text-caption-leading)] font-semibold uppercase tracking-widest text-[var(--sky-fg-dim)]">
               {badges.length > 0
                 ? badges.map((badge, i) => (
                     <span
@@ -277,11 +259,11 @@ export function CurrentConditions({
             </p>
             <h2
               id="current-conditions-heading"
-              className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold break-words hyphens-auto max-[359px]:text-[length:var(--text-h3)] max-[359px]:leading-[var(--text-h3-leading)]"
+              className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold break-words hyphens-auto max-sm:text-[length:var(--text-h3)] max-sm:leading-[var(--text-h3-leading)]"
             >
               {locationName}
             </h2>
-            {countryName && (
+            {countryName && countryName !== locationName && (
               <p className="col-start-1 row-start-3 text-[length:var(--text-body-sm)] leading-[var(--text-body-sm-leading)] text-[var(--sky-fg-dim)]">
                 {countryName}
               </p>
@@ -297,20 +279,23 @@ export function CurrentConditions({
               />
             </span>
           </div>
-          <p className="mt-3 max-w-full font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal tracking-tight tabular-nums">
+          <p className="mt-3 max-w-full font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal tracking-tight tabular-nums max-sm:text-[length:var(--text-display-sm)] max-sm:leading-[var(--text-display-sm-leading)]">
             <span className="sr-only">{temperature} degrees Celsius</span>
             <span aria-hidden="true">{temperature}°</span>
           </p>
-          <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
-            {info.label}
-          </p>
-          {detailParts.length > 0 && (
-            <p className="mt-1 flex flex-wrap gap-x-3 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold tabular-nums text-[var(--sky-fg-dim)]">
-              {detailParts.map((part) => (
-                <span key={part}>{part}</span>
-              ))}
+          {/* One line on a phone (it wraps when it has to), two from `sm`. */}
+          <div className={HERO_SUMMARY_CLASS}>
+            <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
+              {info.label}
             </p>
-          )}
+            {detailParts.length > 0 && (
+              <p className="mt-1 flex flex-wrap gap-x-3 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold tabular-nums text-[var(--sky-fg-dim)]">
+                {detailParts.map((part) => (
+                  <span key={part}>{part}</span>
+                ))}
+              </p>
+            )}
+          </div>
           {(outlook || holdOutlook) && (
             <p
               className={`mt-3 max-w-[40ch] text-pretty text-[length:var(--text-body)] leading-[var(--text-body-leading)] ${
@@ -337,6 +322,8 @@ export function CurrentConditions({
         hasSelection={hasSelection}
         activityLine={activityLine}
       />
+      {/* Closed, or a source with no credit due: no gap where it was. */}
+      {dataNotice && <div className="mt-4 empty:hidden">{dataNotice}</div>}
       {/* Under the card: the sources (licence and data credits, how old the
           data is), then the breadcrumb, each one quiet line or short block.
           The sky is still behind them (the Conditions card under this is the

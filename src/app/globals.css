@@ -231,30 +231,13 @@
     var(--float-bottom) + var(--mobile-nav-bar-height) + 0.5rem
   );
 
-  /* The Quick actions group (.hadeda): Share, Notifications, Locations (the
-     same three on every page, owner 2026-11-11) in ONE round pill, FIXED to
-     the top right of the screen and mounted once for the whole app. Its size
-     comes from these tokens and from nothing else: --hadeda-width is the
+  /* The Quick actions group (.hadeda): search, share, profile, the header's
+     three buttons, in one round pill on the weather map, which takes the whole
+     screen and has no header. Every other page has them in Mzizi's header. Its
+     size comes from these tokens and from nothing else: --hadeda-width is the
      controls (45px each) plus the gaps between them plus the padding around
-     them, --hadeda-height one control plus that padding, and --hadeda-reserve
-     is what the breadcrumb at the left of the phone hero's top row leaves free
-     for it (the pill plus a 0.75rem gap), so the trail wraps before it reaches
-     the group. The site header leaves the same width in its row (its slot).
-     Change a gap, a padding or the number of controls here and the reserve and
-     the slot follow. Header.test.ts and viewport-layout.test.ts keep them in
-     step with the components.
-
-     On a phone the group sits in the float grid's corner (--float-top and
-     --float-right add the safe area, so it is never under a notch or status
-     bar; today the app does not set viewport-fit=cover, where those insets are
-     0), level with the hero's top row; the header row (on a page with the
-     header) puts its top padding there too, so the brand sits on the group's
-     line. From `sm` the group takes the header row's right edge instead:
-     --hadeda-top is the row's padding (--chrome-pad-y) and --hadeda-right the
-     row's gutter plus the room outside the header's 80rem column (and the
-     layout's 0.5rem left padding), so it lines up with the header's content at
-     every width. Three controls up to 767px, four from `md` (the account
-     icon), five from `lg` (Map): see the media blocks after this one. */
+     them, --hadeda-height one control plus that padding. It sits in the float
+     grid's top right corner. */
   --hadeda-controls: 3;
   --hadeda-gap: var(--float-gap);
   --hadeda-pad: var(--float-pad);
@@ -263,7 +246,6 @@
       (var(--hadeda-controls) - 1) * var(--hadeda-gap) + 2 * var(--hadeda-pad)
   );
   --hadeda-height: calc(var(--touch-target-min) + 2 * var(--hadeda-pad));
-  --hadeda-reserve: calc(var(--hadeda-width) + 0.75rem);
   /* Where a page that takes the whole screen starts its own top-right
      controls: one gap under the group (the map's layer and locate stack). */
   --hadeda-below: calc(
@@ -276,11 +258,10 @@
   --hadeda-stack-bottom: calc(
     var(--hadeda-below) + 2 * var(--touch-target-min) + var(--float-gap)
   );
+  /* The header row of the Astro copy (astro/src/components/ShellHeader.astro). */
   --chrome-max: 80rem;
   --chrome-gutter: 1rem;
   --chrome-pad-y: 0.625rem;
-  --hadeda-top: var(--float-top);
-  --hadeda-right: var(--float-right);
 
   /* Mzizi border rule: a solid border on ALL four sides, 0.5px at rest and
      1px on hover, active/selected (aria-current, aria-pressed, aria-selected,
@@ -414,6 +395,17 @@
   --input: #e5e4e0;
   --ring: var(--exp-storm);
 
+  /* Mzizi's sidebar: a card, and rows that take the muted surface. Set once,
+     read from whichever theme is on. */
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--card-foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
   /* Chart colors — Five African Minerals Palette
      Order matches minerals stripe: Tanzanite → Cobalt → Malachite → Gold → Terracotta
      Light values deepened for APCA Lc ≥ 60 contrast on surface-base (#FAF9F5) */
@@ -528,8 +520,8 @@
   /* Metric-card visual sizes (widgets/) */
   --size-insight-hero-max: 28rem;
   --size-insight-square-min: 10.5rem;
-  --size-insight-dial-max: 14rem;
-  --size-insight-moon-max: 9rem;
+  --size-insight-dial-max: 9rem;
+  --size-insight-moon-max: 6rem;
 
   /* Weather scale bars (GradientScale: the AQI card, the UV tile, the air
      quality sheet). Fixed sizes: a scale is a thin bar with a small marker on
@@ -548,42 +540,14 @@
   --color-overlay: rgba(0, 0, 0, 0.5);
 }
 
-/* The Quick actions group on the header row's grid from `sm`. The row holds
-   the brand, four text links and the group, and the group's width is what
-   decides what fits (measured with the group fixed beside the row, at 640px
-   and up; the nav is 327px at gap-6, 303px at gap-4, the wordmark 76px):
-
-     640 to 767px   three controls, the brand as its mark alone, links at gap-4
-                    (the row needs 577px of its 592px)
-     768 to 1023px  four controls (the account icon joins), the wordmark back
-                    (it needs 726px of 768)
-     1024px up      five controls (Map joins), links at gap-6 (808px of 1024)
-
-   With the group's old five-control width the brand slid under the links up to
-   815px, and at 640px "My Weather" sat under the group. A phone has the
-   account and Map in its bottom bar, and Map is also a card on every place
-   page. The row's own gutter and padding read these tokens too, so the group
-   and the row can never drift apart. 0.5rem is the layout's left padding from
-   480px (src/app/layout.tsx); the percentage is the width of the screen
-   without its scrollbar, which is what the header row centres in. */
 @media (min-width: 640px) {
   :root {
     --chrome-gutter: 1.5rem;
-    --hadeda-top: var(--chrome-pad-y);
-    --hadeda-right: calc(
-      max(0px, (100% - 0.5rem - var(--chrome-max)) / 2) + var(--chrome-gutter)
-    );
   }
 }
 @media (min-width: 768px) {
   :root {
-    --hadeda-controls: 4;
     --chrome-gutter: 2rem;
-  }
-}
-@media (min-width: 1024px) {
-  :root {
-    --hadeda-controls: 5;
   }
 }
 
@@ -1546,30 +1510,9 @@ body {
            disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  /* .hadeda — the Quick actions group (the hadeda ibis: always on the high
-     perch). Share, Notifications and Locations (and, from `sm`, Map and the
-     account icon), the same on every page (owner, 2026-11-11), in one round
-     pill FIXED to the top right, so they stay in reach while the page
-     scrolls. It has two looks, chosen by the background it sits on:
-
-       solid  the brand pill: the primary fill and its foreground (the header's
-              action pill, unchanged). The default, so any page, the map and a
-              place page scrolled past its sky read the same way.
-       clear  no fill, no border, no shadow; the icons take the sky hero's own
-              foreground (--sky-fg, white, 4.5:1 or better on every sky stop:
-              hero.test.ts). Only over the sky hero.
-
-     data-tone says which the page asked for: "solid", "clear", or "auto".
-     "auto" is clear while a sky hero is on the page ([data-sky-hero], known in
-     the first paint, so a place page never flashes the pill) and only bare sky
-     is behind the group: the hero's first line of content (above the place
-     name and the temperature) has not been moved up to it (data-past-sky is set from an
-     IntersectionObserver in QuickActions.tsx once it has, because white icons
-     over white numerals read as neither); otherwise solid. The header asks for
-     "solid" itself once its own surface is behind the group (scrolled, from
-     `sm`). The look is a handful of custom properties, set
-     once for each, so every part of the group follows. The fill and the icon
-     colour cross-fade over 200ms, and not at all under reduced motion.
+  /* .hadeda — the Quick actions group on the weather map (the hadeda ibis:
+     always on the high perch): search, share and profile in the brand pill,
+     fixed to the top right corner of the float grid.
 
      No backdrop-filter, transform or filter on the group itself (any of them
      would make it the containing block of fixed descendants). */
@@ -1592,10 +1535,9 @@ body {
       transparent
     );
     --hadeda-ring: var(--color-primary-foreground);
-    --hadeda-dot-edge: var(--color-primary);
     position: fixed;
-    top: var(--hadeda-top);
-    right: var(--hadeda-right);
+    top: var(--float-top);
+    right: var(--float-right);
     z-index: 40;
     display: flex;
     align-items: center;
@@ -1604,35 +1546,9 @@ body {
     border-radius: var(--radius-full);
     background-color: var(--hadeda-fill);
     color: var(--hadeda-ink);
-    transition-property: background-color, color;
-    transition-duration: 200ms;
-    transition-timing-function: ease;
-  }
-  /* The pages that take the whole screen and have no header (the map): the
-     float grid's corner at every width. */
-  .hadeda[data-placement="float"] {
-    top: var(--float-top);
-    right: var(--float-right);
-  }
-  /* The clear look: "clear" asked for, or "auto" with a sky hero on the page
-     whose sky has not been scrolled past the group. Nothing is drawn but the
-     icons, in the hero's own foreground. */
-  .hadeda[data-tone="clear"],
-  body:has([data-sky-hero]) .hadeda[data-tone="auto"]:not([data-past-sky]) {
-    --hadeda-fill: transparent;
-    --hadeda-ink: var(--sky-fg);
-    --hadeda-control: transparent;
-    --hadeda-control-hover: color-mix(in srgb, var(--sky-fg) 16%, transparent);
-    --hadeda-control-active: color-mix(in srgb, var(--sky-fg) 24%, transparent);
-    --hadeda-ring: var(--sky-fg);
-    --hadeda-dot-edge: transparent;
   }
   .hadeda .bee {
     background-color: var(--hadeda-control);
-  }
-  .hadeda [data-alert-dot] {
-    background-color: currentColor;
-    box-shadow: 0 0 0 2px var(--hadeda-dot-edge);
   }
   @media (hover: hover) {
     .hadeda .bee:hover {
@@ -1643,7 +1559,6 @@ body {
     background-color: var(--hadeda-control-active);
   }
   @media (prefers-reduced-motion: reduce) {
-    .hadeda,
     .hadeda .bee {
       transition: none;
     }
@@ -2037,7 +1952,7 @@ body {
   }
 
   /* .bushbuck — a selectable place row (search result, current place, saved
-     place in My Weather). One radius (--radius-card) for the row; controls
+     place). One radius (--radius-card) for the row; controls
      inside it follow their own contract (pill Button) and menus inside a
      card use --radius-sm, which is smaller than the card minus its padding. */
   .bushbuck {
@@ -2289,8 +2204,7 @@ body {
 /* .bee sits on the bg-primary Quick actions pill. The cobalt ring is the same
    colour as that pill, so it would vanish into it; use the on-primary
    foreground (white on light, near-black on dark — both >= 3:1 against the
-   primary, see globals.a11y.test.ts) instead, or the sky foreground while the
-   group is clear (--hadeda-ring). */
+   primary, see globals.a11y.test.ts): --hadeda-ring instead. */
 .bee:focus-visible {
   outline: var(--focus-ring-width, 3px) solid
     var(--hadeda-ring, var(--color-primary-foreground));
@@ -2308,12 +2222,8 @@ body {
    focusable thing there follow, with no per-control rule to forget. (A class
    or a Tailwind `focus-visible:outline-*` utility cannot do this: the global
    rule is unlayered and beats every @layer, which is also why these scopes
-   are unlayered rules and not utilities.) The unscrolled header's brand mark
-   and desktop links are the same scope, set in their own block below.
-
-   The Quick actions group (.hadeda) is not inside the hero: its controls are
-   .bee, whose ring is --hadeda-ring (the sky foreground while the group is
-   clear over the sky, the on-primary foreground on the brand pill). */
+   are unlayered rules and not utilities.) The header over the sky is the same
+   scope, set in its own block below. */
 [data-sky-hero],
 .kestrel-ink,
 .kestrel-card {
@@ -2727,37 +2637,24 @@ body {
 }
 
 /* The sky runs to the top of the screen. While a page shows the sky hero
-   ([data-sky-hero]) the phone header is not drawn: the hero's own top row holds
-   the breadcrumb, and the Quick actions group (a sibling of the header, so it
-   is not hidden with it) floats over the sky at the top right, clear (the
-   bottom controls stay, the account menu among them). From `sm` the one app
-   header stays, transparent over the sky with its text pointed at the sky
-   foreground, and only gains its blurred surface after scroll
-   ([data-scrolled]). Pure CSS on the body, so there is no flash and a page
-   without the hero (the chooser, every other route) is untouched. */
-@media (max-width: 639.98px) {
-  body:has([data-sky-hero]) [data-site-header] {
-    display: none;
-  }
-}
-/* The override is scoped to the bar's own brand mark and desktop links
-   ([data-header-ink]), never the <header> itself: the notifications popover
-   lives inside the header on a light card surface, and white text there would
-   be unreadable. */
-body:has([data-sky-hero])
-  [data-site-header]:not([data-scrolled])
-  [data-header-ink] {
-  --color-text-primary: var(--sky-fg);
-  --color-text-secondary: var(--sky-fg);
-  --color-text-tertiary: var(--sky-fg);
+   ([data-sky-hero]) Mzizi's header lies clear over it, and its name, links and
+   three buttons take the sky's foreground (white, 4.5:1 or better on every sky
+   stop: hero.test.ts). Once the page is scrolled ([data-scrolled]) it has its
+   own surface and colours again. Pure CSS on the body, so there is no flash and
+   a page without the hero is untouched. Only the header's own tokens are
+   re-pointed: the sidebar and the notifications centre are not inside it. */
+body:has([data-sky-hero]) [data-slot="mzizi-header"]:not([data-scrolled]) {
+  --foreground: var(--sky-fg);
+  --muted-foreground: var(--sky-fg);
+  --muted: color-mix(in srgb, var(--sky-fg) 16%, transparent);
+  --ring: var(--sky-fg);
   --focus-ring: var(--sky-fg);
-  color: var(--sky-fg);
 }
 body:has([data-sky-hero])
-  [data-site-header]:not([data-scrolled])
-  [data-header-ink]
-  .weaver-active {
-  color: var(--sky-fg);
+  [data-slot="mzizi-header"]:not([data-scrolled])
+  [data-slot="mzizi-header-icons"] {
+  --brand-accent: transparent;
+  --background: var(--sky-fg);
 }
 
 /* ===== Weather sky palette (redesign/weather-colours) =====

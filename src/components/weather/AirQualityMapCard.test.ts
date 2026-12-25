@@ -119,7 +119,7 @@ describe("AirQualityMapCard is not a MapLibre map", () => {
   it("shows a skeleton with role=status and aria-label=Loading while fetching", () => {
     expect(source).toContain('role="status"');
     expect(source).toContain('aria-label="Loading"');
-    expect(source).toContain("chameleon aspect-square max-h-[28rem]");
+    expect(source).toContain("chameleon aspect-[8/5] max-h-96");
   });
 
   it("renders nothing when the grid is unavailable", () => {
@@ -214,7 +214,7 @@ describe("AirQualityMapView", () => {
 
   it("keeps the centre bubble with the band's fill and a printed number", async () => {
     const { html } = await render();
-    expect(html).toContain("· My Location");
+    expect(html).toContain("· Moderate");
     expect(html).toContain("bg-wx-aqi-2");
     expect(html).toMatch(/>52</);
   });
@@ -222,7 +222,7 @@ describe("AirQualityMapView", () => {
   it("gives the picture an accessible summary and hides its parts from AT", async () => {
     const { html } = await render();
     expect(html).toContain(
-      'aria-label="Air quality around Harare: moderate (52) at your location"',
+      'aria-label="Air quality around Harare: moderate (52)"',
     );
     expect(html).toMatch(/<svg[^>]*aria-hidden="true"/);
     expect(html).toMatch(/<h2[^>]*>Air Quality Map<\/h2>/);
@@ -246,9 +246,9 @@ describe("AirQualityMapView", () => {
     expect(picture).not.toContain("<a ");
   });
 
-  it("is a square card capped in height so it reads as a large card", async () => {
+  it("is wide, capped in height, and 4:3 in the side column", async () => {
     const { html } = await render();
-    expect(html).toContain("aspect-square max-h-[28rem]");
+    expect(html).toContain("aspect-[8/5] max-h-96");
   });
 
   it("with no base map shows the reading and a text fallback, not bare squares, and credits no base map", async () => {
@@ -258,10 +258,10 @@ describe("AirQualityMapView", () => {
     expect(html).not.toContain("<polygon");
     expect(html).toContain("The map could not be loaded");
     // The reading itself is still there, in its band's colour and for AT.
-    expect(html).toContain("· My Location");
+    expect(html).toContain("· Moderate");
     expect(html).toContain("bg-wx-aqi-2");
     expect(html).toContain(
-      'aria-label="Air quality around Harare: moderate (52) at your location"',
+      'aria-label="Air quality around Harare: moderate (52)"',
     );
     // The base map is credited only when it is drawn.
     expect(html).not.toMatch(/Nyuchi Maps|OpenStreetMap/);

@@ -8,8 +8,8 @@ import {
 /**
  * Pure helpers for deriving which location the visitor is looking at.
  *
- * Shared by MyWeatherModal and Header so "the current location" can never
- * drift between the two. Nothing here reads the DOM or the store — callers
+ * One place, so "the current location" can never drift between the parts of
+ * the app that show it. Nothing here reads the DOM or the store — callers
  * pass the pathname and the persisted selection in.
  */
 
@@ -36,6 +36,7 @@ export const NON_LOCATION_ROUTES: ReadonlySet<string> = new Set([
   "callback",
   // Account and app surfaces that are not weather pages
   "profile",
+  "settings",
   "developers",
   "releases",
   "login",

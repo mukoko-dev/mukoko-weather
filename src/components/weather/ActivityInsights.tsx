@@ -2,6 +2,8 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
+import { useRouter } from "next/navigation";
+import { profileHref } from "@/lib/identity-links";
 import { type Activity, CATEGORY_STYLES } from "@/lib/activities";
 import type { WeatherData, WeatherInsights } from "@/lib/weather";
 import {
@@ -112,7 +114,7 @@ export function ActivityInsights({
   weather?: WeatherData;
 }) {
   const selectedActivities = useAppStore((s) => s.selectedActivities);
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
+  const router = useRouter();
 
   // Fetch suitability rules from database (module-level cache, 10min TTL)
   const [dbRules, setDbRules] = useState<Map<string, SuitabilityRuleDoc>>(
@@ -164,7 +166,7 @@ export function ActivityInsights({
   // Nothing picked yet → the same quiet invitation the page shows.
   if (selectedItems.length === 0) return <ActivityInvite />;
 
-  const edit = onEdit ?? (() => openMyWeather("activities"));
+  const edit = onEdit ?? (() => router.push(profileHref("activities")));
 
   // When insights data is available, show per-activity suitability cards
   if (insights) {

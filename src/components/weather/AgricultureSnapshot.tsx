@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppStore } from "@/lib/store";
+import { profileHref } from "@/lib/identity-links";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatGrid } from "./StatGrid";
 import { CropIcon, SparklesIcon } from "@/lib/weather-icons";
@@ -70,7 +71,6 @@ export function AgricultureSnapshot({
   variant = "card",
 }: Props) {
   const selected = useAppStore((s) => s.selectedActivities);
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
   const crops = useMemo(() => farmingActivities(selected), [selected]);
   const pathname = usePathname() ?? `/${location.slug}`;
   const url = agricultureUrl(location, crops);
@@ -247,13 +247,13 @@ export function AgricultureSnapshot({
           </span>
           {signedIn && crops.length === 0 ? (
             <p className="dove">
-              <button
-                type="button"
-                onClick={() => openMyWeather("activities")}
+              <Link
+                href={profileHref("activities")}
+                prefetch={false}
                 className="sunbird dik-dik"
               >
                 Pick your crops
-              </button>{" "}
+              </Link>{" "}
               for Shamwari&apos;s farm advice for {location.name}.
             </p>
           ) : signedIn ? (

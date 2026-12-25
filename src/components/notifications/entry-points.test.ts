@@ -11,55 +11,33 @@ const read = (file: string) =>
   readFileSync(resolve(__dirname, "../..", file), "utf-8");
 
 describe("entry points", () => {
-  it("the group's bell and the phone menu's row open the same centre", () => {
-    expect(read("components/layout/NotificationsButton.tsx")).toContain(
-      'openNotifications("list")',
-    );
-    expect(read("components/layout/PhoneMenu.tsx")).toContain(
-      "openNotifications()",
-    );
-  });
-
-  it("every way in opens the one centre the group's bell mounts: nothing else mounts it", () => {
-    // The open state is the store's, so a second mount would open two centres
-    // (or anchor one to an element that is not drawn). Only the bell mounts it.
+  it("one place mounts the centre: nothing else does", () => {
+    // The open state is the store's, so a second mount would open two centres.
     const mounts = [
       "components/layout/Header.tsx",
       "components/layout/AppChrome.tsx",
       "components/layout/QuickActions.tsx",
-      "components/layout/PhoneMenu.tsx",
       "components/layout/MobileNav.tsx",
-      "components/weather/MyWeatherModal.tsx",
-      "app/profile/ProfileClient.tsx",
+      "components/layout/NotificationsMount.tsx",
+      "components/identity/ProfileView.tsx",
+      "components/identity/SettingsView.tsx",
     ].filter((file) => /<NotificationsCentre\b/.test(read(file)));
-    expect(mounts).toEqual([]);
-    expect(
-      read("components/layout/NotificationsButton.tsx").match(
-        /<NotificationsCentre\b/g,
-      ),
-    ).toHaveLength(1);
+    expect(mounts).toEqual(["components/layout/NotificationsMount.tsx"]);
   });
 
-  it("the My Weather Settings tab closes itself, then opens the settings (one dialog at a time)", () => {
-    const src = read("components/weather/MyWeatherModal.tsx");
-    expect(src).toMatch(
-      /closeMyWeather\(\);\s*openNotifications\("settings"\);/,
-    );
-    expect(src).toContain("Notification settings");
-  });
-
-  it("the profile has a Notifications row that opens the settings and says how many kinds are on", () => {
-    const src = read("app/profile/ProfileClient.tsx");
+  it("the profile has a Notifications row that opens the same centre", () => {
+    const src = read("components/identity/ProfileView.tsx");
     expect(src).toContain('label="Notifications"');
-    expect(src).toContain('onClick={() => openNotifications("settings")}');
-    expect(src).toContain("prefsSummary(notificationPrefs)");
+    expect(src).toContain("onClick={() => openNotifications()}");
   });
 
-  it("the list links to the settings, and the settings link back", () => {
-    const panel = read("components/notifications/NotificationsPanel.tsx");
-    expect(panel).toContain("Alert settings");
-    const settings = read("components/notifications/NotificationSettings.tsx");
-    expect(settings).toContain("Back to alerts");
+  it("the list leads to the Notifications tab of Settings, and closes first", () => {
+    expect(read("components/notifications/NotificationsPanel.tsx")).toContain(
+      "Alert settings",
+    );
+    expect(read("components/notifications/NotificationsCentre.tsx")).toMatch(
+      /closeNotifications\(\);\s*router\.push\(settingsHref\("notifications"\)\);/,
+    );
   });
 });
 

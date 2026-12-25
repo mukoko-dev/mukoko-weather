@@ -481,13 +481,29 @@ describe("WeatherDashboard — nothing above the hero (owner, 2026-11-23)", () =
     expect(sources).not.toContain("currentSource=");
   });
 
-  it("puts the Singapore data notice in the alert banners, not on a line of its own (owner, 2026-11-23)", () => {
-    const notices = source.slice(source.indexOf("const notices ="));
-    expect(notices).toContain("<DataSourceBanner");
-    expect(source).toContain("weather.current_overlay?.source && (");
+  it("gives the Singapore data notice a banner, not a line of its own (owner, 2026-11-23), under the hero's data card", () => {
+    const [notices, dataNotice] = source
+      .slice(source.indexOf("const notices ="))
+      .split("const dataNotice =");
+    expect(notices).not.toContain("<DataSourceBanner");
+    expect(dataNotice).toContain("<DataSourceBanner");
+    expect(source).toContain("dataNotice={dataNotice}");
     expect(source).toContain("source={weather.current_overlay.source}");
     // No bare ForecastCredit for the observations anywhere in the dashboard.
     expect(source).not.toContain("currentSource={");
+  });
+
+  it("does not list the country in About when it is the place's own name", () => {
+    expect(source).toContain(
+      "{countryName && countryName !== location.name && (\n                        <InfoRow",
+    );
+  });
+
+  it("names a place that is its own country once in the breadcrumb", () => {
+    expect(source).toContain(
+      "{countryName && countryName !== location.name && (",
+    );
+    expect(source).toContain("countryName !== location.name && (");
   });
 
   it("draws the breadcrumb as one line that truncates the places in the middle first", () => {

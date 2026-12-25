@@ -1,7 +1,7 @@
 /**
  * Tests for useLocationQuickSearch — the shared debounced quick-match
- * location search extracted from MyWeatherModal and ExploreSearch so both
- * consumers can't silently drift from each other again.
+ * location search that every place search by typing uses,
+ * so they can't silently drift from each other again.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";

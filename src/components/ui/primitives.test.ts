@@ -430,7 +430,6 @@ describe("Spinner", () => {
     const { resolve } = await import("path");
     const callSites = [
       "../explore/ExploreSearch.tsx",
-      "../weather/MyWeatherModal.tsx",
       "../weather/HistoryAnalysis.tsx",
       "../weather/reports/RecentReports.tsx",
       "../../app/history/HistoryDashboard.tsx",

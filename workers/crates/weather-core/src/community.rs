@@ -493,7 +493,7 @@ pub fn limit_refusal(decision: Decision, what: Limited) -> Option<Refusal> {
 // Device profiles
 // ---------------------------------------------------------------------------
 
-pub const MAX_ACTIVITIES: usize = 30;
+pub const MAX_ACTIVITIES: usize = 60;
 pub const MAX_SAVED_LOCATIONS: usize = 10;
 
 /// Every forecast model id a device may store (the blend members, the map's
@@ -927,7 +927,7 @@ mod tests {
 
     #[test]
     fn every_forecast_model_a_device_can_pick_is_accepted() {
-        // The blend members (the map's model picker), the My Weather radio
+        // The blend members (the map's model picker), the forecast-model radio
         // group and the legacy ids older devices still carry.
         for id in [
             "best_match",

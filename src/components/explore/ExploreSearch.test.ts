@@ -12,7 +12,7 @@ const source = readFileSync(resolve(__dirname, "ExploreSearch.tsx"), "utf-8");
  */
 
 describe("ExploreSearch — instant quick matches", () => {
-  it("uses the shared quick-location-search hook — same one MyWeatherModal uses", () => {
+  it("uses the shared quick-location-search hook", () => {
     // Single shared implementation (debounce, cancellation, result shape)
     // instead of a hand-rolled copy, so typing a city name here behaves the
     // same way it does everywhere else in the app — the AI search below is
