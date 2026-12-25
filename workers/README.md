@@ -616,9 +616,23 @@ Stored places are read from one of two sources, set by the `PLACES_BACKEND` var 
 
 With `servers`, a read the Servers API does not answer (2.5 s, or anything but a 200 or a 404) falls back to the `bridge` column in the same request, and that kind of read skips the Servers API for a minute (KV markers `splaces:v1:down`, `sweather:v1:down`). The Worker logs `the Servers API gave no usable answer (status ...)`, at most twice a minute per isolate. `GET /health` on the places Worker names the source in use (`places_backend`).
 
-The Servers API also finds a community place by the platform's own slug (`harare-35c223`). The bridge does not, so that answer is dropped and the slug stays a `404` (`weather_core::locations::servers_place_lookup`). The tags (`/v1/tags`) are compiled in and are read from neither. Device profiles, reports, history and a place's history aliases stay on the bridge.
+The Servers API also finds a community place by the platform's own slug (`harare-35c223`). The bridge does not, so that answer is dropped and the slug stays a `404` (`weather_core::locations::servers_place_lookup`). The tags (`/v1/tags`) are compiled in and are read from neither. Device profiles and reports stay on the bridge.
 
 To check it, ask `GET https://weather-api.mukoko.com/v1/locations?slug=windsor-avenue-zw` and look in the places Worker logs for the line above. To go back, set `PLACES_BACKEND` to `bridge` in `places/wrangler.jsonc` and merge; the push deploys the Workers.
+
+## Past weather from the Servers API
+
+The history days MongoDB holds (`weather.weather_history`) are read from one of two sources, set by the `HISTORY_BACKEND` var in `places/wrangler.jsonc`. **`bridge` is what is committed**; `servers` turns the Servers API on.
+
+| Step (`GET /v1/history`)                           | `bridge`                              | `servers`                                                                       |
+| -------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------- |
+| The place's platform slug (`nairobi-518dd4`)       | `mongo-bridge`, inside its `/history` | Servers API `GET /v1/weather/places?near=` (`weather-read`), kept an hour in KV |
+| The stored days                                    | `mongo-bridge` `GET /history`         | Servers API `GET /v1/weather/history` (`weather-read`)                          |
+| Saving archive days, and any day of a precise spot | `mongo-bridge`                        | `mongo-bridge`                                                                  |
+
+It is the same collection either way: nothing is copied. A read the Servers API does not answer (5 s for days, or anything but a 200) falls back to the bridge in the same request and skips the Servers API for a minute (KV marker `shistory:v1:down`). A failed read is never taken as "no days". A spot is stored under its `geo:<geohash7>` cell, about 150 m, which the Servers API refuses as a position, so the bridge keeps those. `GET /health` on the places Worker names the source in use (`history_backend`).
+
+**Before turning it on:** the Servers API must answer this app's key alone on `GET /v1/weather/history` (nyuchi/nyuchi-servers-api#268). Until it does, every read is refused and falls back.
 
 ## Rules
 

@@ -76,6 +76,11 @@
     // when it does not answer). Rollback is "bridge" and a deploy.
     // See workers/README.md, "Places from the Servers API".
     "PLACES_BACKEND": "servers",
+    // Where the history days MongoDB holds are read from: "bridge" (the
+    // MongoDB bridge) or "servers" (the Nyuchi Servers API first, the bridge
+    // when it does not answer). Saving a day stays on the bridge either way.
+    // See workers/README.md, "Past weather from the Servers API".
+    "HISTORY_BACKEND": "bridge",
   },
   "kv_namespaces": [
     // Geocoding (1 day), reverse geocoding (30 days), place lookups (1 day).

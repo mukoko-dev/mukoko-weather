@@ -91,6 +91,8 @@ pub async fn fetch(mut req: Request, env: Env, ctx: Context) -> Result<Response>
                         PlacesBackend::Bridge => "bridge",
                         PlacesBackend::Servers => "servers",
                     },
+                    // Where stored history days are read from (HISTORY_BACKEND).
+                    "history_backend": sources::history_backend(&env).name(),
                 }),
             )
         }
