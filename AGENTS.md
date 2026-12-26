@@ -73,8 +73,10 @@ their `llms.txt` files.
    gracefully. `/health` is liveness and `/ready` checks each dependency. The
    version reported is the real release, never hard-coded.
 3. **Everything ships to production.** Merges to `main` ship through the
-   merge queue. Deploys run on every push to `main`, with no variable
-   gates. A missing secret fails loudly, never silently skips.
+   merge queue. A site on Vercel goes live on a minor or a major release
+   (see [Versioning](#versioning)); everything else deploys on every push to
+   `main`. There are no variable gates. A missing secret fails loudly, never
+   silently skips.
 4. **Never close a conflicting PR.** Resolve the conflict and keep every
    feature.
 5. **Think as a data scientist, a software engineer, a psychologist and an
@@ -355,33 +357,64 @@ tag in a trailing comment. Resolve the SHA first:
 ## Versioning
 
 Trunk-based, `main` only: there is no `staging` branch and no `staging`
-environment. Owner decision 2026-10-04 ([#80](https://github.com/nyuchi/.github/issues/80)),
-settled as trunk on 2026-11-23. Every merge to `main` is a release, and the
-semantic title of the merged PR decides the bump. Nobody labels a PR, and
-agents add nothing to a PR to choose a version:
+environment. Every merge to `main` is the next patch, tagged by itself. A
+person makes a minor or a major, and only that puts a site live (owner
+decision, 2026-12-26, [#80](https://github.com/nyuchi/.github/issues/80)). The
+pull request title does not choose the version:
 
-| Event                                        | Bump  | Example         |
-| -------------------------------------------- | ----- | --------------- |
-| A PR titled `fix:`, `chore:`, `docs:`, `ci:` | PATCH | 0.27.3 → 0.27.4 |
-| A PR titled `feat:`                          | MINOR | 0.27.4 → 0.28.0 |
-| A person runs the release with `bump: major` | MAJOR | 0.28.0 → 1.0.0  |
+| Event                                                       | Bump  | Example         | Puts a site live |
+| ----------------------------------------------------------- | ----- | --------------- | ---------------- |
+| A merge to `main`, whatever its title                       | PATCH | 0.27.3 → 0.27.4 | No               |
+| A person runs the release with minor, or publishes `vX.Y.0` | MINOR | 0.27.4 → 0.28.0 | Yes              |
+| A person runs the release with major, or publishes `vX.0.0` | MAJOR | 0.28.0 → 1.0.0  | Yes              |
 
+- An urgent fix goes live the same way: a person makes a minor.
+- **Agents never release a minor or a major**, and never push a tag that ends
+  in `.0`, unless the owner asks for that release in their own words.
 - A breaking-change title (`feat!:`, `fix!:`) is refused by the release
   workflow: a major is made by hand, never by a merge.
 - Minor and patch have no upper limit: patch 999 is followed by patch
   1000, minor 999 by minor 1000 (`v0.1000.0` is newer than `v0.999.0`).
-  Versions compare as numbers. Only a major is manual, and the major
-  segment stays 0–999.
-- **Agents never release a major** and never hand-edit a version to one.
-  A major is the owner's call, made from the Actions tab.
+  Versions compare as numbers. The major segment stays 0–999.
 - The version lives in tags; a repo does not commit it back. Where a
-  file carries a version (`package.json`, `Cargo.toml`, ...), CI names
-  the right one.
+  file carries a version (`package.json`, `Cargo.toml`, ...), CI accepts
+  the next patch or the next minor, and writing the minor is asking for one.
 - Released versions are never renumbered.
 
 The rules live in one place, the
 [`next-version`](./.github/actions/next-version) action and
 `reusable-trunk-release.yml`, which every repo's release flow pins by SHA.
+
+### Sites on Vercel
+
+- Pull requests, the merge queue and Dependabot get no Vercel build. A
+  skipped build reports success, so it never holds up a merge.
+- To look at one pull request, name its branch `preview/...` or put
+  `[preview]` in the message of its last commit.
+- A merge to `main` builds once, at its own address, off the live site.
+- A minor or a major goes live through the repo's _Go live_ workflow
+  (`go-live.yml`), which calls
+  [`reusable-vercel-go-live.yml`](https://github.com/nyuchi/.github/blob/main/.github/workflows/reusable-vercel-go-live.yml).
+  It moves the live domains to the build `main` already made.
+- Every Vercel project carries this Ignored Build Step:
+
+  ```sh
+  case "$VERCEL_ENV:$VERCEL_GIT_COMMIT_REF:$VERCEL_GIT_COMMIT_MESSAGE" in production:*) exit 1;; *:gh-readonly-queue/*) exit 0;; *:preview/*|*"[preview]"*) exit 1;; esac; exit 0
+  ```
+
+- A new site gets `go-live.yml` first, and only then "Auto-assign Custom
+  Production Domains" off. The other way round it has no way to go live.
+- **A site without `go-live.yml` still goes live from `main`**, until its
+  repo is switched over.
+- What runs on every merge, such as a Worker deploy or a database script, is
+  ahead of the live site until the next minor. It has to work with the older
+  site.
+
+### Packages and servers
+
+Nothing changes in when they ship. A package publishes on any `v*` tag, so a
+patch publishes as a minor did. Services on Cloudflare Workers, Fly and
+Coolify keep their own deploys.
 
 ---
 
@@ -480,12 +513,11 @@ concurrent merge calls, not from git itself. These rules remove it.
   at the same commit (two spaces before `#`); Dependabot raises the pin
   after each release. Never `@main`, never a bare SHA without its tag
   comment.
-- **Releases are automatic.** Agents do not cut minor or patch releases
-  by hand: every merge to the default branch is tagged from its PR title
-  (`reusable-trunk-release.yml`, or `auto-release.yml` as the
+- **Patches are automatic.** Every merge to the default branch is tagged as
+  the next patch (`reusable-trunk-release.yml`, or `auto-release.yml` as the
   enterprise-owned `bundu-release` app, whose key lives only in the
   `org-release` environment, for repos with no release workflow of their
-  own). A MAJOR is still the owner's call, made by hand. A repo opts out
+  own). A minor or a major is the owner's call, made by hand. A repo opts out
   with the `AUTO_RELEASE=off` variable.
 - **Advisory waivers are org-level.** The dependency review blocks an
   advisory only while a patched release exists. The only waivers are the

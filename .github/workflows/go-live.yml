@@ -1,0 +1,31 @@
+# A MINOR or a MAJOR is made by hand, here, and only that goes live (org rule,
+# 2026-12-26). Run this workflow and pick one, or publish a GitHub release
+# whose new tag ends in .0, such as v0.5.0. Merges to main are patches: built
+# by Vercel at their own address, not live.
+name: Go live
+
+on:
+  push:
+    tags: ['v[0-9]*.[0-9]*.0']
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: What to release from main and put live.
+        required: true
+        type: choice
+        options: [minor, major]
+        default: minor
+
+permissions:
+  contents: read
+
+jobs:
+  go-live:
+    permissions:
+      contents: write
+    uses: nyuchi/.github/.github/workflows/reusable-vercel-go-live.yml@2aa306a81eb78a689ea816d1f99540a784facbb4  # v0.60.1
+    with:
+      projects: mukoko-weather
+      bump: ${{ inputs.bump || '' }}
+    secrets:
+      vercel-token: ${{ secrets.VERCEL_TOKEN }}
