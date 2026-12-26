@@ -632,7 +632,7 @@ To check it, ask `GET https://weather-api.mukoko.com/v1/locations?slug=windsor-a
 
 ## Past weather from the Servers API
 
-The history days MongoDB holds (`weather.weather_history`) are read from one of two sources, set by the `HISTORY_BACKEND` var in `places/wrangler.jsonc`. **`bridge` is what is committed**; `servers` turns the Servers API on.
+The history days MongoDB holds (`weather.weather_history`) are read from one of two sources, set by the `HISTORY_BACKEND` var in `places/wrangler.jsonc`. **`servers` is what is committed** (since 2026-12-26); `bridge` is the way back.
 
 | Step (`GET /v1/history`)                           | `bridge`                              | `servers`                                                                       |
 | -------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------- |
@@ -642,7 +642,7 @@ The history days MongoDB holds (`weather.weather_history`) are read from one of 
 
 It is the same collection either way: nothing is copied. A read the Servers API does not answer (5 s for days, or anything but a 200) falls back to the bridge in the same request and skips the Servers API for a minute (KV marker `shistory:v1:down`). A failed read is never taken as "no days". A spot is stored under its `geo:<geohash7>` cell, about 150 m, which the Servers API refuses as a position, so the bridge keeps those. `GET /health` on the places Worker names the source in use (`history_backend`).
 
-**Before turning it on:** the Servers API must answer this app's key alone on `GET /v1/weather/history` (nyuchi/nyuchi-servers-api#268). Until it does, every read is refused and falls back.
+To check it, ask for a range whose days are all stored (`GET https://weather-api.mukoko.com/v1/history?location=harare&start=2026-09-01&end=2026-10-09`) and look in the places Worker logs for `the Servers API gave no usable answer`. Never check with a range that has gaps: the missing days are fetched from an archive and saved. To go back, set `HISTORY_BACKEND` to `bridge` in `places/wrangler.jsonc` and merge; the push deploys the Workers.
 
 ## Rules
 
