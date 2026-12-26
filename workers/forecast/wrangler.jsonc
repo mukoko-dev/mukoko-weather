@@ -85,12 +85,13 @@
     // backend cutover"). Set to "d1", not removed: keep_vars would keep a
     // "nyuchi" already deployed.
     "STATIONS_BACKEND": "d1",
-    // Where the season calendars are read from: "compiled" (the rows built
-    // into this Worker) or "servers" (the shared weather.seasons records,
-    // through the Nyuchi Servers API; the compiled rows when it does not
-    // answer with a whole year). See workers/README.md, "Seasons from the
-    // Servers API".
-    "SEASONS_BACKEND": "compiled",
+    // Where the season calendars are read from: "servers" (the shared
+    // weather.seasons records, through the Nyuchi Servers API; the compiled
+    // rows when it does not answer with a whole year) or "compiled" (only the
+    // rows built into this Worker, the way back). Set, not removed, to go
+    // back: keep_vars would keep the deployed "servers". See
+    // workers/README.md, "Seasons from the Servers API".
+    "SEASONS_BACKEND": "servers",
   },
   "services": [
     // The Nyuchi Servers API, asked only when SEASONS_BACKEND is "servers".

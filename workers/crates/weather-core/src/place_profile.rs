@@ -2529,9 +2529,9 @@ mod tests {
             SeasonsBackend::from_var(Some(" Servers ")),
             SeasonsBackend::Servers
         );
-        // What is committed is what a merge deploys: off.
+        // What is committed is what a merge deploys: on.
         assert!(include_str!("../../../forecast/wrangler.jsonc")
-            .contains(r#""SEASONS_BACKEND": "compiled""#));
+            .contains(r#""SEASONS_BACKEND": "servers""#));
     }
 
     #[test]

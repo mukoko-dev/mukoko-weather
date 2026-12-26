@@ -606,13 +606,13 @@ Owner steps:
 
 ## Seasons from the Servers API
 
-A country's season calendar on the profile route (`mukoko-weather-forecast` `/profile`) comes from one of two sources, set by the `SEASONS_BACKEND` var in `forecast/wrangler.jsonc`. **`compiled` is what is committed**: the rows built into the Worker (`crates/weather-core/data/seasons.json`). `servers` reads the shared `weather.seasons` records, the ones the website reads, through the Nyuchi Servers API (`GET /v1/weather/seasons?country=`, scope `weather-read`), so one corrected record reaches the website, the API and the app. An answer is kept an hour in KV (`seasons:v1:<country>`); nothing else is copied.
+A country's season calendar on the profile route (`mukoko-weather-forecast` `/profile`) comes from one of two sources, set by the `SEASONS_BACKEND` var in `forecast/wrangler.jsonc`. **`servers` is what is committed** (since 2026-12-26): the shared `weather.seasons` records, the ones the website reads, through the Nyuchi Servers API (`GET /v1/weather/seasons?country=`, scope `weather-read`), so one corrected record reaches the website, the API and the app. `compiled` is the way back: only the rows built into the Worker (`crates/weather-core/data/seasons.json`). An answer is kept an hour in KV (`seasons:v1:<country>`); nothing else is copied.
 
-The compiled rows are used when the Servers API does not answer (2.5 s, or anything but a 200; it is then skipped for a minute in that isolate) and when its rows leave a month without a season. On 2026-12-23 the shared records had no April or May for Brunei, Malaysia and Singapore, so those three stay on the compiled rows until the records are added.
+The compiled rows are used when the Servers API does not answer (2.5 s, or anything but a 200; it is then skipped for a minute in that isolate) and when its rows leave a month without a season. On 2026-12-26 the shared records and the compiled rows were the same for 64 of the 67 countries. The other three, Brunei, Malaysia and Singapore, have no shared record for April and May, so they stay on the compiled rows until it is added.
 
 The AI Worker's own season line (`weather_core::ai::summary::season_for`) still uses the compiled rows, and the website still reads MongoDB itself. Both come later.
 
-**Before turning it on:** the Servers API must answer this app's key alone on that route (nyuchi/nyuchi-servers-api#268). Until it does, every read is refused and the compiled rows are used.
+To check it, ask `GET https://weather-api.mukoko.com/v1/locations/profile?slug=harare` and look in the forecast Worker logs for `seasons: the Servers API gave no usable answer`. To go back, set `SEASONS_BACKEND` to `compiled` in `forecast/wrangler.jsonc` and merge; the push deploys the Workers.
 
 ## Places from the Servers API
 
