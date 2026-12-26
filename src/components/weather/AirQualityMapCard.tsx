@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { MapCredits } from "./map/MapCredits";
-import { StaticMapTiles, useStaticTileMap } from "./map/StaticTileMap";
+import { StaticMapImage, useStaticTileMap } from "./map/StaticTileMap";
 import {
   AQI_BAND_BG_CLASS,
   AQI_BAND_FILL_CLASS,
@@ -10,12 +10,14 @@ import {
   aqiBand,
   aqFieldRaster,
   fetchAirQualityGrid,
+  withCentreReading,
   type AqGridResponse,
   type AqiBand,
 } from "@/lib/aq-grid";
 import { aqStaticCells, aqStaticField } from "@/lib/aq-static-cells";
 import { rasterDataUrl, rasterPalette } from "@/lib/field-raster-image";
 import { attributionForLayer, overlayAttribution } from "@/lib/map-sources";
+import { useWorkerData } from "@/lib/use-worker-data";
 
 /** Grid shape requested from the API: 7×7 points across ±40 km. */
 const GRID_RADIUS_KM = 40;
@@ -32,7 +34,7 @@ export const AQI_FIELD_OPACITY = 0.55;
 type CardState =
   | { status: "loading" }
   | { status: "unavailable" }
-  | { status: "ready"; data: AqGridResponse; aqi: number; band: AqiBand };
+  | { status: "ready"; data: AqGridResponse };
 
 interface AirQualityMapCardProps {
   lat: number;
@@ -43,10 +45,13 @@ interface AirQualityMapCardProps {
 
 /**
  * Apple-Weather-style "AIR QUALITY MAP": a picture of the AQI grid around the
- * place, plus a centred "{aqi} · My Location" bubble. Renders nothing when the
+ * place, plus a centred "{aqi} · {band}" bubble. Renders nothing when the
  * grid is unavailable so a provider outage never shows an empty card.
  *
- * The picture is four MapTiler raster tiles with the grid drawn over them as
+ * The bubble is the Air quality tile's own reading (the same shared request,
+ * so it costs nothing), put at the grid's centre: one place, one number.
+ *
+ * The picture is the base map, drawn once as an image, with the grid over it as
  * the same smooth banded image the full map shows (`aqFieldRaster`, painted to
  * an offscreen canvas and placed as an SVG `<image>`, with the band outlines as
  * paths; src/lib/static-map.ts, src/lib/aq-static-cells.ts), not a MapLibre map
@@ -63,6 +68,7 @@ export function AirQualityMapCard({
   placeName,
 }: AirQualityMapCardProps) {
   const [state, setState] = useState<CardState>({ status: "loading" });
+  const reading = useWorkerData<{ aqi?: number }>("air-quality", { lat, lon });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,7 +85,7 @@ export function AirQualityMapCard({
           setState({ status: "unavailable" });
           return;
         }
-        setState({ status: "ready", data, aqi, band: aqiBand(aqi) });
+        setState({ status: "ready", data });
       })
       .catch(() => {
         if (!controller.signal.aborted) setState({ status: "unavailable" });
@@ -87,26 +93,38 @@ export function AirQualityMapCard({
     return () => controller.abort();
   }, [lat, lon]);
 
+  const gridData = state.status === "ready" ? state.data : null;
+  const placeAqi = reading.status === "ready" ? reading.data.aqi : null;
+  const data = useMemo(
+    () => (gridData ? withCentreReading(gridData, placeAqi) : null),
+    [gridData, placeAqi],
+  );
+
   if (state.status === "unavailable") return null;
 
-  if (state.status === "loading") {
+  // Wait for the tile's reading too, so the number never changes on screen. A
+  // failed one settles as well, and the grid's own centre stands.
+  if (state.status === "loading" || reading.status === "loading") {
     return (
       <div
         role="status"
         aria-label="Loading"
-        className="chameleon aspect-square max-h-[28rem] w-full"
+        className="chameleon aspect-[8/5] max-h-96 w-full lg:aspect-[4/3]"
       />
     );
   }
+
+  const aqi = data?.center?.aqi;
+  if (!data || aqi === null || aqi === undefined) return null;
 
   return (
     <AirQualityMapView
       lat={lat}
       lon={lon}
       placeName={placeName}
-      data={state.data}
-      aqi={state.aqi}
-      band={state.band}
+      data={data}
+      aqi={aqi}
+      band={aqiBand(aqi)}
     />
   );
 }
@@ -125,7 +143,7 @@ export function AirQualityMapView({
   band: AqiBand;
 }) {
   const headingId = useId();
-  const { picture, tilesShown, onTileError } = useStaticTileMap({
+  const { picture, image, failed } = useStaticTileMap({
     lat,
     lon,
     zoom: MAP_ZOOM,
@@ -146,7 +164,7 @@ export function AirQualityMapView({
     () => (imageUrl ? [] : aqStaticCells(data, MAP_ZOOM)),
     [data, imageUrl],
   );
-  const summary = `Air quality around ${placeName}: ${AQI_BAND_LABELS[band].toLowerCase()} (${aqi}) at your location`;
+  const summary = `Air quality around ${placeName}: ${AQI_BAND_LABELS[band].toLowerCase()} (${aqi})`;
 
   return (
     <section aria-labelledby={headingId} className="baobab overflow-hidden p-0">
@@ -157,11 +175,11 @@ export function AirQualityMapView({
         <span className="dove text-sm">{data.source}</span>
       </div>
 
-      {tilesShown ? (
+      {!failed ? (
         <div
           role="img"
           aria-label={summary}
-          className="relative mx-auto aspect-square max-h-[28rem] w-full bg-surface-base"
+          className="relative mx-auto aspect-[8/5] max-h-96 w-full bg-surface-base lg:aspect-[4/3]"
         >
           <svg
             viewBox={picture.viewBox}
@@ -169,10 +187,10 @@ export function AirQualityMapView({
             className="absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
-            <StaticMapTiles picture={picture} onTileError={onTileError} />
+            <StaticMapImage picture={picture} image={image} />
             {imageUrl && field ? (
               <>
-                {/* One smooth banded image over the tiles, stretched between
+                {/* One smooth banded image over the map, stretched between
                     its corners (north and south projected, not linear). */}
                 <image
                   href={imageUrl}
@@ -219,8 +237,8 @@ export function AirQualityMapView({
           />
         </div>
       ) : (
-        // No MapTiler key, or every tile failed: cells over nothing say
-        // nothing, so the reading stands alone, as MapPreview's text does.
+        // The base map could not be drawn: cells over nothing say nothing,
+        // so the reading stands alone, as MapPreview's text does.
         <div
           role="img"
           aria-label={summary}
@@ -235,9 +253,9 @@ export function AirQualityMapView({
           data, or only the data when no base map is drawn. */}
       <MapCredits
         credits={
-          tilesShown
-            ? attributionForLayer("airQuality")
-            : overlayAttribution("airQuality")
+          failed
+            ? overlayAttribution("airQuality")
+            : attributionForLayer("airQuality")
         }
         className="mt-0 px-[var(--space-card)] py-2 text-sm"
       />
@@ -245,7 +263,8 @@ export function AirQualityMapView({
   );
 }
 
-/** The "{aqi} · My Location" bubble: the band's EPA fill and the printed number. */
+/** The "{aqi} · {band}" bubble: the band's EPA fill, the printed number and its
+ *  name. Not "My Location": the card is drawn for any place, visited or not. */
 function AqiBubble({
   aqi,
   band,
@@ -258,14 +277,14 @@ function AqiBubble({
   return (
     <div
       aria-hidden="true"
-      className={`flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-button)] border border-border bg-surface-card/95 px-3 py-1.5 text-sm font-medium text-text-primary shadow-lg backdrop-blur-sm ${className ?? ""}`}
+      className={`flex w-max max-w-[90%] items-center gap-1.5 rounded-[var(--radius-button)] border border-border bg-surface-card/95 px-3 py-1.5 text-sm font-medium text-text-primary shadow-lg backdrop-blur-sm ${className ?? ""}`}
     >
       <span
         aria-hidden="true"
         className={`size-3 shrink-0 rounded-full ring-1 ring-wx-outline ${AQI_BAND_BG_CLASS[band]}`}
       />
       <span className="text-base font-semibold text-text-primary">{aqi}</span>
-      <span>· My Location</span>
+      <span>· {AQI_BAND_LABELS[band]}</span>
     </div>
   );
 }

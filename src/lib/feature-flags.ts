@@ -59,7 +59,7 @@ export const FLAGS = {
    */
   model_map_layers: false,
   /**
-   * Apple Weather (WeatherKit) as a forecast model: a pick in My Weather and
+   * Apple Weather (WeatherKit) as a forecast model: a choice in Settings and
    * a series in the model comparison. OFF until two things are true: the
    * Servers API origin (Gwaihir) serves `apple_weatherkit` (a picker entry
    * that does nothing would be a lie), and the owner has confirmed that the

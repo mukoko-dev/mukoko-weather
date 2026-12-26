@@ -58,6 +58,13 @@
       "secret_name": "MUKOKO_WEATHER_NYUCHI_API_KEY",
     },
     {
+      // The Nyuchi Servers API caller key (client nyk_weather; weather-read),
+      // the same store secret as mukoko-weather-places.
+      "binding": "MUKOKO_WEATHER_SERVERS_API_KEY",
+      "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+      "secret_name": "MUKOKO_WEATHER_SERVERS_API_KEY",
+    },
+    {
       // The paid Open-Meteo plan's key. The store secret is named
       // OPEN_METEO_API_KEY (created that way by the owner); only the binding
       // carries the app prefix. Without a key every call stays on the free
@@ -78,7 +85,19 @@
     // backend cutover"). Set to "d1", not removed: keep_vars would keep a
     // "nyuchi" already deployed.
     "STATIONS_BACKEND": "d1",
+    // Where the season calendars are read from: "servers" (the shared
+    // weather.seasons records, through the Nyuchi Servers API; the compiled
+    // rows when it does not answer with a whole year) or "compiled" (only the
+    // rows built into this Worker, the way back). Set, not removed, to go
+    // back: keep_vars would keep the deployed "servers". See
+    // workers/README.md, "Seasons from the Servers API".
+    "SEASONS_BACKEND": "servers",
   },
+  "services": [
+    // The Nyuchi Servers API, asked only when SEASONS_BACKEND is "servers".
+    // Internal: no public hop.
+    { "binding": "SERVERS_API", "service": "nyuchi-servers-api-edge" },
+  ],
   "kv_namespaces": [
     // Forecasts (15 min), air quality (1 h) and place lookups (1 day / 1 hour
     // for misses).

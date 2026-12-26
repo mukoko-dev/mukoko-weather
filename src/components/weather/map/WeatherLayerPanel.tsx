@@ -19,7 +19,7 @@ import {
   Thermometer,
   Wind,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   AIR_QUALITY_LAYER_ID,
   MAP_CHIPS,

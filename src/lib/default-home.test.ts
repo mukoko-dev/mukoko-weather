@@ -80,17 +80,15 @@ describe("the home page falls back to Harare (source)", () => {
     ]) {
       expect(home).not.toContain(text);
     }
-    // Where search and browse live instead (My Weather, the prompt card, the
-    // header / phone menu, the Locations list).
-    expect(home).toContain("onSearch={() => openMyWeather()}");
-    expect(read("../components/layout/PhoneMenu.tsx")).toContain(
-      "openMyWeather",
+    // Where search and browse live instead (the prompt card, the
+    // header's search, the bar's Map, the Locations list).
+    expect(read("../components/weather/LocationPromptCard.tsx")).toContain(
+      "href={LOCATIONS_HREF}",
+    );
+    expect(read("../components/layout/Header.tsx")).toContain(
+      "href: LOCATIONS_HREF",
     );
     expect(read("../lib/nav-destinations.ts")).toContain("/explore");
-    // The Locations list link (top right of the screen since 2026-11-11).
-    expect(read("../components/layout/LocationsLink.tsx")).toContain(
-      '"/locations"',
-    );
   });
 
   it("with nothing seeded the client shows Harare (or the remembered shipped place) through the place stage", () => {

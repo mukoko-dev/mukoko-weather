@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAppStore } from "@/lib/store";
+import Link from "next/link";
+import { profileHref } from "@/lib/identity-links";
 import { trackEvent } from "@/lib/analytics";
 import type { CurrentWeather, HourlyWeather } from "@/lib/weather";
 import { HeroDayCurve, type HeroCurveSource } from "./HeroDayCurve";
@@ -93,7 +94,6 @@ function ActivitiesRow({
   hasSelection: boolean;
   activityLine: HeroActivityLine | null;
 }) {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
   const row = HERO_ROW_CLASS;
 
   if (hasSelection) {
@@ -111,16 +111,16 @@ function ActivitiesRow({
     );
   }
   return (
-    <button
-      type="button"
-      onClick={() => {
-        trackEvent("activities_invite_clicked", { source: "hero" });
-        openMyWeather("activities");
-      }}
+    <Link
+      href={profileHref("activities")}
+      prefetch={false}
+      onClick={() =>
+        trackEvent("activities_invite_clicked", { source: "hero" })
+      }
       className={`${row} justify-between text-left hover:text-primary`}
     >
       <span>Add your activities</span>
       <span aria-hidden="true">→</span>
-    </button>
+    </Link>
   );
 }

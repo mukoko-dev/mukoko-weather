@@ -71,7 +71,7 @@ describe("analytics", () => {
       globalThis.window = {};
 
       expect(() => {
-        trackEvent("modal_opened", { modal: "my-weather" });
+        trackEvent("modal_opened", { modal: "activities" });
       }).not.toThrow();
     });
 

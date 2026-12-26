@@ -1,14 +1,21 @@
-//! Air quality: the EPA AQI (0 to 500) from Open-Meteo pollutant data.
+//! Air quality: the US EPA AQI (0 to 500) from Open-Meteo.
 //!
-//! Ported from `api/py/_air_quality.py`. Open-Meteo's Air Quality API gives
-//! concentrations in µg/m³; each pollutant gets an EPA sub-index by linear
-//! interpolation between breakpoints, and the overall AQI is the highest
-//! sub-index (the dominant pollutant). The breakpoint tables are EPA's,
-//! converted from ppb/ppm to µg/m³ at 25 °C and 1 atm. NH3 has no EPA
-//! breakpoints: its concentration is reported but does not score.
+//! The index is Open-Meteo's own `us_aqi` for the current hour, with its
+//! per-pollutant indices ([`provider_index`]). It follows the EPA's rule:
+//! particles are averaged over 24 hours and carbon monoxide over 8, against
+//! the breakpoints in force since May 2024. It is also the number the air
+//! quality grid carries (`aq_grid.rs`), so the tile, the map, the app and the
+//! API all say the same thing about a place.
 //!
-//! The same request also asks for the hourly US AQI with `past_days=1`, so the
-//! answer can say whether the air is better or worse than at this hour
+//! [`compute`] scores one hour's concentrations instead (ported from
+//! `api/py/_air_quality.py`). It is only the fallback for an answer without
+//! `us_aqi`, because one hour is not the period the EPA's particle breakpoints
+//! are for. The tables are EPA's (40 CFR 58 Appendix G), gases converted from
+//! ppb/ppm to µg/m³ at 25 °C and 1 atm. NH3 has no EPA breakpoints: its
+//! concentration is reported but does not score.
+//!
+//! The hourly US AQI is asked for with `past_days=1`, so the answer can also
+//! say whether the air is better or worse than at this hour
 //! yesterday ([`us_aqi_same_hour_pair`], [`trend`]). Both are pinned to the
 //! Python by `tests/fixtures/air-quality-trend.json`, whose `expected` values
 //! real functions produced before they were removed (frozen oracle data, #333).
@@ -33,6 +40,17 @@ pub const POLLUTANT_FIELDS: [(&str, &str); 7] = [
     ("ammonia", "nh3"),
 ];
 
+/// Open-Meteo's per-pollutant US AQI fields (hourly), then the key the app
+/// uses. NH3 has none.
+pub const SUB_INDEX_FIELDS: [(&str, &str); 6] = [
+    ("us_aqi_pm2_5", "pm2_5"),
+    ("us_aqi_pm10", "pm10"),
+    ("us_aqi_ozone", "o3"),
+    ("us_aqi_nitrogen_dioxide", "no2"),
+    ("us_aqi_sulphur_dioxide", "so2"),
+    ("us_aqi_carbon_monoxide", "co"),
+];
+
 /// WHO 2021 guideline values (µg/m³), shown next to the EPA buckets.
 pub const WHO_GUIDELINES_UGM3: [(&str, f64); 7] = [
     ("pm2_5", 15.0),
@@ -47,13 +65,14 @@ pub const WHO_GUIDELINES_UGM3: [(&str, f64); 7] = [
 /// `(concentration low, concentration high, AQI low, AQI high)`.
 type Breakpoint = (f64, f64, f64, f64);
 
+/// The 24-hour PM2.5 breakpoints in force since May 2024 (89 FR 16403).
 const PM2_5: [Breakpoint; 6] = [
-    (0.0, 12.0, 0.0, 50.0),
-    (12.1, 35.4, 51.0, 100.0),
+    (0.0, 9.0, 0.0, 50.0),
+    (9.1, 35.4, 51.0, 100.0),
     (35.5, 55.4, 101.0, 150.0),
-    (55.5, 150.4, 151.0, 200.0),
-    (150.5, 250.4, 201.0, 300.0),
-    (250.5, 500.4, 301.0, 500.0),
+    (55.5, 125.4, 151.0, 200.0),
+    (125.5, 225.4, 201.0, 300.0),
+    (225.5, 325.4, 301.0, 500.0),
 ];
 const PM10: [Breakpoint; 6] = [
     (0.0, 54.0, 0.0, 50.0),
@@ -169,13 +188,16 @@ pub fn compute(pollutants: &[(&str, Option<f64>)]) -> Value {
 }
 
 /// The Open-Meteo Air Quality request for a point: the current pollutant
-/// values, and the hourly US AQI for yesterday and today (one request, so the
-/// trend costs no second round trip).
+/// values, and the hourly US AQI (overall and per pollutant) for yesterday and
+/// today. One request, so neither the index nor the trend costs a second round
+/// trip.
 pub fn open_meteo_url(lat: f64, lon: f64) -> String {
     let fields: Vec<&str> = POLLUTANT_FIELDS.iter().map(|(f, _)| *f).collect();
+    let indices: Vec<&str> = SUB_INDEX_FIELDS.iter().map(|(f, _)| *f).collect();
     format!(
-        "{OPEN_METEO_AQ_URL}?latitude={lat}&longitude={lon}&current={}&hourly=us_aqi&past_days=1&timezone=auto",
-        fields.join(",")
+        "{OPEN_METEO_AQ_URL}?latitude={lat}&longitude={lon}&current={}&hourly=us_aqi,{}&past_days=1&timezone=auto",
+        fields.join(","),
+        indices.join(",")
     )
 }
 
@@ -254,6 +276,56 @@ fn aqi_int(v: &Value) -> Option<i64> {
     f.is_finite().then(|| f.round_ties_even() as i64)
 }
 
+/// The local hour an answer is for: its `current.time`.
+fn current_hour(raw: &Value) -> Option<NaiveDateTime> {
+    parse_local_hour(raw.pointer("/current/time").and_then(Value::as_str)?)
+}
+
+/// An hourly index series' value at a local hour. `None` for a series that is
+/// missing or of a different length from `hourly.time`, and for an hour it
+/// does not hold.
+fn hourly_index_at(raw: &Value, field: &str, when: NaiveDateTime) -> Option<i64> {
+    let hourly = raw.get("hourly")?;
+    let times = hourly.get("time")?.as_array()?;
+    let values = hourly.get(field)?.as_array()?;
+    if times.len() != values.len() {
+        return None;
+    }
+    // Match on "YYYY-MM-DDTHH" so a minute or second suffix never breaks it.
+    // The last matching hour wins, as the Python's dict does.
+    let key = when.format("%Y-%m-%dT%H").to_string();
+    let i = times.iter().rposition(|t| {
+        t.as_str()
+            .is_some_and(|t| t.chars().take(13).collect::<String>() == key)
+    })?;
+    aqi_int(&values[i])
+}
+
+/// The index as the provider publishes it for the current hour, in the shape
+/// [`compute`] answers: `us_aqi`, its category, the per-pollutant indices and
+/// the pollutant with the highest one. `None` without a current `us_aqi`.
+pub fn provider_index(raw: &Value) -> Option<Value> {
+    let now = current_hour(raw)?;
+    let aqi = hourly_index_at(raw, "us_aqi", now).filter(|aqi| *aqi >= 0)?;
+    let mut subs = Map::new();
+    let mut dominant: Option<(&str, i64)> = None;
+    for (field, key) in SUB_INDEX_FIELDS {
+        let Some(idx) = hourly_index_at(raw, field, now).filter(|idx| *idx >= 0) else {
+            continue;
+        };
+        subs.insert(key.to_owned(), json!(idx));
+        if dominant.is_none_or(|(_, best)| idx > best) {
+            dominant = Some((key, idx));
+        }
+    }
+    Some(json!({
+        "aqi": aqi,
+        "level": level_for(aqi),
+        "dominantPollutant": dominant.map(|(key, _)| key),
+        "subIndexes": subs,
+    }))
+}
+
 /// Today's and yesterday's US AQI at the current local hour, from the hourly
 /// `us_aqi` series requested with `past_days=1` (port of
 /// `_us_aqi_same_hour_pair`). Both values come from Open-Meteo's own US AQI,
@@ -261,41 +333,12 @@ fn aqi_int(v: &Value) -> Option<i64> {
 /// length from `hourly.time`, or an unreadable `current.time` gives `None`
 /// for both.
 pub fn us_aqi_same_hour_pair(raw: &Value) -> SameHourPair {
-    let empty = SameHourPair::default();
-    let Some(current_time) = raw
-        .pointer("/current/time")
-        .and_then(Value::as_str)
-        .filter(|t| !t.is_empty())
-    else {
-        return empty;
-    };
-    let times = raw
-        .pointer("/hourly/time")
-        .and_then(Value::as_array)
-        .map_or(&[][..], Vec::as_slice);
-    let values = raw
-        .pointer("/hourly/us_aqi")
-        .and_then(Value::as_array)
-        .map_or(&[][..], Vec::as_slice);
-    if times.len() != values.len() {
-        return empty;
-    }
-    let Some(now) = parse_local_hour(current_time) else {
-        return empty;
-    };
-    // Match on "YYYY-MM-DDTHH" so a minute or second suffix never breaks it.
-    // The last matching hour wins, as the Python's dict does.
-    let at = |when: NaiveDateTime| -> Option<i64> {
-        let key = when.format("%Y-%m-%dT%H").to_string();
-        let i = times.iter().rposition(|t| {
-            t.as_str()
-                .is_some_and(|t| t.chars().take(13).collect::<String>() == key)
-        })?;
-        aqi_int(&values[i])
+    let Some(now) = current_hour(raw) else {
+        return SameHourPair::default();
     };
     SameHourPair {
-        today: at(now),
-        yesterday: at(now - Duration::days(1)),
+        today: hourly_index_at(raw, "us_aqi", now),
+        yesterday: hourly_index_at(raw, "us_aqi", now - Duration::days(1)),
     }
 }
 
@@ -333,9 +376,21 @@ pub fn fill_trend_defaults(body: &mut Value) {
 }
 
 /// The whole answer body (less `source`, `whoGuidelines` and `fetchedAt`,
-/// which the Worker adds) from an Open-Meteo Air Quality response.
+/// which the Worker adds) from an Open-Meteo Air Quality response. The index
+/// is the provider's ([`provider_index`]); the one scored from this hour's
+/// concentrations stands in only when the answer carries none. An answer with
+/// the overall index but no per-pollutant ones keeps the scored breakdown, so
+/// the main pollutant is still named.
 pub fn payload_from_open_meteo(raw: &Value) -> Value {
     let mut body = payload(&pollutants_from_open_meteo(raw));
+    if let Some(index) = provider_index(raw) {
+        body["aqi"] = index["aqi"].clone();
+        body["level"] = index["level"].clone();
+        if !index["dominantPollutant"].is_null() {
+            body["dominantPollutant"] = index["dominantPollutant"].clone();
+            body["subIndexes"] = index["subIndexes"].clone();
+        }
+    }
     add_trend(&mut body, us_aqi_same_hour_pair(raw));
     body
 }
@@ -351,8 +406,10 @@ pub fn who_guidelines() -> Value {
 }
 
 /// The cache key for a point: four decimals (about 11 m), as in Python.
+/// `v2`: the index is the provider's, so a row scored the old way is never
+/// served as if it were.
 pub fn cache_key(lat: f64, lon: f64) -> String {
-    format!("aq:v1:{lat:.4}_{lon:.4}")
+    format!("aq:v2:{lat:.4}_{lon:.4}")
 }
 
 #[cfg(test)]
@@ -361,11 +418,14 @@ mod tests {
 
     #[test]
     fn sub_index_matches_the_epa_anchors() {
-        assert_eq!(sub_index(12.0, &PM2_5), Some(50));
-        assert_eq!(sub_index(12.1, &PM2_5), Some(51));
+        assert_eq!(sub_index(9.0, &PM2_5), Some(50));
+        assert_eq!(sub_index(9.1, &PM2_5), Some(51));
+        assert_eq!(sub_index(35.4, &PM2_5), Some(100));
         assert_eq!(sub_index(35.5, &PM2_5), Some(101));
         assert_eq!(sub_index(55.5, &PM2_5), Some(151));
-        assert_eq!(sub_index(250.5, &PM2_5), Some(301));
+        assert_eq!(sub_index(125.5, &PM2_5), Some(201));
+        assert_eq!(sub_index(225.5, &PM2_5), Some(301));
+        assert_eq!(sub_index(325.4, &PM2_5), Some(500));
         assert_eq!(sub_index(0.0, &PM2_5), Some(0));
         assert_eq!(sub_index(54.0, &PM10), Some(50));
         assert_eq!(sub_index(55.0, &PM10), Some(51));
@@ -379,7 +439,7 @@ mod tests {
         assert_eq!(sub_index(-1.0, &PM2_5), None);
         assert_eq!(sub_index(f64::NAN, &PM2_5), None);
         // A value in the gap between two segments scores nothing, as in Python.
-        assert_eq!(sub_index(12.05, &PM2_5), None);
+        assert_eq!(sub_index(9.05, &PM2_5), None);
     }
 
     #[test]
@@ -419,7 +479,7 @@ mod tests {
         let r = compute(&[("pm2_5", None), ("pm10", Some(60.0))]);
         assert_eq!(r["dominantPollutant"], "pm10");
 
-        let r = compute(&[("pm2_5", Some(12.0)), ("pm10", Some(54.0))]);
+        let r = compute(&[("pm2_5", Some(9.0)), ("pm10", Some(54.0))]);
         assert_eq!(r["subIndexes"]["pm2_5"], 50);
         assert_eq!(r["subIndexes"]["pm10"], 50);
     }
@@ -499,13 +559,82 @@ mod tests {
                 "{} (yesterday)",
                 c["name"]
             );
-            assert_eq!(
-                payload_from_open_meteo(&c["raw"]),
-                c["expected"],
-                "{}",
-                c["name"]
-            );
+            // The index is no longer the Python's (it scored one hour against
+            // the breakpoints the EPA replaced in 2024). Everything else is.
+            let mut got = payload_from_open_meteo(&c["raw"]);
+            let mut want = c["expected"].clone();
+            for body in [&mut got, &mut want] {
+                let body = body.as_object_mut().unwrap();
+                for field in ["aqi", "level", "dominantPollutant", "subIndexes"] {
+                    assert!(body.remove(field).is_some(), "{} {field}", c["name"]);
+                }
+            }
+            assert_eq!(got, want, "{}", c["name"]);
         }
+    }
+
+    /// Singapore on 23 December 2026, when the tile said 39 (Good) under a map
+    /// that said 58 (Moderate): 9.4 µg/m³ in one hour, after a dirtier day.
+    fn singapore() -> Value {
+        json!({
+            "current": {"time": "2026-12-23T12:45", "pm2_5": 9.4, "pm10": 10.3, "ozone": 55.0,
+                "nitrogen_dioxide": 21.9, "sulphur_dioxide": 11.5, "carbon_monoxide": 263.0},
+            "hourly": {
+                "time": ["2026-12-22T12:00", "2026-12-23T11:00", "2026-12-23T12:00", "2026-12-23T13:00"],
+                "us_aqi": [61, 60, 59, 58],
+                "us_aqi_pm2_5": [61, 60, 59, 58],
+                "us_aqi_pm10": [14, 13, 13, 12],
+                "us_aqi_ozone": [20, 24, 26, 27],
+                "us_aqi_nitrogen_dioxide": [9, 10, 11, 11],
+                "us_aqi_sulphur_dioxide": [5, 6, 6, 6],
+                "us_aqi_carbon_monoxide": [2, 2, null, 2],
+            },
+        })
+    }
+
+    #[test]
+    fn the_index_is_the_providers_for_this_hour() {
+        let body = payload_from_open_meteo(&singapore());
+        assert_eq!(body["aqi"], 59);
+        assert_eq!(body["level"], "moderate");
+        assert_eq!(body["dominantPollutant"], "pm2_5");
+        assert_eq!(
+            body["subIndexes"],
+            json!({"pm2_5": 59, "pm10": 13, "o3": 26, "no2": 11, "so2": 6}),
+            "an index the provider did not send is left out, never zero"
+        );
+        // The number and the trend are read from one series.
+        assert_eq!(body["todayUsAqi"], body["aqi"]);
+        assert_eq!(body["trend"], "similar");
+        // The amounts in the air stay this hour's.
+        assert_eq!(body["pollutants"]["pm2_5"], 9.4);
+    }
+
+    #[test]
+    fn without_the_pollutant_indices_the_overall_one_still_leads() {
+        let mut raw = singapore();
+        for (field, _) in SUB_INDEX_FIELDS {
+            raw["hourly"].as_object_mut().unwrap().remove(field);
+        }
+        let body = payload_from_open_meteo(&raw);
+        assert_eq!(body["aqi"], 59);
+        assert_eq!(body["level"], "moderate");
+        assert_eq!(body["dominantPollutant"], "pm2_5");
+        assert_eq!(body["subIndexes"]["pm2_5"], 52);
+    }
+
+    #[test]
+    fn without_a_provider_index_the_concentrations_are_scored() {
+        let mut raw = singapore();
+        raw["hourly"]["us_aqi"] = json!([61, 60, null, 58]);
+        assert!(provider_index(&raw).is_none());
+        assert_eq!(payload_from_open_meteo(&raw)["aqi"], 52);
+        raw["hourly"] = Value::Null;
+        assert_eq!(payload_from_open_meteo(&raw)["aqi"], 52);
+        // A series that does not line up with its hours is not read at all.
+        let mut raw = singapore();
+        raw["hourly"]["us_aqi"] = json!([59]);
+        assert!(provider_index(&raw).is_none());
     }
 
     #[test]
@@ -527,13 +656,13 @@ mod tests {
     #[test]
     fn the_request_asks_for_yesterday_and_today() {
         let url = open_meteo_url(-17.8, 31.0);
-        assert!(url.contains("hourly=us_aqi"));
+        assert!(url.contains("hourly=us_aqi,us_aqi_pm2_5,us_aqi_pm10,us_aqi_ozone"));
         assert!(url.contains("past_days=1"));
     }
 
     #[test]
     fn cache_key_has_four_decimals() {
-        assert_eq!(cache_key(-17.8252, 31.0335), "aq:v1:-17.8252_31.0335");
+        assert_eq!(cache_key(-17.8252, 31.0335), "aq:v2:-17.8252_31.0335");
         assert_eq!(
             cache_key(-17.82521, 31.03349),
             cache_key(-17.82519, 31.0335)

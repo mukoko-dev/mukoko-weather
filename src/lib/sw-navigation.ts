@@ -69,6 +69,7 @@ export const RESERVED_ROUTES: ReadonlySet<string> = new Set([
   "auth",
   "callback",
   "profile",
+  "settings",
   "developers",
   "releases",
   "login",

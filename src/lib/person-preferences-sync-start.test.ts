@@ -39,7 +39,6 @@ import {
   parseSyncState,
   startPersonPreferencesSync,
 } from "./person-preferences-sync-start";
-import { ACTIVITIES } from "./activities";
 import { MAX_PERSON_ACTIVITIES } from "./person-preferences";
 import { ACT, ACT2, T2, activity } from "./person-preferences-fixtures";
 import {
@@ -192,8 +191,8 @@ describe("startPersonPreferencesSync", () => {
 
 describe("the device's activities beyond the profile's cap", () => {
   it("are kept as a known state, and forgotten when the sync stops", async () => {
-    const existing = ACTIVITIES.slice(3, 3 + MAX_PERSON_ACTIVITIES).map((a) =>
-      activity({ activityId: a.id }),
+    const existing = Array.from({ length: MAX_PERSON_ACTIVITIES }, (_, i) =>
+      activity({ activityId: `activity-${i}` }),
     );
     fetchMock.mockImplementation(
       async () =>

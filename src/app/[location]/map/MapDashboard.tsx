@@ -10,7 +10,7 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Layers, LocateFixed, X } from "lucide-react";
+import { ChevronDown, Layers, LocateFixed, X } from "@/lib/icons";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { QuickActions } from "@/components/layout/QuickActions";
 import { MapSkeleton } from "@/components/weather/map/MapSkeleton";
@@ -30,12 +30,14 @@ import {
 import { fetchPlaceOffset, type PlaceOffset } from "@/lib/map-timeline";
 import { fallbackLayerLabel } from "@/lib/map-capacity";
 import { detectUserLocation } from "@/lib/geolocation";
+import { useWorkerData } from "@/lib/use-worker-data";
 import {
   AQI_BAND_LABELS,
   aqBubbles,
   aqFieldRaster,
   aqiBand,
   fetchAirQualityGrid,
+  withCentreReading,
   type AqGridResponse,
 } from "@/lib/aq-grid";
 import {
@@ -425,9 +427,27 @@ export function MapDashboard({ location }: MapDashboardProps) {
     return () => controller.abort();
   }, [aqOn, location.lat, location.lon, gridKey]);
 
+  // The place page's Air quality tile and this map say one number: the tile's
+  // reading (the same shared request) sits at the grid's centre.
+  const placeReading = useWorkerData<{ aqi?: number }>(
+    "air-quality",
+    { lat: location.lat, lon: location.lon },
+    aqOn,
+  );
+  const placeAqi =
+    placeReading.status === "ready" ? placeReading.data.aqi : null;
+
   const gridCurrent = gridResult?.key === gridKey ? gridResult : null;
-  const grid = gridCurrent?.grid ?? null;
-  const gridState: "loading" | "error" | "ready" = !gridCurrent
+  // Wait for that reading, so the number never changes on screen. A failed one
+  // settles too, and the grid's own centre stands.
+  const gridWaits = !gridCurrent || placeReading.status === "loading";
+  const gridData = gridCurrent?.grid ?? null;
+  const grid = useMemo(
+    () =>
+      gridData && !gridWaits ? withCentreReading(gridData, placeAqi) : null,
+    [gridData, gridWaits, placeAqi],
+  );
+  const gridState: "loading" | "error" | "ready" = gridWaits
     ? "loading"
     : gridCurrent.grid
       ? "ready"
@@ -504,7 +524,7 @@ export function MapDashboard({ location }: MapDashboardProps) {
           this page and its loader are the only places that do, and a page
           that shows a header (the not-found of an unknown place) draws the
           group with the header instead, never both. */}
-      <QuickActions tone="solid" placement="float" />
+      <QuickActions />
 
       <MapLibreMap
         lat={location.lat}

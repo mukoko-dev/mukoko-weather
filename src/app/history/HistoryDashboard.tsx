@@ -726,7 +726,7 @@ export function HistoryDashboard() {
     return () => requests.cancel();
   }, [requests]);
 
-  // Auto-select the global location (from My Weather / last visited location page)
+  // Auto-select the global location (the last visited location page)
   // by fetching just that one location from the API.
   useEffect(() => {
     if (didAutoSelect.current || !globalSlug) return;

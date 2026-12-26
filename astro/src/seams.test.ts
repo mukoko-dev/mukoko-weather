@@ -19,7 +19,7 @@ const SEAMS: Record<string, string> = {
   "next/navigation": "src/shims/next-navigation.tsx",
   "@/lib/store": "src/shims/store.ts",
   "@/lib/analytics": "src/shims/analytics.ts",
-  "@/components/layout/PhoneMenu": "src/shims/PhoneMenu.tsx",
+  "@/components/layout/ProfileSlot": "src/shims/ProfileSlot.tsx",
 };
 
 function sourceFiles(dir: string): string[] {

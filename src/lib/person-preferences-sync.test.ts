@@ -4,7 +4,7 @@
  * applies the contract's own merge. No network, no storage, no clock.
  */
 import { describe, it, expect, vi } from "vitest";
-import { ACTIVITIES, getActivityById } from "./activities";
+import { getActivityById } from "./activities";
 import {
   MAX_PERSON_ACTIVITIES,
   capProblem,
@@ -447,22 +447,22 @@ describe("storage lost on the device (Safari's wipe, a private window)", () => {
 
 describe("the cap and unknown ids", () => {
   it("puts the person's existing items first and sends none of the device's extras over the cap", async () => {
-    const existing = ACTIVITIES.slice(3, 3 + MAX_PERSON_ACTIVITIES).map((a) =>
-      activity({ activityId: a.id, createdAt: T1, updatedAt: T1 }),
+    const existing = Array.from({ length: MAX_PERSON_ACTIVITIES }, (_, i) =>
+      activity({ activityId: `activity-${i}`, createdAt: T1, updatedAt: T1 }),
     );
     const server = fakeServer(existing);
     const d = device(ME, [ACT], null, server);
     await syncOnce(d.deps, { first: true });
     expect(server.puts()).toHaveLength(0);
     expect(live(server.items)).toHaveLength(MAX_PERSON_ACTIVITIES);
-    expect(d.local).toContain(ACT);
-    expect(d.local).toHaveLength(MAX_PERSON_ACTIVITIES + 1);
+    // It stays on the device. The made-up ids are not shown there.
+    expect(d.local).toEqual([ACT]);
     expect(byId(d.state!.activities, ACT)).toBeUndefined();
   });
 
   it("reports the device's activities beyond the cap in the result, not silently", async () => {
-    const existing = ACTIVITIES.slice(3, 3 + MAX_PERSON_ACTIVITIES).map((a) =>
-      activity({ activityId: a.id, createdAt: T1, updatedAt: T1 }),
+    const existing = Array.from({ length: MAX_PERSON_ACTIVITIES }, (_, i) =>
+      activity({ activityId: `activity-${i}`, createdAt: T1, updatedAt: T1 }),
     );
     const server = fakeServer(existing);
     const d = device(ME, [ACT, ACT2], null, server);
@@ -738,6 +738,31 @@ describe("the controller", () => {
     await sched.fire();
     expect(run).toHaveBeenCalledTimes(1);
     expect(sched.pending()).toEqual([]);
+  });
+
+  it("runs at once when the person asks, and tells them the outcome", async () => {
+    const retry: SyncOutcome = { kind: "retry" };
+    const { sched, run, c } = make([
+      { kind: "synced", overflow: [] },
+      { kind: "stopped", reason: "401" },
+      retry,
+    ]);
+    c.start(3_000);
+    const first = c.now();
+    // Asking twice is one pass, and the waiting one is not needed any more.
+    expect(c.now()).toBe(first);
+    expect((await first).kind).toBe("synced");
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(sched.pending()).toEqual([]);
+    // "Try again" works after an answer that waiting would not change.
+    expect((await c.now()).kind).toBe("stopped");
+    c.localChanged();
+    expect(sched.pending()).toEqual([]);
+    expect((await c.now()).kind).toBe("retry");
+    expect(sched.pending()).toEqual([30_000]);
+    c.stop();
+    expect((await c.now()).kind).toBe("stopped");
+    expect(run).toHaveBeenCalledTimes(3);
   });
 
   it("folds a burst of changes into one run after the debounce", async () => {

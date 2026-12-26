@@ -24,6 +24,14 @@
   "workers_dev": false,
   "preview_urls": false,
   "keep_vars": true,
+  "vars": {
+    // Where the bridge's Durable Object runs: keep it next to the MongoDB
+    // cluster. A Durable Objects location hint (wnam, enam, sam, weur, eeur,
+    // apac, oc, afr, me). Changing it and deploying starts a new object in
+    // the new place (src/index.ts, bridgeLocation). weur = Western Europe,
+    // for the cluster's move to Frankfurt.
+    "MONGO_BRIDGE_LOCATION": "weur",
+  },
   // Traces and invocation metadata, with query strings redacted. The code
   // logs no payloads, slugs, device ids or connection strings.
   "observability": {

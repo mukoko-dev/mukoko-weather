@@ -22,32 +22,28 @@ vi.mock("@/lib/analytics", () => ({
 
 const store = vi.hoisted(() => ({
   notificationsOpen: true,
-  notificationsView: "list" as "list" | "settings",
-  notificationPrefs: {
-    frost: true,
-    lightning: true,
-    wildfire: true,
-    flooding: true,
-    quietStart: null as number | null,
-    quietEnd: null as number | null,
-  },
   selectedLocation: "harare",
   openNotifications: vi.fn(),
   closeNotifications: vi.fn(),
   openReportModal: vi.fn(),
-  setNotificationPrefs: vi.fn(),
 }));
 vi.mock("@/lib/store", () => ({
   useAppStore: (select: (s: typeof store) => unknown) => select(store),
 }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/harare" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/harare",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 import type { Alert } from "@/lib/alerts";
 import type { AlertSnapshot } from "@/lib/alerts-watch";
 import { pushRow } from "@/lib/notification-delivery";
 import { DEFAULT_NOTIFICATION_PREFS } from "@/lib/notification-prefs";
 import type { PushEnv } from "@/lib/push/client";
-import { ToggleRow } from "@/components/weather/ToggleRow";
+import {
+  SettingsRow,
+  SettingsSwitchRow,
+} from "@/components/ui/settings-layout";
 import {
   NOTIFICATIONS_TRIGGER_ATTR,
   NotificationsCentre,
@@ -169,66 +165,12 @@ const settings = (
 beforeEach(() => {
   events.tracked.length = 0;
   store.notificationsOpen = true;
-  store.notificationsView = "list";
   store.openNotifications.mockClear();
   store.closeNotifications.mockClear();
   store.openReportModal.mockClear();
-  store.setNotificationPrefs.mockClear();
 });
 
 // ---------------------------------------------------------------------------
-
-describe("ToggleRow", () => {
-  const row = (checked: boolean, over = {}) =>
-    html(
-      ToggleRow({
-        id: "alert-frost",
-        label: "Frost",
-        description: "A cold night.",
-        checked,
-        onChange: () => undefined,
-        ...over,
-      }),
-    );
-
-  it("is a switch whose state is announced and never colour alone", () => {
-    const on = row(true);
-    expect(on).toContain('role="switch"');
-    expect(on).toContain('aria-checked="true"');
-    expect(on).toContain(">On<");
-    const off = row(false);
-    expect(off).toContain('aria-checked="false"');
-    expect(off).toContain(">Off<");
-  });
-
-  it("is described by its explanation and named by its label", () => {
-    const out = row(true);
-    expect(out).toContain('aria-describedby="alert-frost-about"');
-    expect(out).toContain('id="alert-frost-about"');
-    expect(out).toContain("Frost");
-    expect(row(true, { description: undefined })).not.toContain(
-      "aria-describedby",
-    );
-  });
-
-  it("flips on a click and honours disabled", () => {
-    const onChange = vi.fn();
-    const el = walk(
-      ToggleRow({ id: "a", label: "A", checked: false, onChange }),
-    ).find((e) => e.type === "button")!;
-    (el.props.onClick as () => void)();
-    expect(onChange).toHaveBeenCalledWith(true);
-    expect(row(true, { disabled: true })).toContain("disabled");
-  });
-
-  it("is a 45px row from the shared surface, with the 14px inset and no hardcoded style", () => {
-    const src = read("../weather/ToggleRow.tsx");
-    expect(row(true)).toContain("bushbuck");
-    expect(src).toContain("px-[var(--inset-floor)]");
-    expect(src).not.toMatch(/style=|#[0-9a-fA-F]{3,8}\b|rgba?\(/);
-    expect(src).not.toContain("text-xs");
-  });
-});
 
 describe("NotificationsPanelView: the list", () => {
   it("says it is checking before the first read", () => {
@@ -387,39 +329,56 @@ describe("NotificationsPanelView: the empty state", () => {
 });
 
 describe("NotificationSettingsView", () => {
-  it("lists the four kinds, named exactly, as switches in the owner's order", () => {
-    const tree = settings();
-    const switches = walk(tree).filter((e) => e.props.role === "switch");
-    const names = switches
-      .filter((e) => String(e.props.id).startsWith("alert-kind-"))
-      .map((e) => textOf(e.props.children).slice(0, 12));
-    expect(names).toEqual([
-      expect.stringMatching(/^Frost/),
-      expect.stringMatching(/^Lightning/),
-      expect.stringMatching(/^Wildfire/),
-      expect.stringMatching(/^Flooding/),
-    ]);
-    const out = html(tree);
-    for (const label of ["Frost", "Lightning", "Wildfire", "Flooding"]) {
-      expect(out).toContain(`>${label}<`);
+  /** The view's elements, Mzizi's own rows left closed. */
+  function rows(node: ReactNode, out: El[] = []): El[] {
+    if (Array.isArray(node)) node.forEach((n) => rows(n, out));
+    else if (isValidElement(node)) {
+      const el = node as El;
+      out.push(el);
+      const own =
+        typeof el.type === "function" && el.type.name === "HourPicker";
+      rows(
+        own
+          ? (el.type as (p: unknown) => ReactNode)(el.props)
+          : el.props.children,
+        out,
+      );
     }
+    return out;
+  }
+  const byId = (tree: ReactNode, id: string) =>
+    rows(tree).find((e) => e.props.id === id)!;
+  const flip = (el: El, on: boolean) =>
+    (el.props.onCheckedChange as (on: boolean) => void)(on);
+  const pushRowOf = (tree: ReactNode) =>
+    rows(tree).find((e) => e.props["data-delivery-status"] !== undefined)!;
+
+  it("lists the four kinds, named exactly, as switches in the owner's order", () => {
+    const names = rows(settings())
+      .filter((e) => e.type === SettingsSwitchRow)
+      .map((e) => e.props.label);
+    expect(names).toEqual([
+      "Frost",
+      "Lightning",
+      "Wildfire",
+      "Flooding",
+      "Use quiet hours",
+    ]);
+    expect(html(settings()).match(/role="switch"/g)).toHaveLength(5);
   });
 
-  it("reflects the person's choices", () => {
-    const out = html(
-      settings({
-        prefs: { ...DEFAULT_NOTIFICATION_PREFS, lightning: false },
-      }),
-    );
-    expect(out).toMatch(/id="alert-kind-lightning"[^>]*aria-checked="false"/);
-    expect(out).toMatch(/id="alert-kind-frost"[^>]*aria-checked="true"/);
+  it("reflects the person's choices, said to a screen reader and not only by colour", () => {
+    const tree = settings({
+      prefs: { ...DEFAULT_NOTIFICATION_PREFS, lightning: false },
+    });
+    expect(byId(tree, "alert-kind-lightning").props.checked).toBe(false);
+    expect(byId(tree, "alert-kind-frost").props.checked).toBe(true);
+    expect(html(tree).match(/aria-checked="true"/g)).toHaveLength(3);
   });
 
   it("switches a kind and records the choice", () => {
     const onChange = vi.fn();
-    const tree = settings({ onChange });
-    const frost = walk(tree).find((e) => e.props.id === "alert-kind-frost")!;
-    (frost.props.onClick as () => void)();
+    flip(byId(settings({ onChange }), "alert-kind-frost"), false);
     expect(onChange).toHaveBeenCalledWith({ frost: false });
     expect(events.tracked).toContainEqual([
       "alert_kind_toggled",
@@ -434,18 +393,15 @@ describe("NotificationSettingsView", () => {
   });
 
   it("quiet hours are off by default, with no pickers", () => {
-    const out = html(settings());
-    expect(out).toMatch(/id="quiet-hours"[^>]*aria-checked="false"/);
-    expect(out).not.toContain('id="quiet-from"');
-    expect(out).toContain("On this device\u2019s clock");
+    const tree = settings();
+    expect(byId(tree, "quiet-hours").props.checked).toBe(false);
+    expect(byId(tree, "quiet-from")).toBeUndefined();
+    expect(html(tree)).toContain("On this device’s clock");
   });
 
   it("switching quiet hours on gives the Night preset; the pickers then show 24 hours each", () => {
     const onChange = vi.fn();
-    const quiet = walk(settings({ onChange })).find(
-      (e) => e.props.id === "quiet-hours",
-    )!;
-    (quiet.props.onClick as () => void)();
+    flip(byId(settings({ onChange }), "quiet-hours"), true);
     expect(onChange).toHaveBeenCalledWith({ quietStart: 22, quietEnd: 6 });
 
     const on = html(
@@ -467,7 +423,9 @@ describe("NotificationSettingsView", () => {
       onChange,
       prefs: { ...DEFAULT_NOTIFICATION_PREFS, quietStart: 22, quietEnd: 6 },
     });
-    const from = walk(tree).find((e) => e.props.id === "quiet-from")!;
+    const from = rows(tree).find(
+      (e) => e.type === "select" && e.props.id === "quiet-from",
+    )!;
     (from.props.onChange as (e: unknown) => void)({ target: { value: "6" } });
     expect(onChange).toHaveBeenCalledWith({ quietStart: 6, quietEnd: 7 });
   });
@@ -481,44 +439,26 @@ describe("NotificationSettingsView", () => {
   });
 
   it("delivery: push says Not switched on yet and has no button while the service is not live", () => {
-    const out = html(settings());
-    expect(out).toContain("Push on this device");
-    expect(out).toContain("Not switched on yet");
-    const pushCard = walk(settings()).find(
-      (e) => e.props["data-delivery-status"] === "not-switched-on",
-    )!;
-    expect(buttons(pushCard.props.children)).toEqual([]);
+    const tree = settings();
+    expect(html(tree)).toContain("Push on this device");
+    expect(html(tree)).toContain("Not switched on yet");
+    expect(pushRowOf(tree).props["data-delivery-status"]).toBe(
+      "not-switched-on",
+    );
+    expect(pushRowOf(tree).props.children).toBeNull();
   });
 
   it("delivery: push shows its one button only when it can act, wired to the action", () => {
     const onAction = vi.fn();
-    const live = settings({
-      push: {
-        row: pushRow({ env: env(), serverReady: true, subscribed: false }),
-        busy: false,
-        onAction,
-      },
-    });
-    const card = walk(live).find(
-      (e) => e.props["data-delivery-status"] === "available",
-    )!;
-    const [button] = buttons(card.props.children);
+    const row = pushRow({ env: env(), serverReady: true, subscribed: false });
+    const button = pushRowOf(settings({ push: { row, busy: false, onAction } }))
+      .props.children as El;
     expect(textOf(button)).toBe("Switch on push");
-    expect(button.props.className).toBe("kudu-sm");
     (button.props.onClick as () => void)();
     expect(onAction).toHaveBeenCalledTimes(1);
 
-    const busy = settings({
-      push: {
-        row: pushRow({ env: env(), serverReady: true, subscribed: false }),
-        busy: true,
-        onAction,
-      },
-    });
-    const [working] = buttons(
-      walk(busy).find((e) => e.props["data-delivery-status"] === "available")!
-        .props.children,
-    );
+    const working = pushRowOf(settings({ push: { row, busy: true, onAction } }))
+      .props.children as El;
     expect(textOf(working)).toBe("Working…");
     expect(working.props.disabled).toBe(true);
   });
@@ -538,60 +478,25 @@ describe("NotificationSettingsView", () => {
         },
       });
       expect(html(tree)).toContain(text);
-      const card = walk(tree).find(
-        (x) => x.props["data-delivery-status"] !== undefined,
-      )!;
-      expect(buttons(card.props.children)).toEqual([]);
+      expect(pushRowOf(tree).props.children).toBeNull();
     }
   });
 
   it("delivery: Campfire is a Coming soon row with no control, and Telegram is not offered", () => {
     const tree = settings();
     const out = html(tree);
-    expect(out).toContain("Campfire");
     expect(out).not.toMatch(/telegram/i);
     expect(out.match(/Coming soon/g)).toHaveLength(1);
-    // The only buttons in the whole settings view are the ones above: no
-    // control carries the channel's name.
-    for (const b of buttons(tree)) {
-      expect(textOf(b)).not.toMatch(/campfire/i);
-    }
-    for (const li of walk(tree).filter((e) => e.type === "li")) {
-      if (/Campfire/.test(textOf(li))) {
-        expect(buttons(li.props.children)).toEqual([]);
-      }
-    }
-  });
-
-  it("offers Back to alerts only when it was opened from the list", () => {
-    expect(html(settings())).not.toContain("Back to alerts");
-    const onBack = vi.fn();
-    const tree = settings({ onBack });
-    const back = buttons(tree).find((b) => textOf(b) === "Back to alerts")!;
-    (back.props.onClick as () => void)();
-    expect(onBack).toHaveBeenCalled();
+    const campfire = rows(tree).find(
+      (e) => e.type === SettingsRow && /Campfire/.test(String(e.props.label)),
+    )!;
+    expect(campfire.props.children).toBeUndefined();
   });
 
   it("says the choices are saved on this device", () => {
     expect(html(settings())).toContain(
       "Your choices are saved on this device.",
     );
-  });
-
-  it("labels each section by its heading and every select by a label", () => {
-    const out = html(
-      settings({
-        prefs: { ...DEFAULT_NOTIFICATION_PREFS, quietStart: 22, quietEnd: 6 },
-      }),
-    );
-    for (const id of [
-      "ns-alerts-heading",
-      "ns-quiet-heading",
-      "ns-delivery-heading",
-    ]) {
-      expect(out).toContain(`aria-labelledby="${id}"`);
-      expect(out).toContain(`id="${id}"`);
-    }
   });
 });
 
@@ -611,7 +516,7 @@ describe("the Bundu floor and the style rules, for every notifications file", ()
   });
 
   it("keeps text at 14px or larger (no text-xs, no caption size)", () => {
-    for (const file of [...files, "../weather/ToggleRow.tsx"]) {
+    for (const file of files) {
       expect(read(file), file).not.toMatch(
         /\btext-xs\b|text-\[(?:1[0-3]|[0-9])px\]|\boribi\b|text-caption/,
       );
@@ -636,8 +541,6 @@ describe("the Bundu floor and the style rules, for every notifications file", ()
 
   it("uses the shared 7px gap and the page rhythm tokens", () => {
     expect(read("NotificationsPanel.tsx")).toContain("var(--gap-floor)");
-    expect(read("NotificationSettings.tsx")).toContain("var(--gap-floor)");
-    expect(read("NotificationSettings.tsx")).toContain("var(--space-section)");
     expect(read("NotificationsCentre.tsx")).toContain("var(--inset-floor)");
   });
 });
@@ -693,17 +596,15 @@ describe("NotificationsCentre: the container", () => {
     ).toBe("");
   });
 
-  it("settings and the phone use the shared DetailSheet; the popover is for the list on a wide screen", () => {
+  it("the phone uses the shared DetailSheet; the popover is for a wide screen, and settings are a page", () => {
     const src = read("NotificationsCentre.tsx");
     expect(src).toContain('from "@/components/ui/detail-sheet"');
-    expect(src).toContain("if (settings || phone)");
-    expect(src).toContain(
-      "title={settings ? SETTINGS_TITLE : NOTIFICATIONS_TITLE}",
-    );
+    expect(src).toContain("if (phone)");
+    expect(src).toContain('router.push(settingsHref("notifications"))');
     expect(src).toContain("returnFocusTo={() => focusTargetFor(opener)}");
     // One body, two containers: the contents are built once.
     expect(src.match(/<NotificationsPanelView/g)).toHaveLength(1);
-    expect(src.match(/<NotificationSettingsView/g)).toHaveLength(1);
+    expect(src).not.toContain("<NotificationSettingsView");
   });
 
   it("a report closes the centre first, then opens the wizard on the type and the alert's place", () => {
@@ -715,14 +616,11 @@ describe("NotificationsCentre: the container", () => {
     expect(src).toContain('trackEvent("alert_report_started", { kind })');
   });
 
-  it("gives focus back to the opener, the bell or the account menu, and marks the bell", () => {
+  it("gives focus back to the opener, or to the profile's Notifications row", () => {
     const src = read("NotificationsCentre.tsx");
     expect(NOTIFICATIONS_TRIGGER_ATTR).toBe("data-notifications-trigger");
     expect(src).toContain("function focusTargetFor(");
-    expect(src).toContain("[data-slot='account-menu'] summary");
-    expect(src).toContain(
-      "opener.closest(\"[data-slot='account-menu-panel']\")",
-    );
+    expect(src).toContain("`[${NOTIFICATIONS_TRIGGER_ATTR}]`");
   });
 
   it("closes the popover on Escape, an outside press and focus leaving it", () => {
@@ -746,12 +644,6 @@ describe("NotificationsCentre: the container", () => {
     expect(read("NotificationsCentre.tsx")).toContain(
       "opener !== document.body",
     );
-  });
-
-  it("looks for the first visible bell or account trigger to give focus back to", () => {
-    const src = read("NotificationsCentre.tsx");
-    expect(src).toContain("document.querySelectorAll(selector)");
-    expect(src).toContain("firstVisible(`[${NOTIFICATIONS_TRIGGER_ATTR}]`)");
   });
 
   it("records that it opened", () => {

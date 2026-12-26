@@ -186,26 +186,26 @@ describe("HeroDataCard — with the clock known", () => {
 });
 
 describe("HeroDataCard — the activities row", () => {
-  it("is a full-width button of at least the floor's target when nothing is picked", () => {
+  it("is a full-width link of at least the floor's target when nothing is picked", () => {
     const html = render();
-    const button = html.match(/<button[^>]*>/)?.[0] ?? "";
-    expect(button).toContain('type="button"');
-    expect(button).toContain("w-full");
-    expect(button).toContain("min-h-[var(--touch-target-min)]");
+    const link = html.match(/<a [^>]*>/)?.[0] ?? "";
+    expect(link).toContain('href="/profile?tab=activities"');
+    expect(link).toContain("w-full");
+    expect(link).toContain("min-h-[var(--touch-target-min)]");
     expect(html).toContain("<span>Add your activities</span>");
   });
 
   it("is the card's last row", () => {
     const html = render();
-    const row = html.indexOf("<button");
+    const row = html.indexOf("<a ");
     expect(html.slice(row).match(/<(li|dl|svg|ol)\b/)).toBeNull();
-    expect(html.endsWith("</button></section>")).toBe(true);
+    expect(html.endsWith("</a></section>")).toBe(true);
   });
 
   it("shows the clause, not the invitation, once activities are picked", () => {
     const html = render({ hasSelection: true, activityLine: farming });
     expect(html).not.toContain("Add your activities");
-    expect(html).not.toContain("<button");
+    expect(html).not.toContain("<a ");
     expect(html).toContain("Farming: good until 15:00");
     expect(html).toContain("bg-mineral-malachite");
     expect(html).toContain("min-h-[var(--touch-target-min)]");
@@ -214,7 +214,7 @@ describe("HeroDataCard — the activities row", () => {
   it("shows no row at all when activities are picked but there is nothing to say yet", () => {
     const html = render({ hasSelection: true, activityLine: null });
     expect(html).not.toContain("Add your activities");
-    expect(html).not.toContain("<button");
+    expect(html).not.toContain("<a ");
     expect(html).not.toContain("border-t");
   });
 });
@@ -223,8 +223,8 @@ describe("HeroDataCard — source", () => {
   const card = read("HeroDataCard.tsx");
   const curve = read("HeroDayCurve.tsx");
 
-  it("opens My Weather on the Activities tab: the page's one invitation to pick activities", () => {
-    expect(card).toContain('openMyWeather("activities")');
+  it("leads to the Activities tab of the profile: the page's one invitation to pick activities", () => {
+    expect(card).toContain('profileHref("activities")');
   });
 
   it("reads the shared helpers: no second copy of the hour slicing", () => {

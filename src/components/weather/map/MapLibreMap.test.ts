@@ -10,7 +10,7 @@ vi.mock("@/lib/store", () => ({
     selector({ theme: "light" }),
 }));
 
-import { getMapTilerStyle, classifyMapError } from "./MapLibreMap";
+import { classifyMapError } from "./MapLibreMap";
 import { WEATHER_OVERLAY_ID, maplibreWorkerUrl } from "@/lib/map-layers";
 import {
   WORKER_FILE,
@@ -22,24 +22,37 @@ import {
 // Node-env structural checks (no DOM renderer) — read the component source.
 const source = readFileSync(resolve(__dirname, "MapLibreMap.tsx"), "utf-8");
 
-describe("getMapTilerStyle", () => {
-  it("returns the light MapTiler streets style URL by default", () => {
-    const url = getMapTilerStyle(false);
-    expect(url).toContain("maptiler.com/maps/streets-v2/style.json");
-    expect(url).not.toContain("streets-v2-dark");
+describe("base map", () => {
+  it("loads the Nyuchi Maps style for the theme, on creation and on a switch", () => {
+    expect(
+      source.match(
+        /map\.setStyle\(baseMapStyleUrl\(isDark\), \{ transformStyle: baseStyle \}\)/g,
+      ),
+    ).toHaveLength(2);
+    expect(source).not.toMatch(/maptiler/i);
   });
 
-  it("returns the dark MapTiler streets style URL when isDark", () => {
-    const url = getMapTilerStyle(true);
-    expect(url).toContain("maptiler.com/maps/streets-v2-dark/style.json");
+  it("puts the world overview in every style and strips the style's credits", () => {
+    expect(source).toContain(
+      "return withOverview(withoutStyleAttributions(next));",
+    );
   });
 
-  it("always targets MapTiler, never Mapbox", () => {
-    for (const dark of [true, false]) {
-      const url = getMapTilerStyle(dark);
-      expect(url).toContain("maptiler.com");
-      expect(url).not.toContain("mapbox.com");
-    }
+  it("shows or hides the overview after each style load and each move", () => {
+    const restore = source.slice(
+      source.indexOf("const restore = () => {"),
+      source.indexOf("restoreRef.current = restore;"),
+    );
+    expect(restore).toContain("syncOverview(map);");
+    expect(source).toContain('map.on("moveend", () => {');
+  });
+
+  it("covers the map with the notice only while no base tile has arrived", () => {
+    expect(source).toContain(
+      "if (!baseMapDrawnRef.current) setBaseMapError(true);",
+    );
+    expect(source).toContain("baseMapDrawnRef.current = true;");
+    expect(source).toContain("setBaseMapError(false);");
   });
 });
 
@@ -51,7 +64,7 @@ describe("classifyMapError", () => {
   });
 
   it("classifies a style-load error with no sourceId as 'base'", () => {
-    // A failed style.json fetch (expired / over-quota key → 403/429) carries no
+    // A failed style.json fetch carries no
     // sourceId — it must surface the base-map notice, not the overlay one.
     expect(
       classifyMapError(
@@ -81,7 +94,7 @@ describe("classifyMapError", () => {
 
   it("classifies base-tile source errors as 'base'", () => {
     expect(
-      classifyMapError({ sourceId: "openmaptiles" }, WEATHER_OVERLAY_ID),
+      classifyMapError({ sourceId: "protomaps" }, WEATHER_OVERLAY_ID),
     ).toBe("base");
   });
 
@@ -89,17 +102,6 @@ describe("classifyMapError", () => {
     expect(
       classifyMapError({} as { sourceId?: string }, WEATHER_OVERLAY_ID),
     ).toBe("base");
-  });
-});
-
-describe("missing-key notice (item 1 — empty NEXT_PUBLIC_MAPTILER_API_KEY)", () => {
-  it("skips map init and surfaces a clear base-map notice on an empty key", () => {
-    // The empty-key path must short-circuit before creating the map so it never
-    // falls through to a silent blank surface or only an overlay notice.
-    expect(source).toContain("baseMapMissingKey");
-    expect(source).toContain("if (baseMapMissingKey) return;");
-    expect(source).toContain("Base map unavailable — map key not configured");
-    expect(source).toContain("NEXT_PUBLIC_MAPTILER_API_KEY");
   });
 });
 
@@ -460,7 +462,7 @@ describe("classifyMapError — every overlay source", () => {
       "overlay",
     );
     expect(classifyMapError({ sourceId: AQI_OVERLAY_ID }, ids)).toBe("overlay");
-    expect(classifyMapError({ sourceId: "openmaptiles" }, ids)).toBe("base");
+    expect(classifyMapError({ sourceId: "protomaps" }, ids)).toBe("base");
     expect(classifyMapError({}, ids)).toBe("base");
     expect(source).toContain("classifyMapError(e, OVERLAY_SOURCE_IDS)");
   });
@@ -471,9 +473,7 @@ describe("MapLibreMap — overlay sources and attribution", () => {
     expect(source).toContain(
       "BASE_MAP_PROVIDERS.map((id) => MAP_PROVIDERS[id])",
     );
-    expect(source).not.toContain(
-      '© <a href="https://www.maptiler.com/">MapTiler</a>',
-    );
+    expect(source).not.toContain("openstreetmap.org/copyright");
   });
 
   it("rebuilds the overlay source when the layer (and so the provider) changes", () => {
@@ -533,12 +533,5 @@ describe("GIBS zoom cap (a satellite layer cannot show more than its data holds)
     expect(lock).toContain("overlayPropsRef.current.layer");
     expect(lock).not.toContain("weatherLayer");
     expect(lock).not.toContain("setMaxZoom(cap)");
-  });
-});
-
-describe("style attribution de-duplication", () => {
-  it("strips the style's own attribution on creation and on theme switch", () => {
-    expect(source).toContain("withoutStyleAttributions");
-    expect(source.match(/transformStyle:/g)).toHaveLength(2);
   });
 });

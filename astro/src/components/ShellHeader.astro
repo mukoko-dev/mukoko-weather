@@ -12,7 +12,8 @@ import { visibleHeaderDestinations } from "@/lib/header-nav";
 import { isAstroRoute } from "~/lib/routes";
 
 const destinations = visibleHeaderDestinations(isFeatureEnabled);
-const reload = (href: string) => (isAstroRoute(href) ? {} : { "data-astro-reload": "" });
+const reload = (href: string) =>
+  isAstroRoute(href) ? {} : { "data-astro-reload": "" };
 ---
 
 <header
@@ -21,9 +22,7 @@ const reload = (href: string) => (isAstroRoute(href) ? {} : { "data-astro-reload
   role="banner"
   transition:persist="site-header"
 >
-  <div
-    class="mx-auto flex max-w-[var(--chrome-max)] items-center justify-between gap-3 px-[var(--chrome-gutter)] pt-[var(--hadeda-top)] pb-[var(--chrome-pad-y)]"
-  >
+  <div class="mx-auto flex max-w-[var(--chrome-max)] items-center justify-between gap-3 px-[var(--chrome-gutter)] pt-[max(var(--chrome-pad-y),env(safe-area-inset-top,0px))] pb-[var(--chrome-pad-y)]">
     <div data-header-ink class="flex min-w-0 items-center">
       <a
         href="/"
@@ -31,25 +30,28 @@ const reload = (href: string) => (isAstroRoute(href) ? {} : { "data-astro-reload
         aria-label="mukoko weather — return to home page"
         class="flex items-center"
       >
-        <span class="inline-flex items-center gap-2" aria-label="mukoko weather">
+        <span
+          class="inline-flex items-center gap-2"
+          aria-label="mukoko weather"
+        >
           <span class="logo-light h-8 w-8 shrink-0" set:html={logoLight} />
           <span class="logo-dark h-8 w-8 shrink-0" set:html={logoDark} />
-          <span
-            class="hidden font-heading font-bold leading-none tracking-tight text-text-primary md:inline"
-          >
+          <span class="hidden font-heading font-bold leading-none tracking-tight text-text-primary md:inline">
             weather
           </span>
         </span>
       </a>
     </div>
-    <nav data-header-ink class="hidden items-center gap-4 sm:flex lg:gap-6" aria-label="Main navigation">
-      {
-        destinations.map(({ href, label }) => (
-          <a href={href} {...reload(href)} data-nav-href={href} class="weaver">
-            {label}
-          </a>
-        ))
-      }
+    <nav
+      data-header-ink
+      class="hidden items-center gap-4 sm:flex lg:gap-6"
+      aria-label="Main navigation"
+    >
+      {destinations.map(({ href, label }) => (
+        <a href={href} {...reload(href)} data-nav-href={href} class="weaver">
+          {label}
+        </a>
+      ))}
     </nav>
   </div>
 </header>
