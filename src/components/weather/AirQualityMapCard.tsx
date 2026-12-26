@@ -10,12 +10,14 @@ import {
   aqiBand,
   aqFieldRaster,
   fetchAirQualityGrid,
+  withCentreReading,
   type AqGridResponse,
   type AqiBand,
 } from "@/lib/aq-grid";
 import { aqStaticCells, aqStaticField } from "@/lib/aq-static-cells";
 import { rasterDataUrl, rasterPalette } from "@/lib/field-raster-image";
 import { attributionForLayer, overlayAttribution } from "@/lib/map-sources";
+import { useWorkerData } from "@/lib/use-worker-data";
 
 /** Grid shape requested from the API: 7×7 points across ±40 km. */
 const GRID_RADIUS_KM = 40;
@@ -32,7 +34,7 @@ export const AQI_FIELD_OPACITY = 0.55;
 type CardState =
   | { status: "loading" }
   | { status: "unavailable" }
-  | { status: "ready"; data: AqGridResponse; aqi: number; band: AqiBand };
+  | { status: "ready"; data: AqGridResponse };
 
 interface AirQualityMapCardProps {
   lat: number;
@@ -45,6 +47,9 @@ interface AirQualityMapCardProps {
  * Apple-Weather-style "AIR QUALITY MAP": a picture of the AQI grid around the
  * place, plus a centred "{aqi} · {band}" bubble. Renders nothing when the
  * grid is unavailable so a provider outage never shows an empty card.
+ *
+ * The bubble is the Air quality tile's own reading (the same shared request,
+ * so it costs nothing), put at the grid's centre: one place, one number.
  *
  * The picture is the base map, drawn once as an image, with the grid over it as
  * the same smooth banded image the full map shows (`aqFieldRaster`, painted to
@@ -63,6 +68,7 @@ export function AirQualityMapCard({
   placeName,
 }: AirQualityMapCardProps) {
   const [state, setState] = useState<CardState>({ status: "loading" });
+  const reading = useWorkerData<{ aqi?: number }>("air-quality", { lat, lon });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,7 +85,7 @@ export function AirQualityMapCard({
           setState({ status: "unavailable" });
           return;
         }
-        setState({ status: "ready", data, aqi, band: aqiBand(aqi) });
+        setState({ status: "ready", data });
       })
       .catch(() => {
         if (!controller.signal.aborted) setState({ status: "unavailable" });
@@ -87,9 +93,18 @@ export function AirQualityMapCard({
     return () => controller.abort();
   }, [lat, lon]);
 
+  const gridData = state.status === "ready" ? state.data : null;
+  const placeAqi = reading.status === "ready" ? reading.data.aqi : null;
+  const data = useMemo(
+    () => (gridData ? withCentreReading(gridData, placeAqi) : null),
+    [gridData, placeAqi],
+  );
+
   if (state.status === "unavailable") return null;
 
-  if (state.status === "loading") {
+  // Wait for the tile's reading too, so the number never changes on screen. A
+  // failed one settles as well, and the grid's own centre stands.
+  if (state.status === "loading" || reading.status === "loading") {
     return (
       <div
         role="status"
@@ -99,14 +114,17 @@ export function AirQualityMapCard({
     );
   }
 
+  const aqi = data?.center?.aqi;
+  if (!data || aqi === null || aqi === undefined) return null;
+
   return (
     <AirQualityMapView
       lat={lat}
       lon={lon}
       placeName={placeName}
-      data={state.data}
-      aqi={state.aqi}
-      band={state.band}
+      data={data}
+      aqi={aqi}
+      band={aqiBand(aqi)}
     />
   );
 }

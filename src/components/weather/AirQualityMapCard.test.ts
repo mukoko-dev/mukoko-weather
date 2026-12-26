@@ -122,6 +122,25 @@ describe("AirQualityMapCard is not a MapLibre map", () => {
     expect(source).toContain("chameleon aspect-[8/5] max-h-96");
   });
 
+  it("shows the Air quality tile's own reading, from the same shared request", () => {
+    // Two requests for one place once printed 39 (Good) on the tile and 58
+    // (Moderate) on the map.
+    const tile = readFileSync(
+      resolve(__dirname, "AtmosphericSummary.tsx"),
+      "utf-8",
+    );
+    const map = readFileSync(
+      resolve(__dirname, "../../app/[location]/map/MapDashboard.tsx"),
+      "utf-8",
+    );
+    expect(tile).toMatch(/useWorkerData<[^(]*>\(\s*"air-quality",/);
+    expect(source).toMatch(/useWorkerData<[^(]*>\(\s*"air-quality",/);
+    expect(source).toContain("withCentreReading(gridData, placeAqi)");
+    expect(source).toContain('reading.status === "loading"');
+    expect(map).toMatch(/useWorkerData<[^(]*>\(\s*"air-quality",/);
+    expect(map).toContain("withCentreReading(gridData, placeAqi)");
+  });
+
   it("renders nothing when the grid is unavailable", () => {
     expect(source).toContain(
       'if (state.status === "unavailable") return null;',
