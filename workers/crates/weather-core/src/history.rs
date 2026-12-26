@@ -1851,9 +1851,9 @@ mod tests {
             HistoryBackend::from_var(Some(" Servers ")),
             HistoryBackend::Servers
         );
-        // What is committed is what a merge deploys: off.
+        // What is committed is what a merge deploys: on.
         assert!(include_str!("../../../places/wrangler.jsonc")
-            .contains(r#""HISTORY_BACKEND": "bridge""#));
+            .contains(r#""HISTORY_BACKEND": "servers""#));
     }
 
     #[test]
