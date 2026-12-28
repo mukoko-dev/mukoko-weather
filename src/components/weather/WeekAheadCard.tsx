@@ -49,7 +49,7 @@ export function WeekAheadCard({ daily, slug }: Props) {
             <li
               key={row.date}
               aria-label={tr(
-                `${tr(row.dayName)} ${row.dateNum}: ${row.label}, high ${row.high} degrees, low ${row.low} degrees${row.rainPct !== null ? `, ${row.rainPct} percent chance of rain` : ""}`,
+                `${row.dayName} ${row.dateNum}: ${row.label}, high ${row.high} degrees, low ${row.low} degrees${row.rainPct !== null ? `, ${row.rainPct} percent chance of rain` : ""}`,
               )}
               className="flex min-h-[3.25rem] items-center gap-2 border-t border-border first:border-t-0 sm:gap-3"
             >

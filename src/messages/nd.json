@@ -631,5 +631,10 @@
   "School & Education": "Isikolo lemfundo",
   "Education": "Ezemfundo",
   "Music": "Umculo",
-  "Business": "Ibhizinisi"
+  "Business": "Ibhizinisi",
+  "Chance of snow up to {#n}%.": "Ithuba leliqhwa lifika ku-{#n}%.",
+  "{#a}:{#b} tomorrow": "{#a}:{#b} kusasa",
+  "Clear until 15:00. Gusts reach 31 km/h this afternoon.": "Kucwebile kuze kube ngu-15:00. Umoya uvunguza uze ufike 31 km/h lamuhla emini.",
+  "Air Quality Map": "Imephu yezinga lomoya",
+  "Allow location to see weather where you are. It is only used to find your place.": "Vumela indawo yakho ukuze ubone umumo womkhathi lapho okhona. Isetshenziswa kuphela ukudinga indawo yakho."
 }

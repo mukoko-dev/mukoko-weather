@@ -19,10 +19,16 @@ import {
 } from "@/lib/alerts";
 import { ACTIVITIES, ACTIVITY_CATEGORIES } from "@/lib/activities";
 import { COUNTRIES } from "@/lib/countries";
+import { TYPICAL_OUTLOOK } from "@/components/weather/HeroSkeleton";
+import { hourlySummary } from "@/lib/hourly-summary";
 import { OFFERED_LANGUAGES } from "@/lib/language";
 import { EMERGENCY_NOTICE, WILDFIRE_SENT_NOTE } from "@/lib/report-types";
 import { createTranslator, type Messages } from "@/lib/translate";
-import { weatherCodeToInfo, type WeatherData } from "@/lib/weather";
+import {
+  weatherCodeToInfo,
+  type HourlyWeather,
+  type WeatherData,
+} from "@/lib/weather";
 
 const ROOT = process.cwd();
 
@@ -209,6 +215,35 @@ function activityAdvice(): string[] {
   return advice;
 }
 
+/** Every sentence the forecast can open with: each change, wet and windy. */
+function everyOutlook(): string[] {
+  const codes = [0, 2, 3, 45, 53, 63, 73, 95];
+  const said = new Set<string>();
+  for (const now of codes) {
+    for (const later of codes) {
+      for (const gust of [10, 31]) {
+        for (const chance of [5, 52]) {
+          const code = [now, now, ...Array<number>(12).fill(later)];
+          const sentence = hourlySummary(
+            {
+              time: code.map((_, i) =>
+                new Date(Date.UTC(2026, 11, 28, 6 + i)).toISOString(),
+              ),
+              weather_code: code,
+              wind_gusts_10m: code.map(() => gust),
+              precipitation_probability: code.map(() => chance),
+            } as unknown as HourlyWeather,
+            0,
+            7200,
+          );
+          if (sentence) said.add(sentence);
+        }
+      }
+    }
+  }
+  return [...said];
+}
+
 it("fills only the blanks its English has, in every language", () => {
   const names = (text: string) =>
     [...text.matchAll(/\{[#*]?(\w+)\}/g)].map((m) => m[1]);
@@ -246,6 +281,23 @@ describe.each(everyday)("the %s catalog", (code) => {
     ];
     expect(safety.length).toBeGreaterThan(60);
     expect(safety.filter((text) => tr(text) !== text)).toEqual([]);
+  });
+
+  it("says every outlook but a thunderstorm, which stays whole in English", () => {
+    const all = [...everyOutlook(), TYPICAL_OUTLOOK];
+    const storm = (text: string) => text.startsWith("Thunderstorms");
+    expect(all.filter(storm).length).toBeGreaterThan(0);
+    expect(all.filter((s) => storm(s) !== (tr(s) === s))).toEqual([]);
+  });
+
+  it("says the labels of the days and of the curve", () => {
+    for (const text of [
+      "Today 28: Light drizzle, high 30 degrees, low 19 degrees, 46 percent chance of rain",
+      "Tue 29: Partly cloudy, high 29 degrees, low 19 degrees",
+      "Temperature over the next 24 hours: 20 degrees now at 07:00, rising to 21 degrees by 07:00 tomorrow.",
+    ]) {
+      expect(tr(text)).not.toBe(text);
+    }
   });
 
   it("covers the first screen, sentence by sentence", () => {
