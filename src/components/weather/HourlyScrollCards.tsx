@@ -82,7 +82,7 @@ export function HourlyScrollCards({
     if (!viewport) return;
     viewport.tabIndex = 0;
     viewport.setAttribute("role", "region");
-    viewport.setAttribute("aria-label", HOURLY_SCROLL_LABEL);
+    viewport.setAttribute("aria-label", tr(HOURLY_SCROLL_LABEL));
     // One event the first time the strip moves under a finger or a key: is the
     // strip used, or only looked at?
     const onScroll = () => trackEvent("hourly_scrolled", {});
@@ -91,7 +91,7 @@ export function HourlyScrollCards({
       passive: true,
     });
     return () => viewport.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [tr]);
 
   return (
     <div

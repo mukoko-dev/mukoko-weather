@@ -78,6 +78,7 @@ import { POLLUTANT_LABELS, type AirQualityResponse } from "./AirQualityCard";
 import { AirQualityWideSkeleton } from "./SectionSkeleton";
 import { MetricValue } from "./MetricValue";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
+import { inContext } from "@/lib/translate";
 
 interface Props {
   current: CurrentWeather;
@@ -690,7 +691,7 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-sun"
             icon={<SunriseIcon size={16} />}
-            label={tr("Sun")}
+            label={inContext(tr, "Sun", "sky")}
             sentence={sun.sentence}
           >
             <SunArc

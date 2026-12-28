@@ -512,7 +512,7 @@ export function WeatherDashboard({
         {countryName && countryName !== location.name && (
           <>
             <li className="min-w-0 shrink-[3] truncate">
-              <span>{countryName}</span>
+              <span>{tr(countryName)}</span>
             </li>
             <li aria-hidden="true" className="shrink-0">
               /

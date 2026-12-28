@@ -113,7 +113,7 @@ export function CompassDial({
         <span className="font-bold tabular-nums text-text-primary">
           {speed}
         </span>{" "}
-        {unit}
+        {tr(unit)}
         {tr(gust != null ? ` · gusts ${gust}` : "")}
       </p>
     </div>

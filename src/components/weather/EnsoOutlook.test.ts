@@ -173,7 +173,7 @@ describe("SectionSkeleton — EnsoOutlookSkeleton", () => {
     const start = skeletonSource.indexOf("export function EnsoOutlookSkeleton");
     const block = skeletonSource.slice(start);
     expect(block).toContain('role="status"');
-    expect(block).toContain('aria-label="Loading"');
+    expect(block).toContain('aria-label={tr("Loading")}');
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createTranslator, english } from "./translate";
+import { createTranslator, english, inContext } from "./translate";
 
 const tr = createTranslator({
   "Feels like": "体感温度",
@@ -87,5 +87,33 @@ describe("createTranslator", () => {
 
   it("is safe to apply twice", () => {
     expect(tr(tr("Feels like"))).toBe("体感温度");
+  });
+
+  it("keeps a name's entry from swallowing the sentence beside it", () => {
+    const both = createTranslator({
+      "Dry in {*place}": "{place}干燥",
+      "Dry in {*place}.": "{place}干燥。",
+      "Go indoors.": "请进入室内。",
+    });
+    expect(both("Dry in Mt. Darwin")).toBe("Mt. Darwin干燥");
+    expect(both("Dry in Harare. Go indoors.")).toBe("Harare干燥。请进入室内。");
+  });
+
+  it("takes words that are already translated", () => {
+    expect(tr("今晚, between 22:00 and 06:00")).toBe("今晚22:00至06:00");
+  });
+});
+
+describe("inContext", () => {
+  const sun = createTranslator({ Sun: "周日", "Sun [sky]": "日照" });
+
+  it("tells apart two meanings of one English word", () => {
+    expect(sun("Sun")).toBe("周日");
+    expect(inContext(sun, "Sun", "sky")).toBe("日照");
+  });
+
+  it("shows the word itself in English, or when only one meaning is known", () => {
+    expect(inContext(english, "Sun", "sky")).toBe("Sun");
+    expect(inContext(tr, "Rain", "sky")).toBe("雨");
   });
 });

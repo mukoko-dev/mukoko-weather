@@ -25,6 +25,7 @@ import { HumidityChart } from "./charts/HumidityChart";
 import { PressureChart } from "./charts/PressureChart";
 import { MetricValue } from "./MetricValue";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
+import { inContext } from "@/lib/translate";
 
 interface Props {
   /** The tile that was opened; null keeps the modal closed. */
@@ -108,7 +109,7 @@ export function MetricDetailModal({
   return (
     <DetailSheet
       open={kind !== null && detail !== null}
-      title={tr(detail?.title ?? "")}
+      title={inContext(tr, detail?.title ?? "", "sky")}
       onClose={onClose}
       description={tr(detail?.about)}
       header={

@@ -69,6 +69,16 @@ function compile(messages: Messages): Pattern[] {
 /** The untranslated app: English in, the same English out. */
 export const english: Translate = (value) => value;
 
+/**
+ * A word that means two things in English ("Sun" the day, "Sun" in the sky)
+ * is in the catalog with its meaning beside it: "Sun [sky]".
+ */
+export function inContext(tr: Translate, text: string, meaning: string) {
+  const key = `${text} [${meaning}]`;
+  const found = tr(key);
+  return found === key ? tr(text) : found;
+}
+
 export function createTranslator(messages: Messages): Translate {
   let patterns: Pattern[] | null = null;
   const remembered = new Map<string, string | null>();
@@ -93,13 +103,27 @@ export function createTranslator(messages: Messages): Translate {
         : first.toUpperCase()) + text.slice(1);
     if (Object.hasOwn(messages, other)) return messages[other];
     patterns ??= compile(messages);
-    for (const { re, names, free, to } of patterns) {
-      const match = re.exec(text);
-      if (!match) continue;
+    // Sentences that need every word known come first. Then two or more
+    // sentences, or facts joined by a dot: each on its own, and only when
+    // every one is known, so no text is half in one language. A name is any
+    // text, so an entry with one could swallow the sentences beside it: last.
+    return (
+      match(text, false) ??
+      inParts(text, /(?<=[.!?])\s+/, "") ??
+      inParts(text, /\s+·\s+/, " · ") ??
+      match(text, true)
+    );
+  }
+
+  function match(text: string, withNames: boolean): string | null {
+    for (const { re, names, free, to } of patterns ?? []) {
+      if (free.includes(true) !== withNames) continue;
+      const found = re.exec(text);
+      if (!found) continue;
       const caught = names.map((_, i) => {
-        const words = match[i + 1];
+        const words = found[i + 1];
         const known = lookUp(words);
-        return known ?? (free[i] || !/\p{L}/u.test(words) ? words : null);
+        return known ?? (free[i] || !/[A-Za-z]/.test(words) ? words : null);
       });
       if (caught.includes(null)) continue;
       return to.replace(
@@ -107,11 +131,7 @@ export function createTranslator(messages: Messages): Translate {
         (blank, _kind, name: string) => caught[names.indexOf(name)] ?? blank,
       );
     }
-    // Two or more sentences, or facts joined by a dot: each on its own, and
-    // only when every one is known, so no text is half in one language.
-    return (
-      inParts(text, /(?<=[.!?])\s+/, "") ?? inParts(text, /\s+·\s+/, " · ")
-    );
+    return null;
   }
 
   function inParts(text: string, on: RegExp, glue: string): string | null {
