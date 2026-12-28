@@ -636,5 +636,12 @@
   "{#a}:{#b} tomorrow": "{#a}:{#b} kusasa",
   "Clear until 15:00. Gusts reach 31 km/h this afternoon.": "Kucwebile kuze kube ngu-15:00. Umoya uvunguza uze ufike 31 km/h lamuhla emini.",
   "Air Quality Map": "Imephu yezinga lomoya",
-  "Allow location to see weather where you are. It is only used to find your place.": "Vumela indawo yakho ukuze ubone umumo womkhathi lapho okhona. Isetshenziswa kuphela ukudinga indawo yakho."
+  "Allow location to see weather where you are. It is only used to find your place.": "Vumela indawo yakho ukuze ubone umumo womkhathi lapho okhona. Isetshenziswa kuphela ukudinga indawo yakho.",
+  "Mukoko apps": "Ama-app kaMukoko",
+  "You are here": "Ulapha",
+  "Open the Mukoko app": "Vula i-app kaMukoko",
+  "opens in a new tab": "ivuleka kuthebhu entsha",
+  "Saved locations": "Izindawo ezilondoloziweyo",
+  "Every page works with a keyboard alone: {tab} moves forward, {shiftTab} moves back and {enter} follows a link.": "Ikhasi ngalinye lisebenza ngekhibhodi yodwa: {tab} iya phambili, {shiftTab} ibuyela emuva njalo {enter} ivula ilinki.",
+  "© {year} Nyuchi Africa (Private) Limited, company number 98066A0242026. {app} is part of {mukoko}.": "© {year} Nyuchi Africa (Private) Limited, inombolo yenkampani 98066A0242026. I{app} iyingxenye ka{mukoko}."
 }

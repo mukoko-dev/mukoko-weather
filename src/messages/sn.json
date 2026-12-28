@@ -636,5 +636,12 @@
   "{#a}:{#b} tomorrow": "{#a}:{#b} mangwana",
   "Clear until 15:00. Gusts reach 31 km/h this afternoon.": "Kwakachena kusvika 15:00. Mhepo inovhuvhuta kusvika 31 km/h nhasi masikati.",
   "Air Quality Map": "Mepu yemhando yemhepo",
-  "Allow location to see weather where you are. It is only used to find your place.": "Bvumirai nzvimbo yenyu kuti muone mamiriro ekunze epamuri. Inongoshandiswa kutsvaga nzvimbo yenyu."
+  "Allow location to see weather where you are. It is only used to find your place.": "Bvumirai nzvimbo yenyu kuti muone mamiriro ekunze epamuri. Inongoshandiswa kutsvaga nzvimbo yenyu.",
+  "Mukoko apps": "Maapp eMukoko",
+  "You are here": "Muri pano",
+  "Open the Mukoko app": "Vhurai app yeMukoko",
+  "opens in a new tab": "inovhurika mutabhu idzva",
+  "Saved locations": "Nzvimbo dzakachengetwa",
+  "Every page works with a keyboard alone: {tab} moves forward, {shiftTab} moves back and {enter} follows a link.": "Peji rega rega rinoshanda nekhibhodhi chete: {tab} inoenda mberi, {shiftTab} inodzokera shure uye {enter} inovhura linki.",
+  "© {year} Nyuchi Africa (Private) Limited, company number 98066A0242026. {app} is part of {mukoko}.": "© {year} Nyuchi Africa (Private) Limited, nhamba yekambani 98066A0242026. {app} chikamu che{mukoko}."
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { MziziFooterLanguages } from "@/components/ui/mzizi-footer";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { LANGUAGE_PARAM, LANGUAGES, OFFERED_LANGUAGES } from "@/lib/language";
 import { useLanguage, useTranslate } from "./LanguageProvider";
@@ -22,34 +23,25 @@ export function TranslationNote({ className }: { className?: string }) {
 }
 
 /**
- * The other languages, at the foot of every page: a reader who lands in a
- * language they do not read finds their own under its own name. Plain links to
- * this page with `?lang=`, so they work before the page's scripts load and a
- * search engine can follow them.
+ * The other languages, at the foot of every page. Links to this page with
+ * `?lang=`, so they work before the page's scripts load and a search engine can
+ * follow them.
  */
-export function LanguageLinks({ className }: { className?: string }) {
+export function LanguageLinks() {
   const tr = useTranslate();
   const current = useLanguage();
   if (!isFeatureEnabled("multi_language")) return null;
   return (
-    <nav aria-label={tr("Language")} className={className}>
-      <ul className="flex flex-wrap gap-x-4">
-        {LANGUAGES.filter((l) => OFFERED_LANGUAGES.includes(l.code)).map(
-          (l) => (
-            <li key={l.code}>
-              <a
-                href={`?${LANGUAGE_PARAM}=${l.code}`}
-                lang={l.tag}
-                hrefLang={l.tag}
-                aria-current={l.code === current ? "true" : undefined}
-                className="dik-dik transition-colors hover:text-text-secondary aria-[current]:font-semibold aria-[current]:text-text-primary"
-              >
-                {l.name}
-              </a>
-            </li>
-          ),
-        )}
-      </ul>
-    </nav>
+    <MziziFooterLanguages
+      label={tr("Language")}
+      languages={LANGUAGES.filter((l) =>
+        OFFERED_LANGUAGES.includes(l.code),
+      ).map((l) => ({
+        code: l.tag,
+        name: l.name,
+        href: `?${LANGUAGE_PARAM}=${l.code}`,
+        current: l.code === current,
+      }))}
+    />
   );
 }

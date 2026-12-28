@@ -1153,7 +1153,6 @@
   "Report this issue": "报告此问题",
   "Ecosystem": "生态系统",
   "Bundu standards": "Bundu 标准",
-  "© {#year} Mukoko Africa — a division of": "© {year} Mukoko Africa，隶属于",
   "Weather data: ECMWF, NOAA, DWD, ECCC, Météo-France, UK Met Office, CMA, JMA via": "天气数据：ECMWF、NOAA、DWD、ECCC、法国气象局、英国气象局、中国气象局、日本气象厅，来自",
   "); insights enrichment by": "）；分析数据补充来自",
   "; when Open-Meteo is unavailable, forecast data from": "；Open-Meteo 不可用时，预报数据来自",
@@ -2305,5 +2304,11 @@
   "Marrakech": "马拉喀什",
   "Fez": "非斯",
   "Tangier": "丹吉尔",
-  "Agadir": "阿加迪尔"
+  "Agadir": "阿加迪尔",
+  "Mukoko apps": "Mukoko 应用",
+  "You are here": "你在这里",
+  "Open the Mukoko app": "打开 Mukoko 应用",
+  "opens in a new tab": "在新标签页打开",
+  "Every page works with a keyboard alone: {tab} moves forward, {shiftTab} moves back and {enter} follows a link.": "每个页面都可以只用键盘操作：{tab} 向前，{shiftTab} 向后，{enter} 打开链接。",
+  "© {year} Nyuchi Africa (Private) Limited, company number 98066A0242026. {app} is part of {mukoko}.": "© {year} Nyuchi Africa (Private) Limited，公司编号 98066A0242026。{app} 隶属于 {mukoko}。"
 }

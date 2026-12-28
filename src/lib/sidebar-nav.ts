@@ -3,6 +3,7 @@
  * sidebar is Mzizi's and the same in every Mukoko app; the list is this app's.
  */
 import type { SidebarSection } from "@/components/ui/mzizi-sidebar";
+import { bunduAppsFor } from "@/components/ui/mzizi-footer";
 import type { FLAGS } from "@/lib/feature-flags";
 import {
   Clock,
@@ -55,6 +56,12 @@ export function sidebarSections(
             ]
           : []),
       ],
+    },
+    {
+      label: "Mukoko apps",
+      items: bunduAppsFor()
+        .filter((app) => app.id !== "weather")
+        .map(({ name, href, icon }) => ({ label: name, href, icon })),
     },
     {
       label: "About",
