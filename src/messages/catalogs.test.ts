@@ -161,12 +161,113 @@ function stormyPlace(
   };
 }
 
+/** Languages whose warnings stay English until a speaker has written them. */
+const EVERYDAY_ONLY: readonly string[] = ["sn", "nd"];
 const offered = OFFERED_LANGUAGES.filter((code) => code !== "en");
+const complete = offered.filter((code) => !EVERYDAY_ONLY.includes(code));
+const everyday = offered.filter((code) => EVERYDAY_ONLY.includes(code));
 
-describe.each(offered)("the %s catalog", (code) => {
-  const messages = JSON.parse(
+function catalog(code: string): Messages {
+  return JSON.parse(
     readFileSync(join(ROOT, `src/messages/${code}.json`), "utf8"),
   ) as Messages;
+}
+
+/** Every alert the app can raise, from its title to what to do. */
+function everyAlert() {
+  return [
+    stormyPlace(1, 0, 0, []),
+    stormyPlace(-3, 0, 0, []),
+    stormyPlace(18, 30, 95, ["flooding"]),
+    stormyPlace(18, 70, 99, ["flooding", "flooding", "wildfire"]),
+    stormyPlace(18, 0, 96, ["wildfire", "wildfire"]),
+  ].flatMap((place) => collectAlerts([place], NOW).alerts);
+}
+
+/** The advice the server sends for each activity, with a value in each blank. */
+function activityAdvice(): string[] {
+  const rules = JSON.parse(
+    readFileSync(
+      join(
+        ROOT,
+        "workers/crates/weather-core/data/reference/suitability-rules.json",
+      ),
+      "utf8",
+    ),
+  ) as unknown;
+  const advice: string[] = [];
+  const walk = (value: unknown): void => {
+    if (typeof value === "string") {
+      if (/ /.test(value) && !/text-|bg-/.test(value)) {
+        advice.push(value.replace(/\{\{?\w+\}?\}/g, "12"));
+      }
+    } else if (value && typeof value === "object") {
+      Object.values(value).forEach(walk);
+    }
+  };
+  walk(rules);
+  return advice;
+}
+
+it("fills only the blanks its English has, in every language", () => {
+  const names = (text: string) =>
+    [...text.matchAll(/\{[#*]?(\w+)\}/g)].map((m) => m[1]);
+  for (const code of offered) {
+    for (const [from, to] of Object.entries(catalog(code))) {
+      expect(to.trim(), `${code}: ${from}`).not.toBe("");
+      expect(names(from), `${code}: ${from}`).toEqual(
+        expect.arrayContaining(names(to)),
+      );
+    }
+  }
+});
+
+describe.each(everyday)("the %s catalog", (code) => {
+  const messages = catalog(code);
+  const tr = createTranslator(messages);
+
+  it("knows only text the complete catalog knows", () => {
+    const known = createTranslator(catalog("zh"));
+    const words = Object.keys(messages).filter((text) => !/\{/.test(text));
+    const strays = words.filter(
+      (text) => known(text) === text && messages[text] !== text,
+    );
+    expect(strays).toEqual([]);
+  });
+
+  it("leaves every warning and what to do whole in English", () => {
+    const safety = [
+      ...everyAlert().flatMap((a) => [a.headline, a.message]),
+      ...Object.values(ALERT_KIND_ABOUT),
+      ...Object.values(ALERT_KIND_LABELS),
+      ...activityAdvice().filter((text) => text.length > 24),
+      EMERGENCY_NOTICE,
+      WILDFIRE_SENT_NOTE,
+    ];
+    expect(safety.length).toBeGreaterThan(60);
+    expect(safety.filter((text) => tr(text) !== text)).toEqual([]);
+  });
+
+  it("covers the first screen, sentence by sentence", () => {
+    for (const text of [
+      "Partly cloudy",
+      "Drizzle expected around 11:00. Chance of rain up to 52%. Wind gusts are up to 31 km/h.",
+      "Next 7 days",
+      "Mainly clear, visibility 30 km. Visibility drops to 15.3 km by 13:00.",
+      "Good, mainly PM2.5. Better than yesterday at this time.",
+      "Sunset in 11 h 31 min.",
+      "Waning gibbous, 83% lit. Moonrise 22:25.",
+    ]) {
+      const said = tr(text);
+      expect(said).not.toBe(text);
+      expect(said).not.toMatch(/[.!?][^\s\d]/);
+      expect(said).not.toMatch(/\b(the|expected|around|than|sunset)\b/i);
+    }
+  });
+});
+
+describe.each(complete)("the %s catalog", (code) => {
+  const messages = catalog(code);
   const tr = createTranslator(messages);
   const untranslated = (texts: Iterable<string>) =>
     [...new Set(texts)].filter(
@@ -187,23 +288,8 @@ describe.each(offered)("the %s catalog", (code) => {
     expect(missing.map((m) => m.join(" @ "))).toEqual([]);
   });
 
-  it("fills only the blanks its English has", () => {
-    const names = (text: string) =>
-      [...text.matchAll(/\{[#*]?(\w+)\}/g)].map((m) => m[1]);
-    for (const [from, to] of Object.entries(messages)) {
-      expect(to.trim(), from).not.toBe("");
-      expect(names(from), from).toEqual(expect.arrayContaining(names(to)));
-    }
-  });
-
   it("covers every alert, from its title to what to do", () => {
-    const alerts = [
-      stormyPlace(1, 0, 0, []),
-      stormyPlace(-3, 0, 0, []),
-      stormyPlace(18, 30, 95, ["flooding"]),
-      stormyPlace(18, 70, 99, ["flooding", "flooding", "wildfire"]),
-      stormyPlace(18, 0, 96, ["wildfire", "wildfire"]),
-    ].flatMap((place) => collectAlerts([place], NOW).alerts);
+    const alerts = everyAlert();
     expect(new Set(alerts.map((a) => a.kind)).size).toBe(ALERT_KINDS.length);
 
     expect(
@@ -240,26 +326,7 @@ describe.each(offered)("the %s catalog", (code) => {
   });
 
   it("covers the advice the server sends for each activity", () => {
-    const rules = JSON.parse(
-      readFileSync(
-        join(
-          ROOT,
-          "workers/crates/weather-core/data/reference/suitability-rules.json",
-        ),
-        "utf8",
-      ),
-    ) as unknown;
-    const advice: string[] = [];
-    const walk = (value: unknown): void => {
-      if (typeof value === "string") {
-        if (/ /.test(value) && !/text-|bg-/.test(value)) {
-          advice.push(value.replace(/\{\{?\w+\}?\}/g, "12"));
-        }
-      } else if (value && typeof value === "object") {
-        Object.values(value).forEach(walk);
-      }
-    };
-    walk(rules);
+    const advice = activityAdvice();
     expect(advice.length).toBeGreaterThan(50);
     expect(untranslated(advice)).toEqual([]);
   });

@@ -24,10 +24,12 @@ export const LANGUAGES: readonly Language[] = [
 ];
 
 /**
- * The languages a reader can pick. One is added here only when its catalog
- * covers the whole app (`src/messages/catalogs.test.ts` holds it to that).
+ * The languages a reader can pick. Chinese covers the whole app. Shona and
+ * Ndebele cover the screens people open every day; whatever they do not hold
+ * stays English, and every warning and safety instruction does on purpose until
+ * a speaker has written it (`src/messages/catalogs.test.ts` holds both to it).
  */
-export const OFFERED_LANGUAGES: readonly Locale[] = ["en", "zh"];
+export const OFFERED_LANGUAGES: readonly Locale[] = ["en", "zh", "sn", "nd"];
 
 /** The reader's choice, kept on this device for a year. Not personal data. */
 export const LANGUAGE_COOKIE = "mukoko-lang";
