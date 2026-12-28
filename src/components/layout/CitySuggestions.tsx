@@ -25,7 +25,7 @@ export function CitySuggestions({
           <li key={loc.slug}>
             <Link href={locationPath(loc.slug)}>
               <Badge className="hover:bg-primary/20 transition-colors">
-                {loc.name}
+                <Tr>{loc.name}</Tr>
               </Badge>
             </Link>
           </li>

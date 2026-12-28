@@ -8,7 +8,7 @@
 
 import { weatherCodeToInfo } from "@/lib/weather";
 import { locationPath } from "./slug-migration";
-import { english, type Translate } from "./translate";
+import { english, inContext, type Translate } from "./translate";
 
 /** Fauna class (globals.css `.oryx-*`) that paints a card's condition sky. */
 export type OryxSky =
@@ -286,7 +286,7 @@ export function cardAccessibleName(options: {
   tr?: Translate;
 }): string {
   const { tr = english } = options;
-  const parts: string[] = [options.name];
+  const parts: string[] = [tr(options.name)];
   if (options.summary) {
     const s = options.summary;
     parts.push(
@@ -298,7 +298,7 @@ export function cardAccessibleName(options: {
     parts.push(tr("Weather unavailable"));
   }
   if (options.isCurrent) parts.push(tr("My location"));
-  if (options.isHome) parts.push(tr("Home"));
+  if (options.isHome) parts.push(inContext(tr, "Home", "place"));
   return parts.join(", ");
 }
 

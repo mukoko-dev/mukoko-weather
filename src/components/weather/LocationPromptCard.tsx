@@ -52,7 +52,7 @@ export function LocationPromptCard({
         <div className="min-w-0 flex-1">
           <p className="text-sm text-text-primary">
             {tr("Showing weather for ")}
-            <strong>{placeName}</strong>
+            <strong>{tr(placeName)}</strong>
           </p>
           {message ? (
             <p className="mt-0.5 text-sm text-severity-moderate" role="alert">

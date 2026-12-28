@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createTranslator, english, inContext } from "./translate";
 
@@ -20,6 +22,13 @@ describe("english", () => {
     const node = { some: "element" };
     expect(english("Feels like")).toBe("Feels like");
     expect(english(node)).toBe(node);
+  });
+});
+
+describe("the translator's own code", () => {
+  it("has no lookbehind, which stops the whole page on an older iPhone", () => {
+    const source = readFileSync(join(__dirname, "translate.ts"), "utf8");
+    expect(source).not.toMatch(/\(\?<[=!]/);
   });
 });
 
@@ -51,9 +60,9 @@ describe("createTranslator", () => {
   });
 
   it("fills a sentence's blanks, and translates what it knows in them", () => {
-    expect(tr("Rain in about 3 hours")).toBe("约3小时后有雨");
-    expect(tr("Tonight, between 22:00 and 06:00")).toBe("今晚22:00至06:00");
-    expect(tr("Weather in Harare")).toBe("Harare的天气");
+    expect(tr("Rain in about 3 hours")).toBe("约 3 小时后有雨");
+    expect(tr("Tonight, between 22:00 and 06:00")).toBe("今晚 22:00 至 06:00");
+    expect(tr("Weather in Harare")).toBe("Harare 的天气");
   });
 
   it("leaves a sentence alone when a word in it is unknown, unless a name goes there", () => {
@@ -61,20 +70,20 @@ describe("createTranslator", () => {
       "Tonight, between dusk and dawn",
     );
     expect(tr("Tue 9: Rain")).toBe("Tue 9: Rain");
-    expect(tr("Weather in Phuket Island")).toBe("Phuket Island的天气");
+    expect(tr("Weather in Phuket Island")).toBe("Phuket Island 的天气");
   });
 
   it("takes only a number for a number blank", () => {
     expect(tr("Rain in about a few hours")).toBe("Rain in about a few hours");
-    expect(tr("Mon 9: Rain")).toBe("周一9日：雨");
+    expect(tr("Mon 9: Rain")).toBe("周一 9 日：雨");
   });
 
   it("prefers the entry that says the most", () => {
-    expect(tr("Weather in Harare is unavailable")).toBe("暂无Harare的天气");
+    expect(tr("Weather in Harare is unavailable")).toBe("暂无 Harare 的天气");
   });
 
   it("never reads a value as a replacement pattern", () => {
-    expect(tr("Weather in $& $1")).toBe("$& $1的天气");
+    expect(tr("Weather in $& $1")).toBe("$& $1 的天气");
   });
 
   it("translates two sentences only when it knows both", () => {
@@ -89,6 +98,11 @@ describe("createTranslator", () => {
     expect(tr("Tonight · Hail")).toBe("Tonight · Hail");
   });
 
+  it("puts a space between Chinese and the letters or numbers beside it", () => {
+    expect(tr("Rain in about 3 hours")).toBe("约 3 小时后有雨");
+    expect(tr("Weather in Harare")).toBe("Harare 的天气");
+  });
+
   it("is safe to apply twice", () => {
     expect(tr(tr("Feels like"))).toBe("体感温度");
   });
@@ -99,13 +113,15 @@ describe("createTranslator", () => {
       "Dry in {*place}.": "{place}干燥。",
       "Go indoors.": "请进入室内。",
     });
-    expect(both("Dry in Mt. Darwin")).toBe("Mt. Darwin干燥");
-    expect(both("Dry in Harare. Go indoors.")).toBe("Harare干燥。请进入室内。");
+    expect(both("Dry in Mt. Darwin")).toBe("Mt. Darwin 干燥");
+    expect(both("Dry in Harare. Go indoors.")).toBe(
+      "Harare 干燥。请进入室内。",
+    );
   });
 
   it("never takes a whole sentence for a name", () => {
     const zones = createTranslator({ "{*name} time": "{name}时间" });
-    expect(zones("Harare time")).toBe("Harare时间");
+    expect(zones("Harare time")).toBe("Harare 时间");
     const text = "Good, mainly PM2.5. Better than yesterday at this time";
     expect(zones(text)).toBe(text);
   });
@@ -120,12 +136,12 @@ describe("createTranslator", () => {
       "{#d} Apr": "4月{d}日",
     });
     expect(crops("Maize: growing from 1 Apr; Beans: growing from 2 Apr")).toBe(
-      "玉米：4月1日起生长期；豆类：4月2日起生长期",
+      "玉米：4 月 1 日起生长期；豆类：4 月 2 日起生长期",
     );
   });
 
   it("takes words that are already translated", () => {
-    expect(tr("今晚, between 22:00 and 06:00")).toBe("今晚22:00至06:00");
+    expect(tr("今晚, between 22:00 and 06:00")).toBe("今晚 22:00 至 06:00");
   });
 });
 

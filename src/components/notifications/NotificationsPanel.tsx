@@ -12,6 +12,7 @@ import type { Alert, AlertKind } from "@/lib/alerts";
 import { ALERTS_INTRO, emptyAlertsCopy } from "@/lib/alerts";
 import type { AlertSnapshot } from "@/lib/alerts-watch";
 import { viewerOffsetSeconds } from "@/lib/location-time";
+import { TranslationNote } from "@/components/i18n/LanguageLinks";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** The kinds a person can report from the list, and the report type each opens. */
@@ -120,6 +121,8 @@ export function NotificationsPanelView({
           />
         )}
       </div>
+
+      <TranslationNote className="dove" />
 
       <div>
         <button type="button" onClick={onOpenSettings} className="impala-sm">
