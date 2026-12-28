@@ -18,9 +18,9 @@ export interface Language {
 
 export const LANGUAGES: readonly Language[] = [
   { code: "en", tag: "en", name: "English" },
-  { code: "zh", tag: "zh-Hans", name: "简体中文" },
-  { code: "sn", tag: "sn", name: "chiShona" },
-  { code: "nd", tag: "nd", name: "isiNdebele" },
+  { code: "zh", tag: "zh-Hans", name: "中文" },
+  { code: "sn", tag: "sn", name: "ChiShona" },
+  { code: "nd", tag: "nd", name: "IsiNdebele" },
 ];
 
 /**

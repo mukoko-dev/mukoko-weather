@@ -206,7 +206,7 @@ export function PlaceLaneView({
               chips.indexOf(home) === activeIndex ? "fill-current" : ""
             }
           />
-          {showHomeLabel && <span className="truncate">{home.name}</span>}
+          {showHomeLabel && <span className="truncate">{tr(home.name)}</span>}
         </Link>
       )}
       {places.length > 0 && (
@@ -241,7 +241,7 @@ export function PlaceLaneView({
                     onClick={(event) => onChipClick(event, chip)}
                     className="lark press-scale"
                   >
-                    <span className="truncate">{chip.name}</span>
+                    <span className="truncate">{tr(chip.name)}</span>
                   </Link>
                 </li>
               );

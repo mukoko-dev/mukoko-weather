@@ -189,7 +189,7 @@ export function ExploreSearch() {
               >
                 <MapPinIcon size={14} className="text-text-tertiary" />
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate">{loc.name}</span>
+                  <span className="block truncate">{tr(loc.name)}</span>
                   {loc.province && (
                     <span className="block text-base text-text-tertiary truncate">
                       {tr(loc.province)}
@@ -228,7 +228,7 @@ export function ExploreSearch() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-text-primary group-hover:text-primary transition-colors truncate">
-                  {loc.name}
+                  {tr(loc.name)}
                 </p>
                 {loc.province && (
                   <p className="mt-0.5 text-base text-text-tertiary">

@@ -73,7 +73,7 @@ export function LocationsSearch({ listed }: LocationsSearchProps) {
                     onClick={() => choose(r.slug, r.name)}
                     className="press-scale flex w-full flex-col items-start rounded-[var(--radius-sm)] px-3 py-2 min-h-[var(--touch-target-min)] text-left text-text-primary hover:bg-surface-dim disabled:opacity-50"
                   >
-                    <span className="font-semibold">{r.name}</span>
+                    <span className="font-semibold">{tr(r.name)}</span>
                     {(r.province || r.country) && (
                       <span className="text-sm text-text-secondary">
                         {tr([r.province, r.country].filter(Boolean).join(", "))}

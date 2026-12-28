@@ -157,7 +157,7 @@ export function LocationWeatherCard({
           className={`chameleon min-h-44 p-[var(--space-card)] ${leadPad}`}
         >
           <span className="sr-only">{tr(`Loading ${name} weather`)}</span>
-          <p className="text-xl font-semibold text-text-primary">{name}</p>
+          <p className="text-xl font-semibold text-text-primary">{tr(name)}</p>
           <p className="mt-2 h-4 w-24 animate-pulse rounded-[var(--radius-badge)] bg-surface-dim" />
           <p className="mt-10 h-12 w-24 animate-pulse rounded-[var(--radius-badge)] bg-surface-dim" />
           <p className="mt-3 h-4 w-40 animate-pulse rounded-[var(--radius-badge)] bg-surface-dim" />
@@ -176,7 +176,7 @@ export function LocationWeatherCard({
             className={`acacia block min-h-44 p-[var(--space-card)] text-text-primary ${leadPad}`}
           >
             {removeButton}
-            <p className="pr-12 text-xl font-semibold">{name}</p>
+            <p className="pr-12 text-xl font-semibold">{tr(name)}</p>
             <p className="mt-1 oribi">{tr(label)}</p>
             <p className="mt-10 text-base text-text-secondary">
               {tr("Weather unavailable")}
@@ -188,7 +188,7 @@ export function LocationWeatherCard({
             aria-label={tr(accessibleName)}
             className="acacia block min-h-44 p-[var(--space-card)] text-text-primary"
           >
-            <p className="pr-12 text-xl font-semibold">{name}</p>
+            <p className="pr-12 text-xl font-semibold">{tr(name)}</p>
             <p className="mt-1 oribi">{tr(label)}</p>
             <p className="mt-10 text-base text-text-secondary">
               {tr("Weather unavailable")}
@@ -207,7 +207,7 @@ export function LocationWeatherCard({
     <>
       <div className="flex items-start justify-between gap-3 pr-12">
         <div className="min-w-0">
-          <p className="truncate text-xl font-semibold">{name}</p>
+          <p className="truncate text-xl font-semibold">{tr(name)}</p>
           <p className="oribi">
             {tr(label)}
             {isHome && (
