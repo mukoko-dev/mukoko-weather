@@ -36,9 +36,9 @@ function resolveImport(from: string, name: string): string | null {
 }
 
 function isClient(source: string): boolean {
-  return /^\s*(?:(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*)\s*)*["']use client["']/.test(
-    source,
-  );
+  return source
+    .split("\n")
+    .some((line) => line === '"use client";' || line === "'use client';");
 }
 
 function serverFiles(): Map<string, string> {

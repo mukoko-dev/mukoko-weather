@@ -99,6 +99,27 @@ describe("createTranslator", () => {
     expect(both("Dry in Harare. Go indoors.")).toBe("Harare干燥。请进入室内。");
   });
 
+  it("never takes a whole sentence for a name", () => {
+    const zones = createTranslator({ "{*name} time": "{name}时间" });
+    expect(zones("Harare time")).toBe("Harare时间");
+    const text = "Good, mainly PM2.5. Better than yesterday at this time";
+    expect(zones(text)).toBe(text);
+  });
+
+  it("translates a list item by item", () => {
+    const crops = createTranslator({
+      "; ": "；",
+      Maize: "玉米",
+      Beans: "豆类",
+      growing: "生长期",
+      "{crop}: {phase} from {date}": "{crop}：{date}起{phase}",
+      "{#d} Apr": "4月{d}日",
+    });
+    expect(crops("Maize: growing from 1 Apr; Beans: growing from 2 Apr")).toBe(
+      "玉米：4月1日起生长期；豆类：4月2日起生长期",
+    );
+  });
+
   it("takes words that are already translated", () => {
     expect(tr("今晚, between 22:00 and 06:00")).toBe("今晚22:00至06:00");
   });
