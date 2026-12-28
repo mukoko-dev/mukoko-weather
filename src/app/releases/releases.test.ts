@@ -166,7 +166,7 @@ describe("/releases — route registration", () => {
   it("is linked from the footer, the about page and Settings", () => {
     // The footer reads its links from lib/nav-destinations (one list for every surface).
     expect(read("../../components/layout/Footer.tsx")).toContain(
-      'navLink("releases")',
+      'to("releases")',
     );
     expect(navDestination("releases")).toMatchObject({
       href: "/releases",
