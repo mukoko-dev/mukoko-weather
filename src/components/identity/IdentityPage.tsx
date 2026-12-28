@@ -66,6 +66,7 @@ export function IdentityPage({
     <div onClick={onClick} className="flex min-w-0 flex-col gap-2">
       <MziziProfileCard
         view={view}
+        title={tr("Settings")}
         name={person ? (savedName ?? person.name) : undefined}
         photo={
           person && isValidImageUrl(person.pictureUrl)
@@ -81,6 +82,11 @@ export function IdentityPage({
                   view === "profile"
                     ? profileHref(activeTab as ProfileTabId)
                     : settingsHref(activeTab as SettingsTabId),
+                ),
+                text: tr(
+                  view === "profile"
+                    ? "Sign in to see your profile in every app"
+                    : "You are not signed in",
                 ),
               }
         }
