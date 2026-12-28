@@ -37,6 +37,9 @@ interface Pattern {
 
 const BLANK = /\{([#*]?)(\w+)\}/g;
 const NUMBER = "[-−+]?\\d[\\d.,]*";
+/** Where one sentence ends and another begins. A name never holds that, save
+ * for a short form ("Mt. Darwin", "J. Moyo Road"). */
+const SENTENCE_END = /(?<!\b(?:St|Mt|Ft|Dr|[A-Z]))[.!?]\s/;
 /** Sentences remembered per translator, so a redraw costs one map lookup. */
 const MAX_REMEMBERED = 2000;
 
@@ -103,11 +106,13 @@ export function createTranslator(messages: Messages): Translate {
         : first.toUpperCase()) + text.slice(1);
     if (Object.hasOwn(messages, other)) return messages[other];
     patterns ??= compile(messages);
-    // Sentences that need every word known come first. Then two or more
-    // sentences, or facts joined by a dot: each on its own, and only when
+    // A list ("Maize: ...; Sorghum: ...") is taken apart first, so no entry
+    // reaches from one item into the next. Then sentences that need every word
+    // known. Then two or more sentences, or facts joined by a dot: each on its own, and only when
     // every one is known, so no text is half in one language. A name is any
     // text, so an entry with one could swallow the sentences beside it: last.
     return (
+      inParts(text, /;\s+/, messages["; "] ?? "; ") ??
       match(text, false) ??
       inParts(text, /(?<=[.!?])\s+/, "") ??
       inParts(text, /\s+·\s+/, " · ") ??
@@ -123,7 +128,10 @@ export function createTranslator(messages: Messages): Translate {
       const caught = names.map((_, i) => {
         const words = found[i + 1];
         const known = lookUp(words);
-        return known ?? (free[i] || !/[A-Za-z]/.test(words) ? words : null);
+        const asIs = free[i]
+          ? !SENTENCE_END.test(words)
+          : !/[A-Za-z]/.test(words);
+        return known ?? (asIs ? words : null);
       });
       if (caught.includes(null)) continue;
       return to.replace(
