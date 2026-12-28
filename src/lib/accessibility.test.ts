@@ -102,7 +102,7 @@ describe('Loading states — role="status"', () => {
   });
 
   it("LazySection fallback (SectionSkeleton) has aria-label for loading state", () => {
-    expect(sectionSkeleton).toContain('aria-label="Loading section"');
+    expect(sectionSkeleton).toContain('aria-label={tr("Loading section")}');
   });
 });
 
@@ -115,7 +115,7 @@ describe('Error states — role="alert"', () => {
 
 describe("Screen reader text — sr-only", () => {
   it("LazySection loading state is announced via SectionSkeleton aria-label", () => {
-    expect(sectionSkeleton).toContain('aria-label="Loading section"');
+    expect(sectionSkeleton).toContain('aria-label={tr("Loading section")}');
   });
 
   it("CurrentConditions share button text is sr-only on mobile", () => {

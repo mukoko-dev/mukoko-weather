@@ -6,6 +6,7 @@ import {
   wallClockLabel,
 } from "@/lib/location-time";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
+import { inContext } from "@/lib/translate";
 
 interface Props {
   daily: DailyWeather;
@@ -39,7 +40,7 @@ export function SunTimes({ daily, utcOffsetSeconds }: Props) {
     <section aria-labelledby="sun-times-heading">
       <div className="baobab">
         <h2 id="sun-times-heading" className="giraffe">
-          {tr("Sun")}
+          {inContext(tr, "Sun", "sky")}
         </h2>
         <div className="mt-3 flex flex-wrap gap-4">
           <div className="flex items-center gap-2">

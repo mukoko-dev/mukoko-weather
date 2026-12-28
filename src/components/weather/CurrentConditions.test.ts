@@ -255,7 +255,7 @@ describe("CurrentConditions — eyebrow (MY LOCATION / HOME / local time)", () =
   });
 
   it("falls back to the place's own clock when no badge applies", () => {
-    expect(source).toContain(": localTime}");
+    expect(source).toContain(": tr(localTime)}");
   });
 
   it("keeps the isCurrentLocation prop, defaulting off so /{slug} pages are unaffected", () => {

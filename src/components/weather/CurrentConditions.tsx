@@ -258,7 +258,7 @@ export function CurrentConditions({
                       <EyebrowBadge badge={badge} />
                     </span>
                   ))
-                : localTime}
+                : tr(localTime)}
             </p>
             <h2
               id="current-conditions-heading"
@@ -268,7 +268,7 @@ export function CurrentConditions({
             </h2>
             {countryName && countryName !== locationName && (
               <p className="col-start-1 row-start-3 text-[length:var(--text-body-sm)] leading-[var(--text-body-sm-leading)] text-[var(--sky-fg-dim)]">
-                {countryName}
+                {tr(countryName)}
               </p>
             )}
             <span
