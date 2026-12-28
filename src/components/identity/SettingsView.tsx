@@ -117,6 +117,7 @@ function LanguageChoice() {
 
 function GeneralTab({ signedIn }: { signedIn: boolean }) {
   const tr = useTranslate();
+  const language = useLanguage();
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
   const model = useAppStore((s) => s.selectedForecastModel);
@@ -142,11 +143,15 @@ function GeneralTab({ signedIn }: { signedIn: boolean }) {
       <SettingsSection title={tr("Theme")} quiet rows>
         <ThemeChoice
           label={tr("Theme")}
-          labels={{
-            system: tr("Device"),
-            light: tr("Light theme"),
-            dark: tr("Dark theme"),
-          }}
+          labels={
+            language === "en"
+              ? undefined
+              : {
+                  system: tr("Device"),
+                  light: tr("Light theme"),
+                  dark: tr("Dark theme"),
+                }
+          }
           value={theme}
           onValueChange={(next) => {
             setTheme(next);
