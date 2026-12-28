@@ -102,6 +102,8 @@ describe("what may be a shell page", () => {
     expect(classifyNavigation(url("/callback?code=x"))).toBe("auth");
     expect(classifyNavigation(url("/auth/signin"))).toBe("auth");
     expect(classifyNavigation(url("/auth/signout"))).toBe("auth");
+    // Another language: every stored page is in the old one (#694).
+    expect(classifyNavigation(url("/harare?lang=zh"))).toBe("auth");
     // Never cached: signed-in or personal pages, sub-routes, other routes.
     for (const path of [
       "/profile",

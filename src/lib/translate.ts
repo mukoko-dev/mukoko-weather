@@ -85,6 +85,13 @@ export function createTranslator(messages: Messages): Translate {
 
   function find(text: string): string | null {
     if (Object.hasOwn(messages, text)) return messages[text];
+    // The same words opening a sentence, or inside one ("Dry", "dry").
+    const first = text[0];
+    const other =
+      (first === first.toUpperCase()
+        ? first.toLowerCase()
+        : first.toUpperCase()) + text.slice(1);
+    if (Object.hasOwn(messages, other)) return messages[other];
     patterns ??= compile(messages);
     for (const { re, names, free, to } of patterns) {
       const match = re.exec(text);

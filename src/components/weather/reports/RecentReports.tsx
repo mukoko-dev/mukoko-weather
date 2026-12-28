@@ -205,7 +205,7 @@ export function RecentReports({ locationSlug }: { locationSlug: string }) {
                   )}
                   {report.description && (
                     <p className="mt-0.5 text-base text-text-secondary line-clamp-1">
-                      {tr(report.description)}
+                      {report.description}
                     </p>
                   )}
                   <p className="mt-0.5 text-base text-text-tertiary">
