@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createTranslator, english, inContext } from "./translate";
 
@@ -20,6 +22,13 @@ describe("english", () => {
     const node = { some: "element" };
     expect(english("Feels like")).toBe("Feels like");
     expect(english(node)).toBe(node);
+  });
+});
+
+describe("the translator's own code", () => {
+  it("has no lookbehind, which stops the whole page on an older iPhone", () => {
+    const source = readFileSync(join(__dirname, "translate.ts"), "utf8");
+    expect(source).not.toMatch(/\(\?<[=!]/);
   });
 });
 
