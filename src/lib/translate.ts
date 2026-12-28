@@ -105,6 +105,9 @@ export function createTranslator(messages: Messages): Translate {
         ? first.toLowerCase()
         : first.toUpperCase()) + text.slice(1);
     if (Object.hasOwn(messages, other)) return messages[other];
+    // A heading's capitals ("Clear Sky" for "Clear sky").
+    const plain = first + text.slice(1).toLowerCase();
+    if (Object.hasOwn(messages, plain)) return messages[plain];
     patterns ??= compile(messages);
     // A list ("Maize: ...; Sorghum: ...") is taken apart first, so no entry
     // reaches from one item into the next. Then sentences that need every word

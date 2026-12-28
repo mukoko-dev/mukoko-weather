@@ -314,6 +314,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
           summary,
           isCurrent,
           isHome,
+          tr,
         })}
         menu={editing ? undefined : menu}
         editing={editing}

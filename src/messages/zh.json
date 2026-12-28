@@ -312,7 +312,7 @@
   "Sunrise at {time}": "{time}日出",
   "Sunset at {time}": "{time}日落",
   "Sun: sunrise {rise}, sunset {set}, {status}": "日照：{rise}日出，{set}日落，{status}",
-  "{label}: {#n}% along the scale": "{label}：位于刻度的{n}%处",
+  "{*label}: {#n}% along the scale": "{label}：位于刻度的{n}%处",
   "{label}: {#n} values": "{label}：{n}个数值",
   "Pressure {#n} hPa, {trend}": "气压{n}百帕，{trend}",
   "rising": "上升",
@@ -2130,5 +2130,15 @@
   "{#n}°C": "{n}°C",
   "{#n} km/h · OK to spray": "{n} 公里/小时 · 适宜喷药",
   "{#s} km/h · gusts {#g}": "{s} 公里/小时 · 阵风 {g}",
-  "{#a} mm / {#b} mm": "{a} 毫米 / {b} 毫米"
+  "{#a} mm / {#b} mm": "{a} 毫米 / {b} 毫米",
+  "Sun details": "日照详情",
+  "{#n}d": "{n}天",
+  "{#h}h {#m}m": "{h}小时{m}分钟",
+  "At or below WHO target ({#n} {*unit})": "达到世界卫生组织目标（{n} {unit}）",
+  "Above WHO target ({#n} {*unit})": "超过世界卫生组织目标（{n} {unit}）",
+  "No WHO guideline": "无世界卫生组织准则",
+  "{#n} alert for your places": "您关注的地点有{n}条提示",
+  "{#n} alerts for your places": "您关注的地点有{n}条提示",
+  "You are not signed in": "您尚未登录",
+  "Sign in to see your profile in every app": "登录后可在每个应用中查看您的个人资料"
 }

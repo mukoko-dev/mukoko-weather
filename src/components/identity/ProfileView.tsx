@@ -147,11 +147,11 @@ function YouTab({
         <SettingsLinkRow
           icon={<Bell />}
           label={tr("Notifications")}
-          value={
+          value={tr(
             alerts > 0
               ? `${alerts} ${alerts === 1 ? "alert" : "alerts"} for your places`
-              : "Alerts for your places"
-          }
+              : "Alerts for your places",
+          )}
           highlight={alerts > 0}
           aria-haspopup="dialog"
           data-notifications-trigger

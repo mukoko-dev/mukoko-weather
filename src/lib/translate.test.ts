@@ -33,6 +33,10 @@ describe("createTranslator", () => {
     expect(tr("toString")).toBe("toString");
   });
 
+  it("finds a phrase written with a heading's capitals", () => {
+    expect(tr("Feels Like")).toBe("体感温度");
+  });
+
   it("returns anything but a string as it is", () => {
     const node = { some: "element" };
     expect(tr(node)).toBe(node);
