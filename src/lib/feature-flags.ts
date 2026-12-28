@@ -95,7 +95,7 @@ export const FLAGS = {
    * "Then weather"). With it off every reader gets English and no catalog is
    * loaded.
    */
-  multi_language: false,
+  multi_language: true,
 } as const;
 
 export type FeatureFlag = keyof typeof FLAGS;
