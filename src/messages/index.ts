@@ -8,6 +8,8 @@ import type { Messages } from "@/lib/translate";
 
 const LOADERS: Partial<Record<Locale, () => Promise<Messages>>> = {
   zh: () => import("./zh.json").then((m) => m.default as Messages),
+  sn: () => import("./sn.json").then((m) => m.default as Messages),
+  nd: () => import("./nd.json").then((m) => m.default as Messages),
 };
 
 const NONE: Messages = {};

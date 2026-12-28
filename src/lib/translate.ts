@@ -144,7 +144,7 @@ export function createTranslator(messages: Messages): Translate {
     return (
       inParts(text.split(/;\s+/), messages["; "] ?? "; ") ??
       match(text, false) ??
-      inParts(sentences(text), "") ??
+      inSentences(text) ??
       inParts(text.split(/\s+·\s+/), " · ") ??
       match(text, true)
     );
@@ -176,6 +176,12 @@ export function createTranslator(messages: Messages): Translate {
       /\p{L}/u.test(part) ? lookUp(part) : part,
     );
     return done.includes(null) ? null : done.join(glue);
+  }
+
+  /** Chinese sets no space between sentences; the other languages do. */
+  function inSentences(text: string): string | null {
+    const found = inParts(sentences(text), " ");
+    return found?.replace(/([。！？]) /g, "$1") ?? null;
   }
 
   return <T>(value: T): T => {
