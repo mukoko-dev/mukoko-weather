@@ -37,9 +37,23 @@ interface Pattern {
 
 const BLANK = /\{([#*]?)(\w+)\}/g;
 const NUMBER = "[-−+]?\\d[\\d.,]*";
-/** Where one sentence ends and another begins. A name never holds that, save
- * for a short form ("Mt. Darwin", "J. Moyo Road"). */
-const SENTENCE_END = /(?<!\b(?:St|Mt|Ft|Dr|[A-Z]))[.!?]\s/;
+/** Short forms whose dot ends no sentence ("Mt. Darwin", "J. Moyo Road"). */
+const SHORT_FORM = /^(?:St|Mt|Ft|Dr|[A-Z])\.$/;
+
+/**
+ * Text cut where one sentence ends and the next begins. Written without a
+ * lookbehind: Safari before 16.4 cannot read one, and the whole page with it.
+ */
+function sentences(text: string): string[] {
+  return text.replace(/([.!?])\s+/g, "$1\0").split("\0");
+}
+
+/** More than one sentence, so not a name. */
+function isSentences(text: string): boolean {
+  return sentences(text)
+    .slice(0, -1)
+    .some((part) => !SHORT_FORM.test(part.split(/\s/).pop() ?? ""));
+}
 /** Sentences remembered per translator, so a redraw costs one map lookup. */
 const MAX_REMEMBERED = 2000;
 
@@ -115,10 +129,10 @@ export function createTranslator(messages: Messages): Translate {
     // every one is known, so no text is half in one language. A name is any
     // text, so an entry with one could swallow the sentences beside it: last.
     return (
-      inParts(text, /;\s+/, messages["; "] ?? "; ") ??
+      inParts(text.split(/;\s+/), messages["; "] ?? "; ") ??
       match(text, false) ??
-      inParts(text, /(?<=[.!?])\s+/, "") ??
-      inParts(text, /\s+·\s+/, " · ") ??
+      inParts(sentences(text), "") ??
+      inParts(text.split(/\s+·\s+/), " · ") ??
       match(text, true)
     );
   }
@@ -131,9 +145,7 @@ export function createTranslator(messages: Messages): Translate {
       const caught = names.map((_, i) => {
         const words = found[i + 1];
         const known = lookUp(words);
-        const asIs = free[i]
-          ? !SENTENCE_END.test(words)
-          : !/[A-Za-z]/.test(words);
+        const asIs = free[i] ? !isSentences(words) : !/[A-Za-z]/.test(words);
         return known ?? (asIs ? words : null);
       });
       if (caught.includes(null)) continue;
@@ -145,8 +157,7 @@ export function createTranslator(messages: Messages): Translate {
     return null;
   }
 
-  function inParts(text: string, on: RegExp, glue: string): string | null {
-    const parts = text.split(on);
+  function inParts(parts: string[], glue: string): string | null {
     if (parts.length < 2) return null;
     const done = parts.map((part) =>
       /\p{L}/u.test(part) ? lookUp(part) : part,
