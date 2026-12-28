@@ -534,7 +534,7 @@ export function WeatherDashboard({
             </>
           )}
         <li aria-current="page" className="min-w-0 truncate">
-          <span>{location.name}</span>
+          <span>{tr(location.name)}</span>
         </li>
       </ol>
     </nav>
