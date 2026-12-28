@@ -32,7 +32,7 @@ describe("ExploreChatbot component structure", () => {
   });
 
   it("passes message.content to SafeMarkdown (its error boundary falls back to raw text)", () => {
-    expect(source).toContain("content={message.content}");
+    expect(source).toContain("content={tr(message.content)}");
   });
 });
 
@@ -136,7 +136,7 @@ describe("suggested prompts", () => {
   });
 
   it("triggers sendMessage on suggestion click", () => {
-    expect(source).toContain("onSuggestionClick(prompt.query)");
+    expect(source).toContain("onSuggestionClick(tr(prompt.query))");
   });
 
   it("suggestion chips use the shared .quail fauna class (touch target included)", () => {

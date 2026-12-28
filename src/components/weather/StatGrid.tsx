@@ -43,9 +43,9 @@ export function StatGrid({
               item.tone ?? "text-text-primary",
             )}
           >
-            {item.value}
+            {tr(item.value)}
             {item.hint != null && (
-              <span className="dove block">{item.hint}</span>
+              <span className="dove block">{tr(item.hint)}</span>
             )}
           </dd>
         </div>

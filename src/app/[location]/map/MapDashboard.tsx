@@ -128,9 +128,7 @@ const MAP_ZOOM = 8;
 /** Puts keyboard focus on the pressed layer chip (after the busy note, and its button, went away). */
 function focusActiveChip(): void {
   document
-    .querySelector<HTMLElement>(
-      '[role="group"][aria-label="Map layers"] [aria-pressed="true"]',
-    )
+    .querySelector<HTMLElement>('[data-map-layers] [aria-pressed="true"]')
     ?.focus();
 }
 

@@ -243,7 +243,7 @@ export function AISummaryChat({
                   {suggestedPrompts.map((prompt) => (
                     <button
                       key={prompt.label}
-                      onClick={() => sendMessage(prompt.query)}
+                      onClick={() => sendMessage(tr(prompt.query))}
                       className="quail"
                       type="button"
                       disabled={loading}
@@ -268,7 +268,7 @@ export function AISummaryChat({
                     }`}
                   >
                     {msg.role === "assistant" ? (
-                      <SafeMarkdown content={msg.content} />
+                      <SafeMarkdown content={tr(msg.content)} />
                     ) : (
                       msg.content
                     )}

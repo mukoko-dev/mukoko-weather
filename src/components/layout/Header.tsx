@@ -73,7 +73,10 @@ export function SiteHeader() {
   const full = showsQuickActions(pathname);
   const mapSlug = currentLocationSlug(pathname, selectedLocation);
   const mapHref = weatherMapHref(mapSlug);
-  const sections = headerSections(mapHref);
+  const sections = headerSections(mapHref).map((s) => ({
+    ...s,
+    label: tr(s.label),
+  }));
 
   return (
     <>
@@ -83,7 +86,7 @@ export function SiteHeader() {
           <MziziHeader
             appName="Mukoko Weather"
             brand="mukoko"
-            navLabel="Main navigation"
+            navLabel={tr("Main navigation")}
             navItems={full ? sections : []}
             activeHref={
               sections.find((s) => isDestinationActive(pathname, s.href))
@@ -96,12 +99,12 @@ export function SiteHeader() {
                 ? {
                     search: {
                       href: LOCATIONS_HREF,
-                      label: SEARCH_LABEL,
+                      label: tr(SEARCH_LABEL),
                       active: pathname === LOCATIONS_HREF,
                     },
                     action: {
                       icon: Share2,
-                      label: share.label,
+                      label: tr(share.label),
                       onClick: share.share,
                     },
                     profile: {

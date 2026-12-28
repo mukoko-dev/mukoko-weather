@@ -85,14 +85,15 @@ export function ProfileView({
         apps
           ? {
               id: "apps",
-              title: "Bundu apps",
-              description: "One account works in all of them.",
+              title: tr("Bundu apps"),
+              description: tr("One account works in all of them."),
               onBack: closeSection,
             }
           : address
             ? {
                 id: address,
-                ...ADDRESS_SECTIONS[address],
+                title: tr(ADDRESS_SECTIONS[address].title),
+                description: tr(ADDRESS_SECTIONS[address].description),
                 onBack: closeSection,
               }
             : undefined

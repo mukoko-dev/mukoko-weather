@@ -202,6 +202,7 @@ export function WeatherLayerPanel({
       ref={layerRow}
       role="group"
       aria-label={tr("Map layers")}
+      data-map-layers
       // mzizi-spacing-exempt: full-bleed sideways scroller; -mx-4 reaches into the sheet's own padding (ps-4 puts it back at the start, pe-6 clears the 1.5rem edge fade at the end) so chips scroll to the card's edge and overlap no target
       className="scrollbar-hide scroll-fade-x scroll-px-6 -mx-4 flex gap-2 overflow-x-auto ps-4 pe-6 pb-1"
     >

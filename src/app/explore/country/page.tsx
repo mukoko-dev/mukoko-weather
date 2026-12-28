@@ -100,9 +100,9 @@ export default async function ExploreCountryPage() {
                 title={
                   <span className="inline-flex items-center gap-3">
                     <span className="text-2xl" aria-hidden="true">
-                      {tr(getFlagEmoji(country.code))}
+                      {getFlagEmoji(country.code)}
                     </span>
-                    {country.name}
+                    {tr(country.name)}
                   </span>
                 }
               />

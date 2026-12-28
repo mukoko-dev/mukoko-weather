@@ -445,7 +445,7 @@ export function ExploreChatbot() {
                   {contextualPrompts.map((prompt) => (
                     <button
                       key={prompt.query}
-                      onClick={() => handleSuggestion(prompt.query)}
+                      onClick={() => handleSuggestion(tr(prompt.query))}
                       className="quail flex items-center text-left"
                       type="button"
                       disabled={loading}
@@ -529,7 +529,7 @@ function EmptyState({
           {prompts.map((prompt) => (
             <button
               key={prompt.query}
-              onClick={() => onSuggestionClick(prompt.query)}
+              onClick={() => onSuggestionClick(tr(prompt.query))}
               className="quail flex items-center text-left disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
               disabled={loading}
@@ -548,6 +548,7 @@ function EmptyState({
 // ---------------------------------------------------------------------------
 
 function MessageBubble({ message }: { message: ChatMessage }) {
+  const tr = useTranslate();
   const isUser = message.role === "user";
 
   if (isUser) {
@@ -571,7 +572,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         </div>
         <div className="min-w-0 flex-1">
           <SafeMarkdown
-            content={message.content}
+            content={tr(message.content)}
             className="break-words overflow-hidden prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words"
           />
 

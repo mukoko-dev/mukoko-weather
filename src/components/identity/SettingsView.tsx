@@ -141,6 +141,12 @@ function GeneralTab({ signedIn }: { signedIn: boolean }) {
     <>
       <SettingsSection title={tr("Theme")} quiet rows>
         <ThemeChoice
+          label={tr("Theme")}
+          labels={{
+            system: tr("Device"),
+            light: tr("Light theme"),
+            dark: tr("Dark theme"),
+          }}
           value={theme}
           onValueChange={(next) => {
             setTheme(next);
@@ -160,7 +166,10 @@ function GeneralTab({ signedIn }: { signedIn: boolean }) {
         >
           <SettingsChoice
             label={tr("Forecast model")}
-            options={models.map((m) => ({ value: m.value, label: m.label }))}
+            options={models.map((m) => ({
+              value: m.value,
+              label: tr(m.label),
+            }))}
             value={normalizeForecastModel(model)}
             onValueChange={(next) => setModel(next as ForecastModel)}
           />
@@ -214,7 +223,7 @@ function DestinationRow({
     <SettingsLinkRow
       icon={icon}
       label={tr(to.label)}
-      value={to.description}
+      value={tr(to.description)}
       href={to.href}
     />
   );

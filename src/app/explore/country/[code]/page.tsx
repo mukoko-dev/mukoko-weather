@@ -76,7 +76,7 @@ export default async function CountryDetailPage({ params }: Props) {
           {flag}
         </span>
         <div>
-          <h1 className="elephant">{country.name}</h1>
+          <h1 className="elephant">{tr(country.name)}</h1>
           <p className="text-base text-text-secondary">
             {tr(
               `${country.region} • ${country.locationCount} location${country.locationCount !== 1 ? "s" : ""}`,

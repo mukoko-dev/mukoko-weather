@@ -111,6 +111,13 @@ function writtenPhrases(): Map<string, string> {
           if (ts.isJsxText(child)) add(child.text, file);
         }
       }
+      // A sentence kept in a constant or a state on its way to `tr()`.
+      if (
+        ts.isStringLiteralLike(node) &&
+        /^[A-Z][^{}<>=]* [^{}<>=]*[.!?…]$/.test(node.text)
+      ) {
+        add(node.text, file);
+      }
       ts.forEachChild(node, visit);
     };
     visit(source);
@@ -177,7 +184,7 @@ describe.each(offered)("the %s catalog", (code) => {
       const lower = phrase[0].toLowerCase() + phrase.slice(1);
       return !have.has(lower) && !SAME_EVERYWHERE.has(phrase);
     });
-    expect(missing).toEqual([]);
+    expect(missing.map((m) => m.join(" @ "))).toEqual([]);
   });
 
   it("fills only the blanks its English has", () => {

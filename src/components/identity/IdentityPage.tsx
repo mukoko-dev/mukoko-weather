@@ -86,10 +86,10 @@ export function IdentityPage({
         }
         switchHref={view === "profile" ? settingsHref() : profileHref()}
         onNameSave={person ? saveName : undefined}
-        nameSavedText="Saved. Every Mukoko app shows this name."
+        nameSavedText={tr("Saved. Every Mukoko app shows this name.")}
       />
       <MziziProfileTabs
-        tabs={[...tabs]}
+        tabs={tabs.map((t) => ({ ...t, label: tr(t.label) }))}
         activeTab={activeTab}
         onTabChange={onTabChange}
         label={tr(view === "profile" ? "Profile" : "Settings")}

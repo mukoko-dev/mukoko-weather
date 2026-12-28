@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Tr } from "@/components/i18n/LanguageProvider";
+import { TrailNav } from "./TrailNav";
 
 export interface BreadcrumbItem {
   label: string;
@@ -78,8 +79,7 @@ export function Breadcrumb({
 }: BreadcrumbProps) {
   if (variant === "overlay") {
     return (
-      <nav
-        aria-label="Breadcrumb"
+      <TrailNav
         className={cn(
           "pointer-events-auto flex min-w-0 max-w-full items-center rounded-full bg-surface-card px-3 shadow-md ring-1 ring-border",
           className,
@@ -126,13 +126,12 @@ export function Breadcrumb({
             );
           })}
         </ol>
-      </nav>
+      </TrailNav>
     );
   }
 
   return (
-    <nav
-      aria-label="Breadcrumb"
+    <TrailNav
       className={cn("mx-auto max-w-5xl px-4 pt-4 sm:px-6 md:px-8", className)}
     >
       <ol className="flex flex-wrap items-center gap-1 text-base text-text-tertiary">
@@ -163,6 +162,6 @@ export function Breadcrumb({
           );
         })}
       </ol>
-    </nav>
+    </TrailNav>
   );
 }
