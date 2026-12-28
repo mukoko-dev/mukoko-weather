@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LanguageProvider } from "@/components/i18n/LanguageProvider";
+import type { Locale } from "@/lib/i18n";
+import { loadMessages } from "@/messages";
 import { WeekAheadCard } from "./WeekAheadCard";
 import type { DailyWeather } from "@/lib/weather";
 
@@ -67,6 +70,29 @@ describe("WeekAheadCard", () => {
       renderCard({ ...daily, time: ["2026-11-29"] } as unknown as DailyWeather),
     ).toBe("");
   });
+
+  it.each(["zh", "sn", "nd"] as const)(
+    "reads each day's label whole in %s, but for a thunderstorm",
+    async (language) => {
+      await loadMessages(language);
+      const html = renderToStaticMarkup(
+        createElement(
+          // The children come as the third argument below.
+          LanguageProvider as React.FC<{ language: Locale }>,
+          { language },
+          createElement(WeekAheadCard, { daily, slug: "harare" }),
+        ),
+      );
+      const labels = [...html.matchAll(/<li[^>]*aria-label="([^"]*)"/g)].map(
+        (m) => m[1],
+      );
+      expect(labels).toHaveLength(7);
+      const inEnglish = labels.filter((label) => /degrees/.test(label));
+      expect(inEnglish.filter((label) => !/Thunderstorm/.test(label))).toEqual(
+        [],
+      );
+    },
+  );
 
   it("never prints NaN or undefined", () => {
     expect(render()).not.toMatch(/NaN|undefined/);

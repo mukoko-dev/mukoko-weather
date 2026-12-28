@@ -631,5 +631,10 @@
   "School & Education": "Chikoro nedzidzo",
   "Education": "Dzidzo",
   "Music": "Mimhanzi",
-  "Business": "Bhizinesi"
+  "Business": "Bhizinesi",
+  "Chance of snow up to {#n}%.": "Mukana wesinou unosvika {#n}%.",
+  "{#a}:{#b} tomorrow": "{#a}:{#b} mangwana",
+  "Clear until 15:00. Gusts reach 31 km/h this afternoon.": "Kwakachena kusvika 15:00. Mhepo inovhuvhuta kusvika 31 km/h nhasi masikati.",
+  "Air Quality Map": "Mepu yemhando yemhepo",
+  "Allow location to see weather where you are. It is only used to find your place.": "Bvumirai nzvimbo yenyu kuti muone mamiriro ekunze epamuri. Inongoshandiswa kutsvaga nzvimbo yenyu."
 }
