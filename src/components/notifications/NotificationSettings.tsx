@@ -21,6 +21,7 @@ import {
   type NotificationPrefs,
 } from "@/lib/notification-prefs";
 import { trackEvent } from "@/lib/analytics";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface NotificationSettingsViewProps {
   prefs: NotificationPrefs;
@@ -42,12 +43,15 @@ export function NotificationSettingsView({
   onChange,
   push,
 }: NotificationSettingsViewProps) {
+  const tr = useTranslate();
   const quietOn = quietModeOf(prefs) !== "off";
   return (
     <>
       <SettingsSection
-        title="Alerts"
-        description="Choose what to be told about at your places. Your choices are saved on this device."
+        title={tr("Alerts")}
+        description={tr(
+          "Choose what to be told about at your places. Your choices are saved on this device.",
+        )}
         quiet
         rows
       >
@@ -55,8 +59,8 @@ export function NotificationSettingsView({
           <SettingsSwitchRow
             key={kind}
             id={`alert-kind-${kind}`}
-            label={ALERT_KIND_LABELS[kind]}
-            description={ALERT_KIND_ABOUT[kind]}
+            label={tr(ALERT_KIND_LABELS[kind])}
+            description={tr(ALERT_KIND_ABOUT[kind])}
             checked={prefs[kind]}
             onCheckedChange={(next) => {
               onChange({ [kind]: next });
@@ -67,22 +71,24 @@ export function NotificationSettingsView({
       </SettingsSection>
 
       <SettingsSection
-        title="Quiet hours"
-        description="On this device’s clock. Quiet hours pause the dot on the bell; the list still shows your alerts."
+        title={tr("Quiet hours")}
+        description={tr(
+          "On this device’s clock. Quiet hours pause the dot on the bell; the list still shows your alerts.",
+        )}
         quiet
         rows
       >
         <SettingsSwitchRow
           id="quiet-hours"
-          label="Use quiet hours"
-          description="Off unless you switch them on."
+          label={tr("Use quiet hours")}
+          description={tr("Off unless you switch them on.")}
           checked={quietOn}
           onCheckedChange={(next) => onChange(quietSwitchPatch(next))}
         />
         {quietOn && (
           <HourPicker
             id="quiet-from"
-            label="From"
+            label={tr("From")}
             value={prefs.quietStart as number}
             onPick={(hour) => onChange(quietEndPatch(prefs, "start", hour))}
           />
@@ -90,7 +96,7 @@ export function NotificationSettingsView({
         {quietOn && (
           <HourPicker
             id="quiet-to"
-            label="To"
+            label={tr("To")}
             value={prefs.quietEnd as number}
             onPick={(hour) => onChange(quietEndPatch(prefs, "end", hour))}
           />
@@ -98,21 +104,23 @@ export function NotificationSettingsView({
       </SettingsSection>
 
       <SettingsSection
-        title="Delivery"
-        description={`${DELIVERY_BEST_EFFORT} An alert can arrive late or not at all.`}
+        title={tr("Delivery")}
+        description={tr(
+          `${DELIVERY_BEST_EFFORT} An alert can arrive late or not at all.`,
+        )}
         quiet
         rows
       >
         <SettingsRow
-          label={IN_APP_DELIVERY.title}
-          description={IN_APP_DELIVERY.detail}
-          note={IN_APP_DELIVERY.status}
+          label={tr(IN_APP_DELIVERY.title)}
+          description={tr(IN_APP_DELIVERY.detail)}
+          note={tr(IN_APP_DELIVERY.status)}
         />
         <SettingsRow
           data-delivery-status={push.row.status}
-          label={push.row.title}
-          description={push.row.detail}
-          note={push.row.state}
+          label={tr(push.row.title)}
+          description={tr(push.row.detail)}
+          note={tr(push.row.state)}
         >
           {push.row.action ? (
             <Button
@@ -122,16 +130,16 @@ export function NotificationSettingsView({
               disabled={push.busy}
               aria-busy={push.busy}
             >
-              {push.busy ? "Working…" : push.row.actionLabel}
+              {tr(push.busy ? "Working…" : push.row.actionLabel)}
             </Button>
           ) : null}
         </SettingsRow>
         {COMING_SOON_CHANNELS.map((channel) => (
           <SettingsRow
             key={channel.id}
-            label={channel.title}
-            description={channel.detail}
-            note="Coming soon"
+            label={tr(channel.title)}
+            description={tr(channel.detail)}
+            note={tr("Coming soon")}
           />
         ))}
       </SettingsSection>
@@ -150,8 +158,9 @@ function HourPicker({
   value: number;
   onPick: (hour: number) => void;
 }) {
+  const tr = useTranslate();
   return (
-    <SettingsRow label={<label htmlFor={id}>{label}</label>}>
+    <SettingsRow label={<label htmlFor={id}>{tr(label)}</label>}>
       <select
         id={id}
         value={value}
@@ -160,7 +169,7 @@ function HourPicker({
       >
         {QUIET_HOUR_CHOICES.map((choice) => (
           <option key={choice.value} value={choice.value}>
-            {choice.label}
+            {tr(choice.label)}
           </option>
         ))}
       </select>

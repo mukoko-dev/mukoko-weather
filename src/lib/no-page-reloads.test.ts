@@ -29,6 +29,8 @@ const RELOAD_ALLOWED: Record<string, string> = {
     "once, when a genuinely new service worker takes control (a deploy)",
   "app/[location]/WeatherUnavailableBanner.tsx":
     "only when no onRetry is given; the dashboard always gives one",
+  "lib/set-language.ts":
+    "changing language: the server writes most of the text (#694)",
   "lib/use-display-runtime.ts":
     "the unattended /display kiosk reloads itself every 6 hours",
 };

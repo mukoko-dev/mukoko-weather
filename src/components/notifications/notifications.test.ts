@@ -15,6 +15,13 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// The views are called as plain functions here, where React has no context to
+// read; in English the translator returns what it is given.
+vi.mock("@/components/i18n/LanguageProvider", () => ({
+  useTranslate: () => (value: unknown) => value,
+  Tr: ({ children }: { children: string }) => children,
+}));
+
 const events = vi.hoisted(() => ({ tracked: [] as unknown[][] }));
 vi.mock("@/lib/analytics", () => ({
   trackEvent: (...args: unknown[]) => events.tracked.push(args),

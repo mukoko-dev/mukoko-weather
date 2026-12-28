@@ -1,5 +1,6 @@
 import * as React from "react";
 import { arcPoint, fractionOf, trendGlyph } from "./geometry";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface PressureDialProps {
   hPa: number;
@@ -23,6 +24,7 @@ export function PressureDial({
   min = 960,
   max = 1050,
 }: PressureDialProps) {
+  const tr = useTranslate();
   const f = fractionOf(hPa, min, max);
   const needle = arcPoint(CX, CY, R - 10, f);
   const ticks: React.ReactNode[] = [];
@@ -52,7 +54,7 @@ export function PressureDial({
         viewBox="0 8 120 58"
         className="h-auto w-full"
         role="img"
-        aria-label={`Pressure ${Math.round(hPa)} hPa, ${trend}`}
+        aria-label={tr(`Pressure ${Math.round(hPa)} hPa, ${trend}`)}
       >
         <path
           d={track}
@@ -80,9 +82,9 @@ export function PressureDial({
         </p>
         <p className="text-sm font-bold tabular-nums text-text-primary">
           {Math.round(hPa)}{" "}
-          <span className="font-normal text-text-tertiary">hPa</span>{" "}
+          <span className="font-normal text-text-tertiary">{tr("hPa")}</span>{" "}
           <span className="font-normal text-text-secondary">
-            {trendGlyph(trend)}
+            {tr(trendGlyph(trend))}
           </span>
         </p>
       </div>

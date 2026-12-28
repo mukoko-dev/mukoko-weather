@@ -9,6 +9,7 @@ import { LocationSkeleton } from "@/components/weather/LocationSkeleton";
 import { PlaceNotFound } from "@/components/weather/PlaceNotFound";
 import { PlaceStage } from "@/components/weather/PlaceStage";
 import { lookupPlace, type PlaceLookup } from "@/lib/place-resolve";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * A place page for a slug the server could not name without a lookup
@@ -25,6 +26,7 @@ import { lookupPlace, type PlaceLookup } from "@/lib/place-resolve";
  *   again" (and an automatic attempt when the browser comes back online).
  */
 export function PlaceResolver({ slug }: { slug: string }) {
+  const tr = useTranslate();
   const [attempt, setAttempt] = useState(0);
   const [lookup, setLookup] = useState<PlaceLookup | null>(null);
 
@@ -58,18 +60,18 @@ export function PlaceResolver({ slug }: { slug: string }) {
     <>
       {/* The page's heading, for crawlers and screen readers, until the
           place is known and the dashboard renders its own. */}
-      <h1 className="sr-only">Weather forecast</h1>
+      <h1 className="sr-only">{tr("Weather forecast")}</h1>
       <LocationSkeleton />
       {unavailable && (
         <FloatingStack>
           <section
             role="alert"
-            aria-label="Place could not be looked up"
+            aria-label={tr("Place could not be looked up")}
             className={FLOATING_CARD_CLASS}
           >
             <div className="flex items-center gap-3">
               <p className="min-w-0 flex-1 text-sm text-text-primary">
-                Couldn&apos;t look up this place right now.
+                {tr("Couldn't look up this place right now.")}
               </p>
               <button
                 type="button"
@@ -79,7 +81,7 @@ export function PlaceResolver({ slug }: { slug: string }) {
                   setAttempt((n) => n + 1);
                 }}
               >
-                Try again
+                {tr("Try again")}
               </button>
             </div>
           </section>

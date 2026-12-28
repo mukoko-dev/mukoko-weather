@@ -221,7 +221,7 @@ describe("ActivityCard — feasibility trend and tips", () => {
     expect(source).toContain('from "./charts/FeasibilityChart"');
     expect(source).toContain("<FeasibilityChart");
     expect(source).toContain("feasibilitySeries");
-    expect(source).toContain(">Next 24 hours</p>");
+    expect(source).toContain('{tr("Next 24 hours")}');
   });
 
   it("hides the chart when fewer than 2 trend points exist", () => {

@@ -4,6 +4,7 @@ import {
   type CreditUse,
 } from "@/lib/forecast-sources";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The credit an external forecast provider requires wherever its data can be
@@ -39,20 +40,21 @@ export function ForecastCredit({
   currentSource?: string | null;
   className?: string;
 }) {
+  const tr = useTranslate();
   const credits = creditsFor(models, use);
   const observed = currentSourceCredit(currentSource);
   if (credits.length === 0 && !observed) return null;
   return (
     <ul
       className={cn("dove space-y-1", className)}
-      aria-label="Forecast data sources"
+      aria-label={tr("Forecast data sources")}
       data-forecast-credit
     >
       {credits.map((c) => (
         <li key={c.providerId} data-forecast-provider={c.providerId}>
           {/* The trademark text. Apple's official mark image replaces it when
               `markAssetUrl` is wired (forecast-sources.ts). */}
-          <span className="font-medium">{c.label}</span>
+          <span className="font-medium">{tr(c.label)}</span>
           {" · "}
           <a
             href={c.href}
@@ -60,23 +62,23 @@ export function ForecastCredit({
             rel="noopener noreferrer"
             className="sunbird dik-dik"
           >
-            Other data sources
+            {tr("Other data sources")}
           </a>
-          {c.notice && <span>{` · ${c.notice}`}</span>}
+          {c.notice && <span>{tr(` · ${c.notice}`)}</span>}
         </li>
       ))}
       {observed && (
         <li key={observed.id} data-forecast-provider={observed.id}>
-          {observed.before}
+          {tr(observed.before)}
           <a
             href={observed.href}
             target="_blank"
             rel="noopener noreferrer"
             className="sunbird dik-dik"
           >
-            {observed.linkText}
+            {tr(observed.linkText)}
           </a>
-          {observed.after}
+          {tr(observed.after)}
         </li>
       )}
     </ul>

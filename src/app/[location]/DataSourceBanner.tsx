@@ -2,6 +2,7 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { DismissibleBanner } from "@/components/ui/dismissible-banner";
 import { ForecastCredit } from "@/components/ui/forecast-credit";
 import { currentSourceCredit } from "@/lib/forecast-sources";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The notice for observations the server used in `current` (NEA in Singapore,
@@ -24,6 +25,7 @@ export function DataSourceBanner({
   /** The banner's own spacing: the place page spaces its stack itself. */
   className?: string;
 }) {
+  const tr = useTranslate();
   const credit = currentSourceCredit(source);
   if (!credit) return null;
   return (
@@ -34,7 +36,7 @@ export function DataSourceBanner({
       className={className}
     >
       <Alert variant="info" role="status" aria-live="polite" className="pr-12">
-        <AlertTitle>Data source</AlertTitle>
+        <AlertTitle>{tr("Data source")}</AlertTitle>
         <AlertDescription>
           <ForecastCredit
             models={[]}

@@ -62,7 +62,7 @@ describe("AISummaryChat", () => {
     expect(source).toContain("shamwariEnabled");
     // Falls back to a plain message instead of a dead link when disabled.
     expect(source).toMatch(
-      /You&apos;ve reached the follow-up limit for this\s+conversation\./,
+      /You've reached the follow-up limit for this\s+conversation\./,
     );
   });
 
@@ -118,7 +118,7 @@ describe("AISummaryChat — Phase 1D auth gating", () => {
       "utf-8",
     );
     expect(source).toContain("<ChatComposer");
-    expect(source).toContain('ariaLabel="Follow-up question"');
+    expect(source).toContain('ariaLabel={tr("Follow-up question")}');
     expect(source).not.toContain("rounded-2xl");
     expect(source).not.toContain("rounded-lg");
   });

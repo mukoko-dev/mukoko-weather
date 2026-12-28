@@ -4,6 +4,7 @@ import { useWorkerData } from "@/lib/use-worker-data";
 import { MetricCard, type GaugeConfig } from "./MetricCard";
 import { AQI_SCALE, aqiScaleBand } from "@/lib/weather-scales";
 import { CloudIcon } from "@/lib/weather-icons";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Air Quality Index (AQI) gauge card.
@@ -99,6 +100,7 @@ export function formatPollutant(value: number | null | undefined): string {
 }
 
 export function AirQualityCard({ lat, lon }: Props) {
+  const tr = useTranslate();
   // Shared read (one `/v1/air-quality` per 0.05 degree cell).
   const state = useWorkerData<AirQualityResponse>("air-quality", { lat, lon });
 
@@ -106,7 +108,7 @@ export function AirQualityCard({ lat, lon }: Props) {
     return (
       <MetricCard
         icon={<CloudIcon size={16} />}
-        label="Air Quality"
+        label={tr("Air Quality")}
         value="…"
         context="Loading"
         gauge={{ percent: 0, strokeClass: AQI_SCALE.bands[0].stroke }}
@@ -118,7 +120,7 @@ export function AirQualityCard({ lat, lon }: Props) {
     return (
       <MetricCard
         icon={<CloudIcon size={16} />}
-        label="Air Quality"
+        label={tr("Air Quality")}
         value="—"
         context="Unavailable"
         gauge={{ percent: 0, strokeClass: AQI_SCALE.bands[0].stroke }}
@@ -138,7 +140,7 @@ export function AirQualityCard({ lat, lon }: Props) {
   return (
     <MetricCard
       icon={<CloudIcon size={16} />}
-      label="Air Quality"
+      label={tr("Air Quality")}
       value={`${data.aqi}`}
       context={context}
       gauge={aqiGauge(data.aqi)}

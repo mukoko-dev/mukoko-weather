@@ -23,6 +23,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Tr } from "@/components/i18n/LanguageProvider";
 
 export interface ScopedLogger {
   debug: (message: string, data?: Record<string, unknown>) => void;
@@ -192,7 +193,7 @@ class HarnessBoundary extends React.Component<
             role="alert"
             className="flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-border bg-surface-card p-6 text-center text-sm text-text-secondary"
           >
-            This section could not be displayed.
+            <Tr>This section could not be displayed.</Tr>
           </div>
         )
       );

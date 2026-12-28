@@ -6,6 +6,7 @@ import { X } from "@/lib/icons";
 import { NavigationIcon } from "@/lib/weather-icons";
 import { Spinner } from "@/components/ui/spinner";
 import { FLOATING_CARD_CLASS } from "@/components/ui/floating-stack";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The ONE location ask on the home page.
@@ -37,8 +38,12 @@ export function LocationPromptCard({
   onDismiss: () => void;
   /** Opens location search — the way forward when GPS is blocked. */
 }) {
+  const tr = useTranslate();
   return (
-    <section aria-label="Use your location" className={FLOATING_CARD_CLASS}>
+    <section
+      aria-label={tr("Use your location")}
+      className={FLOATING_CARD_CLASS}
+    >
       {/* On a phone the text gets the whole card width and the buttons sit
           under it; side by side they squeezed the text into a column about
           120px wide that wrapped to seven lines and covered a quarter of the
@@ -46,16 +51,18 @@ export function LocationPromptCard({
       <div className="flex flex-col gap-[var(--float-gap)] sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-text-primary">
-            Showing weather for <strong>{placeName}</strong>
+            {tr("Showing weather for ")}
+            <strong>{placeName}</strong>
           </p>
           {message ? (
             <p className="mt-0.5 text-sm text-severity-moderate" role="alert">
-              {message}
+              {tr(message)}
             </p>
           ) : (
             <p className="mt-0.5 text-sm text-text-secondary">
-              Allow location to see weather where you are. It is only used to
-              find your place.
+              {tr(
+                "Allow location to see weather where you are. It is only used to find your place.",
+              )}
             </p>
           )}
         </div>
@@ -66,7 +73,7 @@ export function LocationPromptCard({
               prefetch={false}
               className="kudu-sm flex-1 sm:flex-none"
             >
-              Search
+              {tr("Search")}
             </Link>
           ) : (
             <button
@@ -81,13 +88,13 @@ export function LocationPromptCard({
               ) : (
                 <NavigationIcon size={14} aria-hidden="true" />
               )}
-              {busy ? "Locating…" : "Use my location"}
+              {tr(busy ? "Locating…" : "Use my location")}
             </button>
           )}
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Dismiss"
+            aria-label={tr("Dismiss")}
             className="flex min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] shrink-0 items-center justify-center rounded-full text-text-tertiary hover:text-text-primary"
           >
             <X size={16} aria-hidden="true" />

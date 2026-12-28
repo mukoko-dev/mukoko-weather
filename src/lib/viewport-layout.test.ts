@@ -242,7 +242,11 @@ describe("the Quick actions group (.hadeda) stays fixed to the viewport", () => 
 
   it("holds exactly as many controls as the tokens say, in the header's order", () => {
     const group = read("components/layout/QuickActions.tsx");
-    const order = ["{SEARCH_LABEL}", "<ShareControl", 'aria-label="Profile"'];
+    const order = [
+      "{tr(SEARCH_LABEL)}",
+      "<ShareControl",
+      'aria-label={tr("Profile")}',
+    ];
     const at = order.map((o) => group.indexOf(o));
     expect(at.every((n) => n > -1)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

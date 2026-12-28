@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { attributionForLayer } from "@/lib/map-sources";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * A map's credits, rendered from `attributionForLayer()` in map-sources.ts so
@@ -16,19 +17,20 @@ export function MapCredits({
   credits: ReturnType<typeof attributionForLayer>;
   className?: string;
 }) {
+  const tr = useTranslate();
   return (
     <p className={cn("mt-1 text-sm text-text-tertiary", className)}>
-      <span className="sr-only">Map and data sources: </span>
+      <span className="sr-only">{tr("Map and data sources: ")}</span>
       {credits.map((p, i) => (
         <span key={p.id}>
-          {i > 0 && " · "}
+          {tr(i > 0 && " · ")}
           <a
             href={p.href}
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2"
           >
-            {p.label}
+            {tr(p.label)}
           </a>
         </span>
       ))}

@@ -88,7 +88,13 @@ export const FLAGS = {
   web_push: false,
   /** Vector semantic search for locations */
   vector_search: false,
-  /** Multi-language support (Shona, Ndebele) */
+  /**
+   * Reading the app in another language (issue #694): the row in Settings, the
+   * links in the footer, `?lang=`, and following the browser's language. OFF
+   * until Kweli has the same languages (owner, 2026-12-27: "Kweli first",
+   * "Then weather"). With it off every reader gets English and no catalog is
+   * loaded.
+   */
   multi_language: false,
 } as const;
 

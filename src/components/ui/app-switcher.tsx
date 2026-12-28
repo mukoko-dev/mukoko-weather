@@ -20,6 +20,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /* ═══════════════════════════════════════════════════════════════
    APP SWITCHER — Brand Shell Component (Enterprise)
@@ -120,6 +121,7 @@ function AppSwitcher({
   currentApp,
   className,
 }: AppSwitcherProps) {
+  const tr = useTranslate();
   // ── L4: HARNESS — Observability + motion + a11y ──
   const { motion, LiveRegion } = useMziziHarness("app-switcher");
 
@@ -131,7 +133,7 @@ function AppSwitcher({
           data-portal="https://mzizi.dev/components/app-switcher"
           variant="ghost"
           size="icon"
-          aria-label="Bundu apps"
+          aria-label={tr("Bundu apps")}
           className={cn(
             /* L3: A11Y — Min touch target + focus ring tokens */
             "min-h-[48px] min-w-touch-min",
@@ -152,13 +154,13 @@ function AppSwitcher({
         {LiveRegion}
 
         <div className="mb-2 px-2 text-xs font-medium text-muted-foreground">
-          Bundu apps
+          {tr("Bundu apps")}
         </div>
 
         <div
           className="grid grid-cols-3 gap-2"
           role="menu"
-          aria-label="Bundu apps"
+          aria-label={tr("Bundu apps")}
         >
           {/* L5: RESILIENCE — Guard against empty/undefined apps */}
           {(apps ?? []).map((app, index) => {

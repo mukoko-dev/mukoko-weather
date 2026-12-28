@@ -8,6 +8,7 @@ import {
   updatedAgoLabel,
 } from "@/lib/device-weather";
 import { ClockIcon } from "@/lib/weather-icons";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   fetchedAt: number;
@@ -31,6 +32,7 @@ export function UpdatedAgo({
   placeName,
   className = "mb-[var(--space-stack)]",
 }: Props) {
+  const tr = useTranslate();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -48,13 +50,9 @@ export function UpdatedAgo({
         <ClockIcon size={14} />
       </span>
       <span>
-        {freshness === "forecast" ? `Forecast for this hour · ${ago}` : ago}
+        {tr(freshness === "forecast" ? `Forecast for this hour · ${ago}` : ago)}
       </span>
-      {clock && (
-        <span>
-          · {clock} in {placeName}
-        </span>
-      )}
+      {clock && <span>{tr(`· ${clock} in ${placeName}`)}</span>}
     </p>
   );
 }

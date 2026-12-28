@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { TimeSeriesChart, type SeriesConfig } from "./charts/TimeSeriesChart";
 import type { MinutelyData } from "@/lib/weather";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Next-hour precipitation nowcast — a compact "will it rain soon?" panel.
@@ -55,6 +56,7 @@ interface MinutelyNowcastProps {
 }
 
 export function MinutelyNowcast({ minutely }: MinutelyNowcastProps) {
+  const tr = useTranslate();
   const rows = useMemo(() => {
     const precip = minutely.precipitation ?? [];
     return precip.slice(0, 4).map((p, i) => ({
@@ -74,11 +76,11 @@ export function MinutelyNowcast({ minutely }: MinutelyNowcastProps) {
     <section aria-labelledby="nowcast-heading" className="baobab">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="nowcast-heading" className="giraffe">
-          Next hour
+          {tr("Next hour")}
         </h2>
-        <span className="dove">15-min precipitation</span>
+        <span className="dove">{tr("15-min precipitation")}</span>
       </div>
-      <p className={hasRain ? "gazelle mb-3" : "gazelle"}>{summary}</p>
+      <p className={hasRain ? "gazelle mb-3" : "gazelle"}>{tr(summary)}</p>
       {/* No rain: the sentence says it, four empty bars would say it again. */}
       {hasRain && (
         <TimeSeriesChart

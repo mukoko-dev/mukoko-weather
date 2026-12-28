@@ -166,7 +166,7 @@ describe("accessibility", () => {
 
   it("uses role=group for type selector", () => {
     expect(source).toContain('role="group"');
-    expect(source).toContain('aria-label="Weather condition type"');
+    expect(source).toContain('aria-label={tr("Weather condition type")}');
   });
 
   it("uses global styles only — no hardcoded colors", () => {

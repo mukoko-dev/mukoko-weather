@@ -12,6 +12,7 @@ import { useLocationQuickSearch } from "@/lib/use-location-quick-search";
 import { Spinner } from "@/components/ui/spinner";
 import { locationPath } from "@/lib/slug-migration";
 import { postWorker, workerErrorMessage } from "@/lib/weather-api";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -41,6 +42,7 @@ interface SearchResponse {
 // ---------------------------------------------------------------------------
 
 export function ExploreSearch() {
+  const tr = useTranslate();
   const [results, setResults] = useState<SearchResult[]>([]);
   const [summary, setSummary] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -115,14 +117,14 @@ export function ExploreSearch() {
       <div className="flex items-center gap-2">
         <SparklesIcon size={18} className="text-primary" />
         <h2 id="explore-search-heading" className="giraffe text-lg">
-          Search
+          {tr("Search")}
         </h2>
       </div>
 
       <p className="text-base text-text-secondary">
-        Type a city name for instant matches, or search naturally — try
-        &quot;farming areas with low frost risk&quot; or &quot;safari
-        destinations with warm weather&quot; — for AI-powered results.
+        {tr(
+          'Type a city name for instant matches, or search naturally — try "farming areas with low frost risk" or "safari destinations with warm weather" — for AI-powered results.',
+        )}
       </p>
 
       <form onSubmit={handleSubmit} className="flex gap-2">
@@ -132,9 +134,11 @@ export function ExploreSearch() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search locations by weather, activity, or condition..."
+            placeholder={tr(
+              "Search locations by weather, activity, or condition...",
+            )}
             className="crane pl-9 pr-4 disabled:cursor-not-allowed disabled:opacity-50"
-            aria-label="Search locations"
+            aria-label={tr("Search locations")}
             disabled={loading}
           />
           <SearchIcon
@@ -148,7 +152,7 @@ export function ExploreSearch() {
           size="sm"
           disabled={loading || !query.trim()}
           className="min-w-[var(--touch-target-min)] shrink-0"
-          aria-label="Search"
+          aria-label={tr("Search")}
         >
           {loading ? (
             <Spinner className="border-primary-foreground" />
@@ -162,19 +166,19 @@ export function ExploreSearch() {
           uses, shown live as you type. The AI search below is a deliberate
           extra step (submit) since it's a slower, rate-limited AI call. */}
       {query.trim() && (
-        <ul aria-label="Quick location matches" className="space-y-1">
+        <ul aria-label={tr("Quick location matches")} className="space-y-1">
           {quickLoading && quickResults.length === 0 && (
             <li
               className="h-10 animate-pulse rounded-[var(--radius-input)] bg-surface-base"
               role="status"
-              aria-label="Loading"
+              aria-label={tr("Loading")}
             >
-              <span className="sr-only">Loading</span>
+              <span className="sr-only">{tr("Loading")}</span>
             </li>
           )}
           {!quickLoading && quickResults.length === 0 && (
             <li className="py-2 text-center text-base text-text-tertiary">
-              No results for &ldquo;{query.trim()}&rdquo;
+              {tr(`No results for “${query.trim()}”`)}
             </li>
           )}
           {quickResults.map((loc) => (
@@ -188,7 +192,7 @@ export function ExploreSearch() {
                   <span className="block truncate">{loc.name}</span>
                   {loc.province && (
                     <span className="block text-base text-text-tertiary truncate">
-                      {loc.province}
+                      {tr(loc.province)}
                     </span>
                   )}
                 </div>
@@ -200,14 +204,14 @@ export function ExploreSearch() {
 
       {error && (
         <Alert variant="severe">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{tr(error)}</AlertDescription>
         </Alert>
       )}
 
       {summary && (
         <div className="flex items-start gap-2 rounded-[var(--radius-card)] bg-primary/5 p-3">
           <SparklesIcon size={14} className="mt-0.5 shrink-0 text-primary" />
-          <p className="text-base text-text-secondary">{summary}</p>
+          <p className="text-base text-text-secondary">{tr(summary)}</p>
         </div>
       )}
 
@@ -228,7 +232,7 @@ export function ExploreSearch() {
                 </p>
                 {loc.province && (
                   <p className="mt-0.5 text-base text-text-tertiary">
-                    {loc.province}
+                    {tr(loc.province)}
                   </p>
                 )}
                 {loc.temperature != null && (
@@ -237,7 +241,9 @@ export function ExploreSearch() {
                       {Math.round(loc.temperature)}°C
                     </span>
                     {loc.weatherCode != null && (
-                      <span>{weatherCodeToInfo(loc.weatherCode).label}</span>
+                      <span>
+                        {tr(weatherCodeToInfo(loc.weatherCode).label)}
+                      </span>
                     )}
                   </div>
                 )}
@@ -262,7 +268,7 @@ export function ExploreSearch() {
       {searched && !loading && results.length === 0 && !error && (
         <div className="rounded-[var(--radius-card)] bg-surface-card p-6 text-center">
           <p className="text-base text-text-secondary">
-            No locations found. Try a different search term.
+            {tr("No locations found. Try a different search term.")}
           </p>
         </div>
       )}
@@ -271,7 +277,7 @@ export function ExploreSearch() {
         <div className="flex justify-center">
           <ShamwariCTA
             context={shamwariContext}
-            label="Ask Shamwari for more"
+            label={tr("Ask Shamwari for more")}
             variant="subtle"
           />
         </div>

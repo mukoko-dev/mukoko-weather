@@ -1,6 +1,7 @@
 import * as React from "react";
 import { trackWindow } from "@/lib/scale-blend";
 import { blendGradient, clampPct, type GradientPreset } from "./geometry";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface GradientScaleProps {
   /** Marker position along the scale, 0–100. */
@@ -39,6 +40,7 @@ export function GradientScale({
   rangeEndPct,
   label = "Scale",
 }: GradientScaleProps) {
+  const tr = useTranslate();
   const pos = clampPct(positionPct);
   const gradient = blendGradient(stops);
   const hasRange = rangeStartPct != null && rangeEndPct != null;
@@ -47,7 +49,7 @@ export function GradientScale({
   return (
     <div
       role="img"
-      aria-label={`${label}: ${Math.round(pos)}% along the scale`}
+      aria-label={tr(`${label}: ${Math.round(pos)}% along the scale`)}
       className="w-full max-w-[var(--wx-scale-max-width)] px-[calc(var(--wx-scale-marker-size)/2)]"
     >
       {/* The span the marker travels: its ends are the ends of the track, so
@@ -106,13 +108,18 @@ export function ScaleReadout({
   positionPct,
   preset,
 }: ScaleReadoutProps) {
+  const tr = useTranslate();
   return (
     <div className="flex w-full flex-col gap-2">
       <p className="text-4xl font-bold leading-none tabular-nums text-text-primary">
         {value}
       </p>
-      <p className="giraffe">{label}</p>
-      <GradientScale positionPct={positionPct} stops={preset} label={label} />
+      <p className="giraffe">{tr(label)}</p>
+      <GradientScale
+        positionPct={positionPct}
+        stops={preset}
+        label={tr(label)}
+      />
     </div>
   );
 }

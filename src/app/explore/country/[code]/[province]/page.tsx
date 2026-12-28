@@ -14,6 +14,7 @@ import {
 } from "@/lib/db";
 import { getFlagEmoji, PROVINCES } from "@/lib/countries";
 import { locationPath } from "@/lib/slug-migration";
+import { getTranslate } from "@/lib/language-server";
 
 export const revalidate = 3600;
 
@@ -57,6 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProvinceDetailPage({ params }: Props) {
+  const tr = await getTranslate();
   const { code, province: provinceSlug } = await params;
   const upperCode = code.toUpperCase();
 
@@ -93,13 +95,14 @@ export default async function ProvinceDetailPage({ params }: Props) {
     >
       <div className="flex items-center gap-3 mb-1">
         <span className="text-3xl" aria-hidden="true">
-          {flag}
+          {tr(flag)}
         </span>
         <div>
           <h1 className="elephant">{provinceName}</h1>
           <p className="text-base text-text-secondary">
-            {countryName} &bull; {locations.length} location
-            {locations.length !== 1 ? "s" : ""}
+            {tr(
+              `${countryName} • ${locations.length} location${locations.length !== 1 ? "s" : ""}`,
+            )}
           </p>
         </div>
       </div>
@@ -110,7 +113,7 @@ export default async function ProvinceDetailPage({ params }: Props) {
             key={loc.slug}
             href={locationPath(loc.slug)}
             as="h2"
-            title={loc.name}
+            title={tr(loc.name)}
             meta={
               loc.elevation > 0
                 ? `${loc.elevation.toLocaleString()} m elevation`

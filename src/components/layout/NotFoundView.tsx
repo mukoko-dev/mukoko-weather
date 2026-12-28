@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { PageShell } from "@/components/layout/PageShell";
+import { Tr } from "@/components/i18n/LanguageProvider";
 
 export interface NotFoundAction {
   href: string;
@@ -42,9 +43,11 @@ export function NotFoundView({
         className="flex w-full flex-col items-center"
       >
         <h1 id={headingId} className="elephant">
-          {title}
+          <Tr>{title}</Tr>
         </h1>
-        <p className="gazelle mt-4 max-w-md">{message}</p>
+        <p className="gazelle mt-4 max-w-md">
+          <Tr>{message}</Tr>
+        </p>
         {children}
         {actions.length > 0 && (
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
@@ -54,7 +57,7 @@ export function NotFoundView({
                 href={action.href}
                 className={action.primary ? "kudu" : "impala"}
               >
-                {action.label}
+                <Tr>{action.label}</Tr>
               </Link>
             ))}
           </div>
