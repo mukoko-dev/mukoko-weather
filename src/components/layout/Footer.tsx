@@ -7,7 +7,10 @@ import { isFeatureEnabled } from "@/lib/feature-flags";
 import { ForecastCredit } from "@/components/ui/forecast-credit";
 import { APPLE_WEATHERKIT_MODEL } from "@/lib/forecast-sources";
 import { navDestination, type NavDestinationId } from "@/lib/nav-destinations";
-import { LanguageLinks } from "@/components/i18n/LanguageLinks";
+import {
+  LanguageLinks,
+  TranslationNote,
+} from "@/components/i18n/LanguageLinks";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
@@ -237,6 +240,7 @@ export function SiteFooter() {
         </div>
 
         <LanguageLinks className="mt-10 text-base text-text-tertiary" />
+        <TranslationNote className="dove mt-2 max-w-prose" />
 
         {/* ── Bottom bar ── */}
         <div className="mt-14 flex flex-col gap-4 border-t border-text-tertiary/10 pt-8 sm:flex-row sm:items-center sm:justify-between">

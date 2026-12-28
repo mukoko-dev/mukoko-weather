@@ -264,7 +264,7 @@ export function CurrentConditions({
               id="current-conditions-heading"
               className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold break-words hyphens-auto max-sm:text-[length:var(--text-h3)] max-sm:leading-[var(--text-h3-leading)]"
             >
-              {locationName}
+              {tr(locationName)}
             </h2>
             {countryName && countryName !== locationName && (
               <p className="col-start-1 row-start-3 text-[length:var(--text-body-sm)] leading-[var(--text-body-sm-leading)] text-[var(--sky-fg-dim)]">

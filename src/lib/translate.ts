@@ -54,6 +54,18 @@ function isSentences(text: string): boolean {
     .slice(0, -1)
     .some((part) => !SHORT_FORM.test(part.split(/\s/).pop() ?? ""));
 }
+
+/**
+ * A space between a Chinese character and the Latin letter or number beside it
+ * ("约 3 小时"), as Kweli writes it. Catalogs need not type it, and it is right
+ * for whatever a blank turns out to hold.
+ */
+function spaced(text: string): string {
+  return text
+    .replace(/(\p{Script=Han})([A-Za-z0-9])/gu, "$1 $2")
+    .replace(/([A-Za-z0-9])(\p{Script=Han})/gu, "$1 $2");
+}
+
 /** Sentences remembered per translator, so a redraw costs one map lookup. */
 const MAX_REMEMBERED = 2000;
 
@@ -104,7 +116,8 @@ export function createTranslator(messages: Messages): Translate {
   function lookUp(text: string): string | null {
     const known = remembered.get(text);
     if (known !== undefined) return known;
-    const found = find(text);
+    const words = find(text);
+    const found = words === null ? null : spaced(words);
     if (remembered.size >= MAX_REMEMBERED) remembered.clear();
     remembered.set(text, found);
     return found;

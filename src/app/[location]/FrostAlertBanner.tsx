@@ -2,6 +2,7 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { DismissibleBanner } from "@/components/ui/dismissible-banner";
 import { FROST_BANNER_CLASSES } from "@/lib/frost-styles";
 import type { FrostAlert } from "@/lib/weather";
+import { TranslationNote } from "@/components/i18n/LanguageLinks";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
@@ -38,7 +39,10 @@ export function FrostAlertBanner({
         <AlertTitle>
           {tr(title)} — {tr(alert.risk.toUpperCase())}
         </AlertTitle>
-        <AlertDescription>{tr(alert.message)}</AlertDescription>
+        <AlertDescription>
+          {tr(alert.message)}
+          <TranslationNote className="mt-2" />
+        </AlertDescription>
       </Alert>
     </DismissibleBanner>
   );
