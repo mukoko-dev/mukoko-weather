@@ -1,8 +1,9 @@
 import "@/app/globals.css";
 import type { Metadata } from "next";
-import { preconnect } from "react-dom";
+import { preload } from "react-dom";
 import { notFound } from "next/navigation";
 import { resolveLocationParam } from "@/lib/load-location";
+import { BASE_MAP_TILEJSON_URL } from "@/lib/base-map";
 import { breadcrumbJsonLd } from "@/lib/json-ld";
 import { buildPageMetadata } from "@/lib/metadata";
 import { JsonLd } from "@/components/layout/JsonLd";
@@ -44,10 +45,10 @@ export default async function MapPage({
   const location = await resolveLocationParam(params);
   if (!location) notFound();
 
-  // Open the MapTiler connection while the page's JavaScript downloads, so
-  // the style, sprite, glyph and tile requests do not each wait for DNS + TLS
-  // after MapLibre boots (#266). MapLibre fetches them CORS-anonymous.
-  preconnect("https://api.maptiler.com", { crossOrigin: "anonymous" });
+  // Fetch the base map's index while the page's JavaScript downloads: it opens
+  // the connection the style, sprite, glyph and tile requests use (#266), and
+  // MapLibre needs it before its first tile. MapLibre fetches CORS-anonymous.
+  preload(BASE_MAP_TILEJSON_URL, { as: "fetch", crossOrigin: "anonymous" });
 
   const breadcrumbSchema = breadcrumbJsonLd([
     { name: `${location.name} Weather`, path: `/${location.slug}` },

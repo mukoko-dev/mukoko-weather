@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { X } from "@/lib/icons";
 
 import { cn } from "@/lib/utils";
 import { setRef } from "@/lib/node-ref";
 import { attachSheetDrag } from "@/lib/sheet-drag";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 function Dialog({
   ...props
@@ -59,7 +60,7 @@ interface DialogContentProps extends React.ComponentProps<
   heading?: React.ReactNode;
   /** Classes for the pinned title (a label style, say). */
   headingClassName?: string;
-  /** Controls between the title and Close, such as My Weather's Apply. */
+  /** Controls between the title and Close, such as an Apply button. */
   actions?: React.ReactNode;
 }
 
@@ -172,6 +173,7 @@ function DialogBar({
   headingClassName?: string;
   actions?: React.ReactNode;
 }) {
+  const tr = useTranslate();
   return (
     <div
       data-slot="dialog-bar"
@@ -204,7 +206,7 @@ function DialogBar({
         <DialogPrimitive.Close
           data-slot="dialog-close"
           data-sheet-close=""
-          aria-label="Close"
+          aria-label={tr("Close")}
           className="duiker border-solid border-[length:var(--border-width-rest)] border-[color:var(--float-border)] text-text-primary"
         >
           <X size={20} aria-hidden="true" />

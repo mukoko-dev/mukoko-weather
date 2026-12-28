@@ -7,9 +7,10 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 const SURFACE = {
   base: "bg-surface-base",
@@ -52,6 +53,7 @@ export function ChatComposer({
   textareaRef,
   className,
 }: ChatComposerProps) {
+  const tr = useTranslate();
   const localRef = useRef<HTMLTextAreaElement>(null);
   const ref = textareaRef ?? localRef;
 
@@ -90,11 +92,11 @@ export function ChatComposer({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={tr(placeholder)}
           className="block w-full resize-none overflow-y-auto bg-transparent px-4 pt-3 pb-1 text-base text-text-primary placeholder:text-text-tertiary outline-none disabled:cursor-not-allowed disabled:opacity-50"
           rows={1}
           disabled={disabled}
-          aria-label={ariaLabel}
+          aria-label={tr(ariaLabel)}
         />
         <div className="flex items-center justify-end px-3 pb-2.5">
           <Button
@@ -102,7 +104,7 @@ export function ChatComposer({
             size="icon-lg"
             disabled={disabled || !value.trim()}
             className="shrink-0"
-            aria-label={sendLabel}
+            aria-label={tr(sendLabel)}
           >
             <ArrowUp size={18} aria-hidden="true" />
           </Button>

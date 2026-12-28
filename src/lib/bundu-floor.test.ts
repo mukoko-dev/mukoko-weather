@@ -215,13 +215,10 @@ describe("the Quick actions group (.hadeda) is a UI part with a 3:1 edge", () =>
 
 /* ---------------------------------------------------------------------------
  * The spacing floor on the surfaces stage 1 of #479 brought up to it: the
- * phone menu, the bottom bar and the map. `mzizi check` (@nyuchi/mzizi-cli
+ * bottom bar and the map. `mzizi check` (@nyuchi/mzizi-cli
  * 0.8.0) is the tool that reads the whole app; this is the part of it that
  * runs here, on these files only, until the CI ratchet (stage 6) takes over.
  * ------------------------------------------------------------------------ */
-
-const accountMenu = read("components/ui/app-account-menu.tsx");
-const phoneMenu = read("components/layout/PhoneMenu.tsx");
 
 /** `text` with every comment blanked, line structure kept. */
 function withoutComments(text: string): string {
@@ -275,41 +272,6 @@ function belowFloor(source: string): string[] {
   });
   return out;
 }
-
-describe("the phone menu keeps the floor", () => {
-  it("is 45px tall on every row, the default trigger included", () => {
-    expect(accountMenu).toMatch(
-      /ACCOUNT_MENU_ROW_CLASS =\s*"flex min-h-\[var\(--touch-target-min\)\]/,
-    );
-    expect(accountMenu).toMatch(
-      /triggerClassName \?\?\s*"flex min-h-\[var\(--touch-target-min\)\]/,
-    );
-  });
-
-  it("gives every row and the identity block the 14px inset by token, not a literal", () => {
-    const code = withoutComments(accountMenu);
-    expect(code).toMatch(
-      /ACCOUNT_MENU_ROW_CLASS =\s*"[^"]*px-\[var\(--inset-floor\)\]/,
-    );
-    expect(code).toContain('"px-[var(--inset-floor)] py-2"');
-    // The three group headings line up with the rows. (The note that used to
-    // expand under Notifications is gone: the row opens the notifications
-    // centre, which keeps its own floor, see notifications.test.ts.)
-    expect(
-      withoutComments(phoneMenu).match(/!?px-\[var\(--inset-floor\)\]/g),
-    ).toHaveLength(3);
-  });
-
-  it("sets its secondary text at 14px, not the 12px caption token", () => {
-    expect(withoutComments(accountMenu)).not.toContain("--text-caption");
-    expect(withoutComments(accountMenu)).toContain("--text-body-sm");
-  });
-
-  it("holds no padding, gap or leading under the floor except where a reason is written", () => {
-    expect(belowFloor(accountMenu)).toEqual([]);
-    expect(belowFloor(phoneMenu)).toEqual([]);
-  });
-});
 
 describe("the bottom bar and the map keep the floor", () => {
   const files = [

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useAppStore } from "@/lib/store";
+import Link from "next/link";
+import { profileHref } from "@/lib/identity-links";
 import { SafeMarkdown } from "@/components/ui/safe-markdown";
 import { SkeletonLines } from "@/components/ui/skeleton";
 
@@ -10,6 +11,7 @@ import { agriAIBody, fetchAgriAI, peekAgriAI } from "@/lib/agriculture-client";
 import type { WeatherLocation } from "@/lib/locations";
 import type { AISummaryUser } from "./AISummary";
 import { ShamwariSignInCTA } from "./ShamwariSignInCTA";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Shamwari's agronomy briefing for the agriculture page — the model explains
@@ -33,7 +35,7 @@ type Result =
   | { key: string; ok: false };
 
 export function AgricultureBriefing({ location, crops, user, enabled }: Props) {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
+  const tr = useTranslate();
   const { slug, name, country, elevation, lat, lon } = location;
   const body = useMemo(
     () =>
@@ -63,8 +65,10 @@ export function AgricultureBriefing({ location, crops, user, enabled }: Props) {
   if (!signedIn) {
     return (
       <ShamwariSignInCTA
-        title="Shamwari agronomy briefing"
-        body={`Sign in for Shamwari's farm briefing for ${name}, written for your crops.`}
+        title={tr("Shamwari agronomy briefing")}
+        body={tr(
+          `Sign in for Shamwari's farm briefing for ${name}, written for your crops.`,
+        )}
         accent="malachite"
       />
     );
@@ -77,17 +81,19 @@ export function AgricultureBriefing({ location, crops, user, enabled }: Props) {
         className="baobab border-mineral-malachite/40"
       >
         <h2 id="agri-briefing" className="giraffe">
-          Shamwari agronomy briefing
+          {tr("Shamwari agronomy briefing")}
         </h2>
         <p className="gazelle mt-3">
-          Tell us what you farm and Shamwari will write a briefing for {name}.{" "}
-          <button
-            type="button"
-            onClick={() => openMyWeather("activities")}
+          {tr(
+            `Tell us what you farm and Shamwari will write a briefing for ${name}. `,
+          )}
+          <Link
+            href={profileHref("activities")}
+            prefetch={false}
             className="sunbird dik-dik"
           >
-            Pick your crops
-          </button>
+            {tr("Pick your crops")}
+          </Link>
         </p>
       </section>
     );
@@ -113,7 +119,7 @@ export function AgricultureBriefing({ location, crops, user, enabled }: Props) {
           <SparklesIcon size={16} />
         </span>
         <h2 id="agri-briefing" className="giraffe">
-          Shamwari agronomy briefing
+          {tr("Shamwari agronomy briefing")}
         </h2>
       </div>
       <div className="mt-3" role="status" aria-live="polite">
@@ -121,13 +127,14 @@ export function AgricultureBriefing({ location, crops, user, enabled }: Props) {
           <SafeMarkdown content={now.text} className="animate-fade-in" />
         ) : now ? (
           <p className="gazelle">
-            The briefing is unavailable right now. The windows and charts on
-            this page are still current.
+            {tr(
+              "The briefing is unavailable right now. The windows and charts on this page are still current.",
+            )}
           </p>
         ) : (
           <SkeletonLines
             widths={["w-3/4", "w-full", "w-2/3"]}
-            label="Loading the agronomy briefing"
+            label={tr("Loading the agronomy briefing")}
           />
         )}
       </div>

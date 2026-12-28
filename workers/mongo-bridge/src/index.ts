@@ -23,6 +23,8 @@ import {
 
 interface Env {
   MONGO_BRIDGE_DO: DurableObjectNamespace;
+  /** Durable Objects location hint for the bridge object; see bridgeLocation. */
+  MONGO_BRIDGE_LOCATION?: string;
   /** Secrets Store binding: an object whose async `get()` returns the value. */
   MUKOKO_MONGODB_RW_URI?: { get(): Promise<string> } | string;
   /** Transition fallback: a plain wrangler secret of the plain name. */
@@ -37,10 +39,53 @@ const WEATHER_DB = "weather";
 /** Read only: the platform slugs of a place (see `placeAliasStore`). */
 const PLACES_DB = "places";
 
+/**
+ * Where the one object runs: a Durable Objects location hint, set by the
+ * MONGO_BRIDGE_LOCATION var in wrangler.jsonc. Keep it next to the MongoDB
+ * cluster. An object is created near its first caller (or its hint) and never
+ * moves, so the hint is part of the object's name: changing the var and
+ * deploying creates a new object in the new place, and the old one goes idle.
+ * The bridge keeps no storage, so nothing has to move with it.
+ *
+ * "primary" (the name before this) was created in Atlanta while the cluster is
+ * in Cape Town: a cold connect could outlast the callers' 8 s timeout (three
+ * POST /devices 503s on 2026-12-21).
+ */
+const LOCATION_HINTS: readonly DurableObjectLocationHint[] = [
+  "wnam",
+  "enam",
+  "sam",
+  "weur",
+  "eeur",
+  "apac",
+  "oc",
+  "afr",
+  "me",
+];
+/** Used when the var is missing or not a known hint. */
+const DEFAULT_LOCATION: DurableObjectLocationHint = "weur";
+
+export function bridgeLocation(value: unknown): DurableObjectLocationHint {
+  return LOCATION_HINTS.find((hint) => hint === value) ?? DEFAULT_LOCATION;
+}
+
+export function bridgeName(location: DurableObjectLocationHint): string {
+  return `primary-${location}`;
+}
+
+/**
+ * While the client is open, an alarm pings the server this often. An object
+ * idle for 70 to 140 s is evicted and its next request pays a full connect,
+ * which is what timed out; the alarm keeps the object and its pool warm.
+ */
+const KEEP_WARM_MS = 60_000;
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const location = bridgeLocation(env.MONGO_BRIDGE_LOCATION);
     const stub = env.MONGO_BRIDGE_DO.get(
-      env.MONGO_BRIDGE_DO.idFromName("primary"),
+      env.MONGO_BRIDGE_DO.idFromName(bridgeName(location)),
+      { locationHint: location },
     );
     return stub.fetch(request);
   },
@@ -93,6 +138,7 @@ export class MongoBridge extends DurableObject<Env> {
           socketTimeoutMS: 8_000,
         });
         await client.connect();
+        await this.keepWarm();
         return client;
       })();
       // A failed connect must not be remembered: the next request retries.
@@ -101,6 +147,33 @@ export class MongoBridge extends DurableObject<Env> {
       });
     }
     return this.client;
+  }
+
+  /** Schedule the next keep-warm ping unless one is already due. */
+  private async keepWarm(): Promise<void> {
+    try {
+      if ((await this.ctx.storage.getAlarm()) === null) {
+        await this.ctx.storage.setAlarm(Date.now() + KEEP_WARM_MS);
+      }
+    } catch {
+      // Keeping warm is best effort; a failure only costs the next cold connect.
+      console.warn("mongo-bridge: keep-warm alarm not set");
+    }
+  }
+
+  /** Ping while a client is open, so the object and its pool stay warm. */
+  async alarm(): Promise<void> {
+    if (!this.client) return;
+    try {
+      const client = await this.client;
+      await client.db(DEVICE_DB).command({ ping: 1 });
+    } catch (e) {
+      const name = e instanceof Error ? e.name : "error";
+      console.error(`mongo-bridge: keep-warm ${name}`);
+      await this.reset();
+      return;
+    }
+    await this.ctx.storage.setAlarm(Date.now() + KEEP_WARM_MS);
   }
 
   /** Drop the client after a connection-level failure; the next request reconnects. */

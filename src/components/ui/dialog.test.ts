@@ -63,7 +63,7 @@ describe("a visible Close at the top of every modal", () => {
 
   it("the control is a labelled Radix Close with the round bordered look", () => {
     expect(bar).toContain("<DialogPrimitive.Close");
-    expect(bar).toContain('aria-label="Close"');
+    expect(bar).toContain('aria-label={tr("Close")}');
     expect(bar).toContain('data-slot="dialog-close"');
     expect(bar).toContain('data-sheet-close=""');
     // .duiker is the 45px round control; the hairline is the float border.
@@ -158,7 +158,6 @@ describe("a visible Close at the top of every modal", () => {
     expect(users).toEqual([
       "src/components/ui/detail-sheet.tsx",
       "src/components/weather/AirQualityDetail.tsx",
-      "src/components/weather/MyWeatherModal.tsx",
       "src/components/weather/PWAInstallPrompt.tsx",
       "src/components/weather/reports/WeatherReportModal.tsx",
     ]);
@@ -177,9 +176,15 @@ describe("a visible Close at the top of every modal", () => {
 
   it("no one else builds a Radix dialog of their own", () => {
     const own = sources
-      .filter((s) => /@radix-ui\/react-dialog|from "radix-ui"/.test(s.src))
+      .filter((s) =>
+        /@radix-ui\/react-dialog|\bDialog\b[^}]*} from "radix-ui"/.test(s.src),
+      )
       .map((s) => s.file);
-    expect(own).toEqual(["src/components/ui/dialog.tsx"]);
+    // sheet.tsx is Mzizi's sheet (the sidebar's panel), kept as it is published.
+    expect(own.sort()).toEqual([
+      "src/components/ui/dialog.tsx",
+      "src/components/ui/sheet.tsx",
+    ]);
   });
 });
 
@@ -297,9 +302,6 @@ describe("corners that follow the screen", () => {
   it("a sheet stops short of the status bar so the curve shows", () => {
     const content = fn("DialogContent");
     expect(content).toContain("max-h-[calc(100dvh-var(--float-top))]");
-    const myWeather = read("src/components/weather/MyWeatherModal.tsx");
-    expect(myWeather).toContain("h-[calc(100dvh-var(--float-top))]");
-    expect(myWeather).not.toContain("h-[100dvh]");
   });
 
   it("leaves the home-indicator inset under the content", () => {
@@ -310,13 +312,6 @@ describe("corners that follow the screen", () => {
 });
 
 describe("the modals themselves", () => {
-  it("My Weather keeps Apply beside Close, and Close still only cancels", () => {
-    const src = read("src/components/weather/MyWeatherModal.tsx");
-    expect(src).toContain('heading="My Weather"');
-    expect(src).toContain("actions={");
-    expect(src).toContain("if (!open) handleCancel();");
-  });
-
   it("the detail sheets keep their full-width Close at the foot, named apart from the bar's", () => {
     for (const file of [
       "src/components/ui/detail-sheet.tsx",
@@ -327,16 +322,16 @@ describe("the modals themselves", () => {
       // Two controls called "Close" in one dialog read as a duplicate to a
       // screen reader; the foot one says what it closes. Its visible label
       // "Close" is inside the name (WCAG 2.5.3, label in name).
-      expect(src, file).toContain('aria-label="Close sheet"');
+      expect(src, file).toContain('aria-label={tr("Close sheet")}');
       expect(src, file).toMatch(
-        /aria-label="Close sheet"[\s\S]*?>\s*Close\s*</,
+        /aria-label=\{tr\("Close sheet"\)\}[\s\S]*?>\s*\{tr\("Close"\)\}\s*</,
       );
     }
   });
 
   it("the install prompt is a sheet on a phone, its name is in the bar, focus goes to Install", () => {
     const src = read("src/components/weather/PWAInstallPrompt.tsx");
-    expect(src).toContain('heading="Install mukoko weather"');
+    expect(src).toContain('heading={tr("Install mukoko weather")}');
     expect(src).toContain('className="sm:max-w-sm"');
     expect(src).not.toContain("rounded-[var(--radius-card)] p-6");
     // One title: the bar's. No second one in the body.

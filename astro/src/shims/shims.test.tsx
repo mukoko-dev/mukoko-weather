@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Link from "./next-link";
-import { PhoneMenu } from "./PhoneMenu";
+import { ProfileSlot } from "./ProfileSlot";
 import { useAppStore } from "./store";
 
 describe("next/link shim", () => {
@@ -36,15 +36,15 @@ describe("next/link shim", () => {
   });
 });
 
-describe("account control shim", () => {
+describe("profile link shim", () => {
   it("is a link to /profile that the Next.js app answers, with a name", () => {
     const html = renderToStaticMarkup(
-      createElement(PhoneMenu, { buttonClassName: "round" }),
+      createElement(ProfileSlot, { pathname: "/" }),
     );
     expect(html).toContain('href="/profile"');
-    expect(html).toContain('aria-label="Account"');
+    expect(html).toContain('aria-label="Profile"');
     expect(html).toContain('data-astro-reload=""');
-    expect(html).toContain('class="round"');
+    expect(html).toContain("rounded-full");
   });
 });
 

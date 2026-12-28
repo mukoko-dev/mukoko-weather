@@ -8,6 +8,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** The shared text-input look: a fauna control, touch-target height, spacing under the label. */
 export const FIELD_CONTROL_CLASS = "crane mt-1 min-h-[var(--touch-target-min)]";
@@ -29,15 +30,16 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const tr = useTranslate();
   return (
     <div className={cn("block", className)}>
       <label
         htmlFor={htmlFor}
         className={labelClassName ?? DEFAULT_LABEL_CLASS}
       >
-        {label}
+        {tr(label)}
       </label>
-      {hint && <p className="dove mt-1">{hint}</p>}
+      {hint && <p className="dove mt-1">{tr(hint)}</p>}
       {children}
     </div>
   );

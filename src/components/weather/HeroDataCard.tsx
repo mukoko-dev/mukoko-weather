@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAppStore } from "@/lib/store";
+import Link from "next/link";
+import { profileHref } from "@/lib/identity-links";
 import { trackEvent } from "@/lib/analytics";
 import type { CurrentWeather, HourlyWeather } from "@/lib/weather";
 import { HeroDayCurve, type HeroCurveSource } from "./HeroDayCurve";
 import { HERO_CARD_CLASS, HERO_ROW_CLASS } from "./hero-card-classes";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** The activity the visitor picked, as the hero's clause line reads it. */
 export interface HeroActivityLine {
@@ -50,6 +52,7 @@ export function HeroDataCard({
   hasSelection,
   activityLine,
 }: Props) {
+  const tr = useTranslate();
   const hasHourly = Boolean(hourly?.time?.length);
   const nowTemperature = current.temperature_2m;
 
@@ -69,7 +72,7 @@ export function HeroDataCard({
       className={HERO_CARD_CLASS}
     >
       <h3 id="hero-card-heading" className="sr-only">
-        Temperature over the next 24 hours in {placeName}
+        {tr(`Temperature over the next 24 hours in ${placeName}`)}
       </h3>
 
       <HeroDayCurve source={curveSource} reserve={now === null && hasHourly} />
@@ -93,7 +96,7 @@ function ActivitiesRow({
   hasSelection: boolean;
   activityLine: HeroActivityLine | null;
 }) {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
+  const tr = useTranslate();
   const row = HERO_ROW_CLASS;
 
   if (hasSelection) {
@@ -105,22 +108,22 @@ function ActivitiesRow({
           className={`size-2.5 shrink-0 rounded-full ring-2 ring-current ${activityLine.dot}`}
         />
         <span className="min-w-0">
-          {activityLine.label}: {activityLine.clause}
+          {tr(activityLine.label)}: {tr(activityLine.clause)}
         </span>
       </p>
     );
   }
   return (
-    <button
-      type="button"
-      onClick={() => {
-        trackEvent("activities_invite_clicked", { source: "hero" });
-        openMyWeather("activities");
-      }}
+    <Link
+      href={profileHref("activities")}
+      prefetch={false}
+      onClick={() =>
+        trackEvent("activities_invite_clicked", { source: "hero" })
+      }
       className={`${row} justify-between text-left hover:text-primary`}
     >
-      <span>Add your activities</span>
+      <span>{tr("Add your activities")}</span>
       <span aria-hidden="true">→</span>
-    </button>
+    </Link>
   );
 }

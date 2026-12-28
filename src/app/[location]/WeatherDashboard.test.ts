@@ -183,7 +183,7 @@ describe("WeatherDashboard — error isolation", () => {
 
 describe("WeatherDashboard — accessibility", () => {
   it("main element has aria-label describing the dashboard", () => {
-    expect(source).toContain("aria-label={`Weather dashboard for");
+    expect(source).toContain("aria-label={tr(`Weather dashboard for");
   });
 
   it("main element has id for skip navigation", () => {
@@ -196,7 +196,7 @@ describe("WeatherDashboard — accessibility", () => {
   });
 
   it("breadcrumb nav has aria-label", () => {
-    expect(source).toContain('aria-label="Breadcrumb"');
+    expect(source).toContain('aria-label={tr("Breadcrumb")}');
   });
 
   it("breadcrumb separators are aria-hidden", () => {
@@ -268,7 +268,7 @@ describe("WeatherDashboard — weather scene caching", () => {
 
 describe("WeatherDashboard — layout control placement (bottom of page)", () => {
   const customiseIdx = () =>
-    source.indexOf('aria-label="Customise section layout"');
+    source.indexOf('aria-label={tr("Customise section layout")}');
 
   it("renders the Customise layout button after the sortable sections grid", () => {
     const gridEnd = source.indexOf("</DndContext>");
@@ -299,7 +299,7 @@ describe("WeatherDashboard — layout control placement (bottom of page)", () =>
   });
 
   it("renders the season pill with the place's facts in the About card, not under the hourly strip, in the hero or above the grid", () => {
-    const aboutIdx = source.indexOf("About {location.name}");
+    const aboutIdx = source.indexOf("tr(`About ${location.name}`)");
     const badgeIdx = source.indexOf("<SeasonBadge season={season}");
     expect(aboutIdx).toBeGreaterThan(-1);
     expect(badgeIdx).toBeGreaterThan(aboutIdx);
@@ -481,13 +481,29 @@ describe("WeatherDashboard — nothing above the hero (owner, 2026-11-23)", () =
     expect(sources).not.toContain("currentSource=");
   });
 
-  it("puts the Singapore data notice in the alert banners, not on a line of its own (owner, 2026-11-23)", () => {
-    const notices = source.slice(source.indexOf("const notices ="));
-    expect(notices).toContain("<DataSourceBanner");
-    expect(source).toContain("weather.current_overlay?.source && (");
+  it("gives the Singapore data notice a banner, not a line of its own (owner, 2026-11-23), under the hero's data card", () => {
+    const [notices, dataNotice] = source
+      .slice(source.indexOf("const notices ="))
+      .split("const dataNotice =");
+    expect(notices).not.toContain("<DataSourceBanner");
+    expect(dataNotice).toContain("<DataSourceBanner");
+    expect(source).toContain("dataNotice={dataNotice}");
     expect(source).toContain("source={weather.current_overlay.source}");
     // No bare ForecastCredit for the observations anywhere in the dashboard.
     expect(source).not.toContain("currentSource={");
+  });
+
+  it("does not list the country in About when it is the place's own name", () => {
+    expect(source).toContain(
+      "{countryName && countryName !== location.name && (\n                        <InfoRow",
+    );
+  });
+
+  it("names a place that is its own country once in the breadcrumb", () => {
+    expect(source).toContain(
+      "{countryName && countryName !== location.name && (",
+    );
+    expect(source).toContain("countryName !== location.name && (");
   });
 
   it("draws the breadcrumb as one line that truncates the places in the middle first", () => {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFlightCategoryClass } from "@/lib/flight-category-styles";
 import { workerData } from "@/lib/worker-data";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface CloudLayer {
   cover: string;
@@ -220,6 +221,7 @@ interface Pick {
 const METAR_PREVIEW_ROWS = 6;
 
 export function AviationWeather({ slug, lat, lon }: Props) {
+  const tr = useTranslate();
   const coordKey = `${lat},${lon}`;
 
   // The user may pick one of the nearby stations. The pick is keyed by the
@@ -331,7 +333,7 @@ export function AviationWeather({ slug, lat, lon }: Props) {
       <div
         className="mt-4 flex min-h-[var(--touch-target-min)] items-center gap-2 overflow-x-auto"
         role="group"
-        aria-label="Nearby aviation stations"
+        aria-label={tr("Nearby aviation stations")}
       >
         {candidates.map((s) => {
           const active = view?.icao === s.icao;
@@ -356,11 +358,11 @@ export function AviationWeather({ slug, lat, lon }: Props) {
               disabled={!s.reported}
               aria-pressed={active}
               className={`quail inline-flex shrink-0 items-center gap-1 text-sm ${weight}`}
-              title={title}
+              title={tr(title)}
             >
               <span className="font-mono text-sm font-bold">{s.icao}</span>
               <span className="text-sm opacity-70">
-                {Math.round(s.distanceKm)}km
+                {tr(`${Math.round(s.distanceKm)}km`)}
               </span>
             </button>
           );
@@ -372,19 +374,20 @@ export function AviationWeather({ slug, lat, lon }: Props) {
     <section aria-labelledby={headingId}>
       <div className="baobab">
         <h2 id={headingId} className="giraffe">
-          {view ? `Aviation Weather · ${view.icao}` : "Aviation Weather"}
+          {tr(view ? `Aviation Weather · ${view.icao}` : "Aviation Weather")}
         </h2>
 
         {view && (
           <p className="mt-0.5 text-sm text-text-tertiary">
-            {picked ? "Station" : "Nearest report"}: {formatReportLine(view)}
+            {tr(picked ? "Station" : "Nearest report")}:{" "}
+            {tr(formatReportLine(view))}
           </p>
         )}
 
         {picker}
 
         {loading && (
-          <div className="mt-4" role="status" aria-label="Loading">
+          <div className="mt-4" role="status" aria-label={tr("Loading")}>
             <Skeleton className="h-4 w-full mb-2" />
             <Skeleton className="h-4 w-3/4 mb-4" />
             <Skeleton className="h-32 w-full rounded-[var(--radius-card)]" />
@@ -393,12 +396,12 @@ export function AviationWeather({ slug, lat, lon }: Props) {
 
         {!loading && failed && (
           <p className="mt-4 text-sm text-text-tertiary">
-            Aviation data temporarily unavailable.
+            {tr("Aviation data temporarily unavailable.")}
           </p>
         )}
 
         {!loading && !failed && !view && message && (
-          <p className="mt-4 text-sm text-text-tertiary">{message}</p>
+          <p className="mt-4 text-sm text-text-tertiary">{tr(message)}</p>
         )}
 
         {!loading && !failed && view && (
@@ -422,11 +425,13 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                         id={`clouds-heading-${view.icao}`}
                         className="text-sm font-semibold text-text-secondary uppercase tracking-wide"
                       >
-                        Clouds &amp; Ceiling
+                        {tr("Clouds & Ceiling")}
                       </h3>
                       <span
                         className={`inline-flex items-center justify-center rounded-[var(--radius-badge)] px-2 py-0.5 text-sm font-bold min-w-[3rem] ${getFlightCategoryClass(latest.flight_category)}`}
-                        aria-label={`Flight category: ${latest.flight_category}`}
+                        aria-label={tr(
+                          `Flight category: ${latest.flight_category}`,
+                        )}
                       >
                         {latest.flight_category}
                       </span>
@@ -434,30 +439,35 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                     <dl className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-3">
                       <div className="flex flex-col justify-between">
                         <dt className="text-sm text-text-tertiary">
-                          Cloud Cover
+                          {tr("Cloud Cover")}
                         </dt>
                         <dd className="mt-0.5 text-base font-semibold text-text-primary">
-                          {cover}
+                          {tr(cover)}
                         </dd>
                       </div>
                       <div className="flex flex-col justify-between">
                         <dt className="text-sm text-text-tertiary">
-                          Cloud Base
+                          {tr("Cloud Base")}
                         </dt>
                         <dd className="mt-0.5 text-base font-semibold text-text-primary">
-                          {formatFt(base)}
+                          {tr(formatFt(base))}
                         </dd>
                       </div>
                       <div className="flex flex-col justify-between">
-                        <dt className="text-sm text-text-tertiary">Ceiling</dt>
+                        <dt className="text-sm text-text-tertiary">
+                          {tr("Ceiling")}
+                        </dt>
                         <dd className="mt-0.5 text-base font-semibold text-text-primary">
-                          {ceiling === null ? "Unlimited" : formatFt(ceiling)}
+                          {tr(
+                            ceiling === null ? "Unlimited" : formatFt(ceiling),
+                          )}
                         </dd>
                       </div>
                     </dl>
                     <p className="mt-2 text-sm text-text-tertiary">
-                      Ceiling is the lowest broken (BKN) or overcast (OVC) layer
-                      — the primary driver of the flight category.
+                      {tr(
+                        "Ceiling is the lowest broken (BKN) or overcast (OVC) layer — the primary driver of the flight category.",
+                      )}
                     </p>
                   </div>
                 );
@@ -474,7 +484,7 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                 </pre>
               ) : (
                 <p className="text-sm text-text-tertiary">
-                  No TAF available for this station.
+                  {tr("No TAF available for this station.")}
                 </p>
               )}
             </div>
@@ -486,7 +496,7 @@ export function AviationWeather({ slug, lat, lon }: Props) {
               </h3>
               {view.metar.length === 0 ? (
                 <p className="text-sm text-text-tertiary">
-                  No recent METAR observations.
+                  {tr("No recent METAR observations.")}
                 </p>
               ) : (
                 <>
@@ -496,20 +506,24 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                       row's title and lives on the /aviation planner. */}
                   <table
                     className="w-full table-fixed border-collapse text-sm"
-                    aria-label={`METAR observations for ${view.icao}`}
+                    aria-label={tr(`METAR observations for ${view.icao}`)}
                   >
                     <thead>
                       <tr className="bg-surface-base text-left text-text-secondary">
                         <th className="w-[22%] px-1 py-1.5 font-semibold">
-                          Time
+                          {tr("Time")}
                         </th>
                         <th className="w-[20%] px-1 py-1.5 font-semibold">
-                          Cat
+                          {tr("Cat")}
                         </th>
                         <th className="w-[28%] px-1 py-1.5 font-semibold">
-                          <abbr title="Temperature / dew point">T / Dp</abbr>
+                          <abbr title={tr("Temperature / dew point")}>
+                            {tr("T / Dp")}
+                          </abbr>
                         </th>
-                        <th className="px-1 py-1.5 font-semibold">Wind</th>
+                        <th className="px-1 py-1.5 font-semibold">
+                          {tr("Wind")}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -528,22 +542,28 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                           <td className="px-1 py-1.5">
                             <span
                               className={`inline-flex items-center justify-center rounded-[var(--radius-badge)] px-2 py-0.5 text-sm font-bold ${getFlightCategoryClass(obs.flight_category)}`}
-                              aria-label={`Flight category: ${obs.flight_category}`}
+                              aria-label={tr(
+                                `Flight category: ${obs.flight_category}`,
+                              )}
                             >
                               {obs.flight_category}
                             </span>
                           </td>
                           <td className="truncate px-1 py-1.5 tabular-nums text-text-primary">
-                            {obs.temp !== null
-                              ? `${Math.round(obs.temp)}°`
-                              : "—"}
+                            {tr(
+                              obs.temp !== null
+                                ? `${Math.round(obs.temp)}°`
+                                : "—",
+                            )}
                             {"/"}
-                            {obs.dewp !== null
-                              ? `${Math.round(obs.dewp)}°`
-                              : "—"}
+                            {tr(
+                              obs.dewp !== null
+                                ? `${Math.round(obs.dewp)}°`
+                                : "—",
+                            )}
                           </td>
                           <td className="truncate px-1 py-1.5 tabular-nums text-text-primary">
-                            {formatWind(obs)}
+                            {tr(formatWind(obs))}
                           </td>
                         </tr>
                       ))}
@@ -556,9 +576,11 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                       aria-expanded={showAllMetar}
                       className="dikdik mt-2 min-h-[var(--touch-target-min)]"
                     >
-                      {showAllMetar
-                        ? "Show fewer"
-                        : `Show all ${view.metar.length} observations`}
+                      {tr(
+                        showAllMetar
+                          ? "Show fewer"
+                          : `Show all ${view.metar.length} observations`,
+                      )}
                     </button>
                   )}
                 </>
@@ -566,9 +588,9 @@ export function AviationWeather({ slug, lat, lon }: Props) {
             </div>
 
             <p className="mt-3 text-sm text-text-tertiary">
-              METAR data from{" "}
+              {tr("METAR data from ")}
               <span className="font-medium">
-                Aviation Weather Center (NOAA)
+                {tr("Aviation Weather Center (NOAA)")}
               </span>
               {" · "}
               {view.icao}

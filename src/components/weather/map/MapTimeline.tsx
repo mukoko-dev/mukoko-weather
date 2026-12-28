@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "@/lib/icons";
 import type { TimelineFrame } from "@/lib/map-layers";
 import { frameStops, type TimelineStop } from "@/lib/map-timeline";
 import { useMziziHarness } from "@/lib/harness";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Icon size for every timeline control — matches the map's top controls. */
 const ICON_CLASS = "h-5 w-5";
@@ -41,6 +42,7 @@ function Tick({
   edge: "left" | "right";
   primary: boolean;
 }) {
+  const tr = useTranslate();
   const showLabel = primary || index >= MIN_LABEL_GAP_STEPS || edge === "right";
   const anchor = edge === "left" ? "left-0" : "right-0";
   return (
@@ -64,7 +66,7 @@ function Tick({
             !primary && edge === "left" && "-translate-x-1/2",
           )}
         >
-          {label}
+          {tr(label)}
         </span>
       )}
     </>
@@ -104,6 +106,7 @@ export function MapTimeline({
   zone,
   inputLabel = "Forecast time",
 }: MapTimelineProps) {
+  const tr = useTranslate();
   const { announce } = useMziziHarness("map-timeline");
   const stops = useMemo<TimelineStop[] | null>(
     () =>
@@ -172,9 +175,9 @@ export function MapTimeline({
         <button
           type="button"
           onClick={togglePlay}
-          aria-label={
-            playing ? "Pause forecast timeline" : "Play forecast timeline"
-          }
+          aria-label={tr(
+            playing ? "Pause forecast timeline" : "Play forecast timeline",
+          )}
           className="duiker-solid"
         >
           {playing ? (
@@ -190,7 +193,7 @@ export function MapTimeline({
           type="button"
           onClick={() => go(step - 1)}
           disabled={step <= 0}
-          aria-label="Earlier time"
+          aria-label={tr("Earlier time")}
           className="duiker"
         >
           <ChevronLeft className={ICON_CLASS} aria-hidden="true" />
@@ -200,17 +203,19 @@ export function MapTimeline({
           aria-live={playing ? "off" : "polite"}
         >
           <span className="block font-mono text-base font-semibold text-text-primary tabular-nums">
-            {readout}
+            {tr(readout)}
           </span>
           {zoneLine && (
-            <span className="block text-sm text-text-tertiary">{zoneLine}</span>
+            <span className="block text-sm text-text-tertiary">
+              {tr(zoneLine)}
+            </span>
           )}
         </p>
         <button
           type="button"
           onClick={() => go(step + 1)}
           disabled={step >= last}
-          aria-label="Later time"
+          aria-label={tr("Later time")}
           className="duiker"
         >
           <ChevronRight className={ICON_CLASS} aria-hidden="true" />
@@ -224,8 +229,8 @@ export function MapTimeline({
         step={1}
         value={step}
         onChange={(e) => go(Number(e.target.value))}
-        aria-label={inputLabel}
-        aria-valuetext={valueText}
+        aria-label={tr(inputLabel)}
+        aria-valuetext={tr(valueText)}
         className="springhare"
       />
 
@@ -245,7 +250,7 @@ export function MapTimeline({
             <span key={i} className="relative flex-1">
               {t && (
                 <Tick
-                  label={t.label}
+                  label={tr(t.label)}
                   index={i}
                   edge="left"
                   primary={t.primary}
@@ -253,7 +258,7 @@ export function MapTimeline({
               )}
               {i === last - 1 && endTick && (
                 <Tick
-                  label={endTick.label}
+                  label={tr(endTick.label)}
                   index={last}
                   edge="right"
                   primary={false}

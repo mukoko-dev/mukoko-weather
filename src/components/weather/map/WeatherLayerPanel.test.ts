@@ -7,7 +7,7 @@ import { createElement } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { Flame, Layers } from "lucide-react";
+import { Flame, Layers } from "@/lib/icons";
 import {
   MAP_CHIPS,
   AIR_QUALITY_LAYER_ID,
@@ -34,7 +34,7 @@ describe("WeatherLayerPanel — labelled chips", () => {
   it("renders chip labels from MAP_CHIPS (or the chips it is given); icons are decorative, never icon-only", () => {
     expect(panelSource).toContain("chips = MAP_CHIPS");
     expect(panelSource).toContain("chips.map");
-    expect(panelSource).toContain("{chip.label}");
+    expect(panelSource).toContain("{tr(chip.label)}");
     expect(panelSource).toContain(
       '<LayerIcon id={chip.id} className="h-4 w-4" />',
     );
@@ -110,7 +110,7 @@ describe("WeatherLayerPanel — labelled chips", () => {
     expect(MAP_CHIPS[0].id).toBe(AIR_QUALITY_LAYER_ID);
   });
 
-  it("draws the Wildfires chip with the Lucide flame, next to its text label", () => {
+  it("draws the Wildfires chip with the flame, next to its text label", () => {
     expect(CHIP_ICONS[WILDFIRE_LAYER_ID]).toBe(Flame);
     expect(chipIcon("wildfire")).toBe(Flame);
     expect(MAP_CHIPS.find((c) => c.id === WILDFIRE_LAYER_ID)!.label).toBe(
@@ -146,8 +146,8 @@ describe("WeatherLayerPanel — model picker", () => {
     expect(panelSource).toContain(
       "if (!models || models.length === 0 || !onModelChange) return chipRow;",
     );
-    expect(panelSource).toContain('aria-label="Forecast model"');
-    expect(panelSource).toContain("{model.label}");
+    expect(panelSource).toContain('aria-label={tr("Forecast model")}');
+    expect(panelSource).toContain("{tr(model.label)}");
   });
 
   it("reuses the chip control class for model chips (text only, no restyle)", () => {

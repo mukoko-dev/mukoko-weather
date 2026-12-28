@@ -4,7 +4,7 @@
  * `map-sources.ts` is the single source of truth for map overlays; this is its
  * counterpart for forecast models that are not Open-Meteo's: today only Apple
  * Weather (WeatherKit). Every place Apple data can be on screen reads its
- * credit from here (the My Weather picker, the model-comparison chart, the
+ * credit from here (the forecast-model picker, the model-comparison chart, the
  * page footer, the dashboard when it is the baseline), so the wording and the
  * link cannot drift. Never hand-write a credit string.
  *

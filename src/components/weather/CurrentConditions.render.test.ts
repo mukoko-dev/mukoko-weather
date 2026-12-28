@@ -127,6 +127,19 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(render()).not.toContain("row-start-3");
   });
 
+  it("does not print the same name twice for a place that is its own country", () => {
+    expect(render({}, { countryName: "Harare" })).not.toContain("row-start-3");
+  });
+
+  it("draws the data source notice under the data card, at every width", () => {
+    const html = render({}, { dataNotice: createElement("p", null, "NEA") });
+    expect(html).toContain('<div class="mt-4 empty:hidden"><p>NEA</p></div>');
+    expect(html.indexOf("<p>NEA</p>")).toBeGreaterThan(
+      html.indexOf("data-hero-card"),
+    );
+    expect(render()).not.toContain("mt-4 empty:hidden");
+  });
+
   it("shows the temperature as one Display-size, weight-400 numeral with the degree sign", () => {
     const html = render();
     expect(html).toContain("28 degrees Celsius");
@@ -174,32 +187,6 @@ describe("CurrentConditions render — the sky hero", () => {
       "min-h-[calc(2*var(--text-body)*var(--text-body-leading))]",
     );
     expect(render()).not.toContain("min-h-[calc(2*");
-  });
-
-  it("draws the mukoko mark alone in the top row on phones: no breadcrumb, no words, before the place's name", () => {
-    const html = render(
-      {},
-      {
-        breadcrumb: createElement(
-          "nav",
-          { "aria-label": "Breadcrumb" },
-          "Home / Harare",
-        ),
-      },
-    );
-    const sky = skyOf(html);
-    const mark = sky.indexOf(
-      'aria-label="mukoko weather — return to home page"',
-    );
-    expect(mark).toBeGreaterThan(-1);
-    expect(mark).toBeLessThan(sky.indexOf('id="current-conditions-heading"'));
-    // A row for phones only (the site header carries the mark from `sm`), as
-    // tall as the group's controls; the trail is not in it.
-    expect(sky).toContain("sm:hidden");
-    expect(sky).not.toContain("Home / Harare");
-    // The group floats at the top right, mounted once by the layout: the row
-    // no longer reserves room beside it, because nothing is drawn beside it.
-    expect(html).not.toContain("pr-[var(--hadeda-reserve)]");
   });
 
   it("puts the breadcrumb under the data card, after the sky", () => {
@@ -310,12 +297,12 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(card.slice(row)).not.toMatch(/<(li|dl|dt|dd|ol|svg)\b/);
   });
 
-  it("draws the activities invitation as a full-width button of at least the touch floor, with an arrow", () => {
+  it("draws the activities invitation as a full-width link to the Activities tab, at least the touch floor, with an arrow", () => {
     const card = cardOf(render());
-    const button = card.match(/<button[^>]*>/)?.[0] ?? "";
-    expect(button).toContain('type="button"');
-    expect(button).toContain("w-full");
-    expect(button).toContain("min-h-[var(--touch-target-min)]");
+    const link = card.match(/<a [^>]*activities[^>]*>/)?.[0] ?? "";
+    expect(link).toContain('href="/profile?tab=activities"');
+    expect(link).toContain("w-full");
+    expect(link).toContain("min-h-[var(--touch-target-min)]");
     expect(card).toContain("<span>Add your activities</span>");
     expect(card).toContain('<span aria-hidden="true">→</span>');
   });

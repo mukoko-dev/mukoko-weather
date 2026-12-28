@@ -31,8 +31,8 @@
  * why no client writes one yet: the key that would encrypt them has no home
  * (ADR-0002 open item).
  *
- * THE SWITCHES are in `person-preferences-switches.ts`: nothing is written until
- * nyuchi has applied the `identity.persons` validator change.
+ * THE SWITCHES are in `person-preferences-switches.ts`: activities are on,
+ * saved places are off.
  */
 
 import {
@@ -52,7 +52,7 @@ export const PERSON_PREFERENCES_SCHEMA_VERSION = "v3.1";
 
 /**
  * Live activities a person can keep (tombstones do not count): the platform's
- * number, 30 (`MAX_SYNCED_ACTIVITIES`, the device profile, nyuchi-api#483).
+ * number, 60 (`MAX_SYNCED_ACTIVITIES`, the device profile, nyuchi-api#483).
  */
 export const MAX_PERSON_ACTIVITIES = MAX_SYNCED_ACTIVITIES;
 /** Live saved places (the same number as `MAX_SAVED_LOCATIONS` in `store.ts`). */

@@ -3,6 +3,7 @@ import { weatherCodeToInfo, uvLevel, type DailyWeather } from "@/lib/weather";
 import { tempPercent, tempTrackGradient } from "@/lib/daily-track";
 import { trackWindow } from "@/lib/scale-blend";
 import { DailyChart } from "./DailyChart";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   daily: DailyWeather;
@@ -11,6 +12,7 @@ interface Props {
 export { tempPercent, tempTrackGradient } from "@/lib/daily-track";
 
 export function DailyForecast({ daily }: Props) {
+  const tr = useTranslate();
   // Calculate the absolute temp range across all 7 days for consistent bar scaling
   const allHighs = daily.temperature_2m_max.map(Math.round);
   const allLows = daily.temperature_2m_min.map(Math.round);
@@ -22,13 +24,13 @@ export function DailyForecast({ daily }: Props) {
     <section aria-labelledby="daily-forecast-heading">
       <div className="baobab">
         <h2 id="daily-forecast-heading" className="giraffe">
-          {daily.time.length}-Day Forecast
+          {tr(`${daily.time.length}-Day Forecast`)}
         </h2>
         <DailyChart daily={daily} />
         <div
           className="stagger-children mt-3 space-y-1.5"
           role="list"
-          aria-label="7-day weather forecast"
+          aria-label={tr("7-day weather forecast")}
         >
           {daily.time.map((date, i) => {
             // Daily dates are the LOCATION's calendar days ("YYYY-MM-DD").
@@ -63,7 +65,9 @@ export function DailyForecast({ daily }: Props) {
               <div
                 key={date}
                 role="listitem"
-                aria-label={`${dayName} ${dateNum}: ${info.label}, high ${high} degrees, low ${low} degrees`}
+                aria-label={tr(
+                  `${dayName} ${dateNum}: ${info.label}, high ${high} degrees, low ${low} degrees`,
+                )}
                 className="rounded-[var(--radius-input)] bg-surface-base px-3 py-2.5 min-h-[var(--touch-target-min)] transition-colors hover:bg-surface-elevated"
               >
                 {/* Main row: day, icon, temps, bar */}
@@ -71,7 +75,7 @@ export function DailyForecast({ daily }: Props) {
                   {/* Day + date */}
                   <div className="flex min-w-10 shrink-0 flex-col items-center sm:min-w-12">
                     <span className="text-base font-medium text-text-secondary leading-tight">
-                      {dayName}
+                      {tr(dayName)}
                     </span>
                     <span className="text-lg font-bold text-text-primary leading-tight">
                       {dateNum}
@@ -95,7 +99,7 @@ export function DailyForecast({ daily }: Props) {
                   {/* Low temp */}
                   <span
                     className="w-8 shrink-0 text-right text-base text-text-tertiary"
-                    aria-label={`Low ${low} degrees`}
+                    aria-label={tr(`Low ${low} degrees`)}
                   >
                     {low}°
                   </span>
@@ -124,7 +128,7 @@ export function DailyForecast({ daily }: Props) {
                   {/* High temp */}
                   <span
                     className="w-8 shrink-0 text-base font-semibold text-text-primary"
-                    aria-label={`High ${high} degrees`}
+                    aria-label={tr(`High ${high} degrees`)}
                   >
                     {high}°
                   </span>
@@ -132,12 +136,12 @@ export function DailyForecast({ daily }: Props) {
 
                 {/* Detail row: feels-like, precipitation, wind, UV */}
                 <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 pl-[46px] text-base text-text-tertiary sm:pl-[52px]">
-                  <span>
-                    Feels {feelsLow}°/{feelsHigh}°
-                  </span>
-                  {precipMm > 0 && <span>{precipMm.toFixed(1)} mm</span>}
-                  <span>Wind {windMax} km/h</span>
-                  {gustMax > windMax && <span>Gusts {gustMax}</span>}
+                  <span>{tr(`Feels ${feelsLow}°/${feelsHigh}°`)}</span>
+                  {precipMm > 0 && (
+                    <span>{tr(`${precipMm.toFixed(1)} mm`)}</span>
+                  )}
+                  <span>{tr(`Wind ${windMax} km/h`)}</span>
+                  {gustMax > windMax && <span>{tr(`Gusts ${gustMax}`)}</span>}
                   {/* A provider can have no UV maximum for a day (the
                       failover forecast has none past its hourly steps): say
                       nothing rather than "UV  Low". */}
@@ -147,7 +151,7 @@ export function DailyForecast({ daily }: Props) {
                         aria-hidden="true"
                         className={`size-2.5 rounded-full ring-1 ring-wx-outline ${uvInfo.swatch}`}
                       />
-                      UV {uvMax} {uvInfo.label}
+                      {tr(`UV ${uvMax}`)} {tr(uvInfo.label)}
                     </span>
                   )}
                 </div>

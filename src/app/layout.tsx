@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AuthKitProvider } from "@workos-inc/authkit-nextjs/components";
 import { withAuth } from "@workos-inc/authkit-nextjs";
-import { MineralsStripe } from "@/components/brand/MineralsStripe";
+import { MineralStrip } from "@/components/ui/site-mineral-strip";
 import { AppChrome } from "@/components/layout/AppChrome";
 import { ThemeProvider } from "@/components/brand/ThemeProvider";
 import { PersonPreferencesSync } from "@/components/profile/PersonPreferencesSync";
@@ -15,6 +15,9 @@ import { SITE_URL } from "@/lib/site";
 import { siteJsonLd } from "@/lib/site-json-ld";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { getLanguage, getTranslate } from "@/lib/language-server";
+import { languageTag } from "@/lib/language";
+import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 
 // Brand typography, self-hosted through next/font (served from /_next/static,
 // no request to Google at runtime). Never put a fonts.googleapis.com
@@ -140,6 +143,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [language, tr] = await Promise.all([getLanguage(), getTranslate()]);
   // Hydrate AuthKitProvider with the server-resolved session so client
   // components (Header's account icon, etc.) render with the right state on
   // first paint instead of fetching it. `accessToken` is stripped — the
@@ -163,7 +167,7 @@ export default async function RootLayout({
   }
   return (
     <html
-      lang="en"
+      lang={languageTag(language)}
       dir="ltr"
       data-brand="mukoko-weather"
       className={`${notoSans.variable} ${notoSerif.variable} ${jetbrainsMono.variable}`}
@@ -202,19 +206,21 @@ export default async function RootLayout({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[var(--radius-button)] focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg focus:outline-none"
         >
-          Skip to main content
+          {tr("Skip to main content")}
         </a>
-        <AuthKitProvider initialAuth={initialAuth}>
-          <ThemeProvider>
-            <PersonPreferencesSync />
-            <MineralsStripe />
-            <div className="overflow-x-clip pl-0 min-[480px]:pl-2">
-              <AppChrome>{children}</AppChrome>
-            </div>
-            <PWAInstallPrompt />
-          </ThemeProvider>
-        </AuthKitProvider>
-        <ServiceWorkerUpdater />
+        <LanguageProvider language={language}>
+          <AuthKitProvider initialAuth={initialAuth}>
+            <ThemeProvider>
+              <PersonPreferencesSync />
+              <MineralStrip />
+              <div className="overflow-x-clip pl-1.5">
+                <AppChrome>{children}</AppChrome>
+              </div>
+              <PWAInstallPrompt />
+            </ThemeProvider>
+          </AuthKitProvider>
+          <ServiceWorkerUpdater />
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -12,7 +12,8 @@
 //! 4. the places the community created, which the platform keeps in
 //!    `places.placesGeo` stamped with the app's own slug: the Worker holds no
 //!    database connection, so `mukoko-weather-mongo-bridge` answers one
-//!    validated slug at a time ([`community_lookup`]);
+//!    validated slug at a time ([`community_lookup`]), or the Nyuchi Servers
+//!    API does when [`PlacesBackend::Servers`] is on;
 //! 5. geocoding (Open-Meteo forward, Nominatim reverse), adapted here.
 //!
 //! The JSON shape is the app's `LocationDoc` (`src/lib/locations.ts`).
@@ -386,6 +387,66 @@ impl LocationDoc {
         })
     }
 
+    /// An OpenStreetMap candidate from the Servers API's live place search
+    /// (`{sourceId, name, lat, lon, tags, country?}`): not in Kweli yet, so it
+    /// is offered as a spot (`{name}--{geohash}`), which carries its own
+    /// coordinate and needs no lookup to render.
+    pub fn from_osm_candidate(c: &Value) -> Option<LocationDoc> {
+        let name = c.get("name")?.as_str()?.trim();
+        let (lat, lon) = (c.get("lat")?.as_f64()?, c.get("lon")?.as_f64()?);
+        if name.is_empty() || !valid_coordinates(lat, lon) {
+            return None;
+        }
+        let slug = build_smart_slug(name, lat, lon);
+        if slug.is_empty() {
+            return None;
+        }
+        let tag = |k: &str| {
+            c.pointer(&format!("/tags/{}", k.replace('/', "~1")))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|v| !v.is_empty())
+        };
+        let country = tag("addr:country")
+            .or_else(|| c.get("country").and_then(Value::as_str))
+            .filter(|c| c.len() == 2)
+            .map(str::to_uppercase);
+        Some(LocationDoc {
+            slug,
+            name: name.to_owned(),
+            province: tag("addr:city").unwrap_or("").to_owned(),
+            lat,
+            lon,
+            elevation: 0.0,
+            tags: vec![],
+            country,
+            source: "geocoded".into(),
+            province_slug: None,
+            nominatim_address: None,
+            area: None,
+        })
+    }
+
+    /// The places of a Servers API `GET /v1/places/search` answer
+    /// (`{results: [{source: "kweli", place} | {source: "osm", candidate}]}`),
+    /// in its order: Kweli places as canonical places, OpenStreetMap
+    /// candidates as spots. A result that is not a usable place is skipped.
+    pub fn from_servers_search(body: &Value) -> Vec<LocationDoc> {
+        body.get("results")
+            .and_then(Value::as_array)
+            .map(|results| {
+                results
+                    .iter()
+                    .filter_map(|r| match r.get("source").and_then(Value::as_str) {
+                        Some("kweli") => r.get("place").and_then(LocationDoc::from_nyuchi_place),
+                        Some("osm") => r.get("candidate").and_then(LocationDoc::from_osm_candidate),
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
     /// The `place` of the bridge's `GET /places?slug=` answer: a community
     /// place from `places.placesGeo`, found by the slug the app stamped on it.
     /// The bridge has already bounded every field; this refuses anything that
@@ -651,6 +712,68 @@ pub fn community_lookup(status: u16, body: &Value) -> CommunityLookup {
     }
 }
 
+/// Where the places Worker reads stored places: the `PLACES_BACKEND` var.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlacesBackend {
+    /// The Nyuchi API for canonical places and the MongoDB bridge for
+    /// community places.
+    Bridge,
+    /// The Nyuchi Servers API for both, with [`PlacesBackend::Bridge`]'s
+    /// sources asked only when it does not answer.
+    Servers,
+}
+
+impl PlacesBackend {
+    /// Only `servers` turns the Servers API on. Unset or anything else is the
+    /// bridge, whose answers are always right, so a typo changes nothing.
+    pub fn from_var(value: Option<&str>) -> PlacesBackend {
+        match value.map(str::trim) {
+            Some(v) if v.eq_ignore_ascii_case("servers") => PlacesBackend::Servers,
+            _ => PlacesBackend::Bridge,
+        }
+    }
+}
+
+/// The bridge sends at most this many tags for a community place; the Servers
+/// API sends up to twenty.
+const MAX_COMMUNITY_TAGS: usize = 10;
+
+/// Read the Servers API's answer to `GET /v1/weather/places/{slug}`: the same
+/// `places.placesGeo` record the bridge reads, as a schema.org `Place`, so it
+/// becomes the same location ([`community_lookup`] decides what each status
+/// means). That route also finds a place by the platform's own slug
+/// (`harare-35c223`), which the bridge does not: a place whose app slug is not
+/// the one asked for is `NotFound`, as it is today.
+pub fn servers_place_lookup(slug: &str, status: u16, body: &Value) -> CommunityLookup {
+    if status != 200 {
+        return community_lookup(status, body);
+    }
+    let Some(app_slug) = body.get("appSlug") else {
+        return CommunityLookup::Unavailable;
+    };
+    if app_slug.as_str() != Some(slug) {
+        return CommunityLookup::NotFound;
+    }
+    let tags: Vec<&Value> = body["tags"]
+        .as_array()
+        .map(|t| t.iter().take(MAX_COMMUNITY_TAGS).collect())
+        .unwrap_or_default();
+    community_lookup(
+        200,
+        &json!({"place": {
+            "slug": app_slug,
+            "name": body["name"],
+            // GeoJSON: longitude first.
+            "lon": body["geo"]["coordinates"][0],
+            "lat": body["geo"]["coordinates"][1],
+            "elevation": body["elevation"]["value"],
+            "province": body["addressRegion"],
+            "country": body["addressCountry"],
+            "tags": tags,
+        }}),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -738,6 +861,106 @@ mod tests {
                 "{body}"
             );
         }
+    }
+
+    /// The Servers API's `GET /v1/weather/places/windsor-avenue-zw` for the
+    /// record behind [`windsor`].
+    fn servers_windsor() -> Value {
+        json!({
+            "@context": "https://schema.org", "@type": "Place",
+            "id": "p1", "slug": "windsor-avenue-00fc5a", "appSlug": "windsor-avenue-zw",
+            "osmRef": null, "name": "Windsor Avenue", "geoType": "city",
+            "addressCountry": "ZW", "addressRegion": "Harare",
+            "elevation": {"value": 1493.0, "unit": "m"},
+            "geo": {"type": "Point", "coordinates": [31.075910797793007, -17.810708454768136]},
+            "tags": ["city"], "poiType": null, "dataConfidence": 0.6,
+            "address": {"countryCode": "ZW"}, "parentId": null
+        })
+    }
+
+    #[test]
+    fn the_servers_api_and_the_bridge_give_the_same_location() {
+        let slug = "windsor-avenue-zw";
+        assert_eq!(
+            servers_place_lookup(slug, 200, &servers_windsor()),
+            community_lookup(200, &windsor())
+        );
+        // No height, province, country or tags: the same unknowns.
+        let mut bare = servers_windsor();
+        for field in ["elevation", "addressRegion", "addressCountry"] {
+            bare[field] = Value::Null;
+        }
+        bare["tags"] = json!([]);
+        let mut bridge = windsor();
+        bridge["place"]["elevation"] = Value::Null;
+        bridge["place"]["province"] = json!("");
+        bridge["place"]["country"] = Value::Null;
+        bridge["place"]["tags"] = json!([]);
+        assert_eq!(
+            servers_place_lookup(slug, 200, &bare),
+            community_lookup(200, &bridge)
+        );
+    }
+
+    #[test]
+    fn a_platform_slug_stays_not_found_and_tags_stay_at_ten() {
+        // The Servers API finds this record by its platform slug; the bridge does not.
+        assert_eq!(
+            servers_place_lookup("windsor-avenue-00fc5a", 200, &servers_windsor()),
+            CommunityLookup::NotFound
+        );
+        let mut unstamped = servers_windsor();
+        unstamped["appSlug"] = Value::Null;
+        assert_eq!(
+            servers_place_lookup("windsor-avenue-zw", 200, &unstamped),
+            CommunityLookup::NotFound
+        );
+        let mut many = servers_windsor();
+        many["tags"] = (0..20).map(|i| json!(format!("t{i}"))).collect();
+        let CommunityLookup::Found(l) = servers_place_lookup("windsor-avenue-zw", 200, &many)
+        else {
+            panic!("a place was expected");
+        };
+        assert_eq!(l.tags.len(), 10);
+    }
+
+    #[test]
+    fn a_servers_api_failure_is_never_not_found() {
+        let slug = "windsor-avenue-zw";
+        assert_eq!(
+            servers_place_lookup(slug, 404, &json!({"status": 404})),
+            CommunityLookup::NotFound
+        );
+        // 401: the key alone is not accepted on the route yet.
+        for status in [401, 403, 422, 429, 500, 503] {
+            assert_eq!(
+                servers_place_lookup(slug, status, &json!({"status": status})),
+                CommunityLookup::Unavailable,
+                "{status}"
+            );
+        }
+        let mut off_the_globe = servers_windsor();
+        off_the_globe["geo"]["coordinates"] = json!([31.0, 95.0]);
+        for body in [json!({}), Value::Null, off_the_globe] {
+            assert_eq!(
+                servers_place_lookup(slug, 200, &body),
+                CommunityLookup::Unavailable,
+                "{body}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_servers_api_is_off_unless_asked_for_by_name() {
+        for off in [None, Some(""), Some("bridge"), Some("server"), Some("1")] {
+            assert_eq!(PlacesBackend::from_var(off), PlacesBackend::Bridge);
+        }
+        for on in ["servers", " Servers "] {
+            assert_eq!(PlacesBackend::from_var(Some(on)), PlacesBackend::Servers);
+        }
+        // What is committed is what a merge deploys.
+        assert!(include_str!("../../../places/wrangler.jsonc")
+            .contains(r#""PLACES_BACKEND": "servers""#));
     }
 
     #[test]
@@ -910,5 +1133,31 @@ mod tests {
         );
         assert_eq!(l.country.as_deref(), Some("ZW"));
         assert_eq!(l.source, "places");
+    }
+
+    #[test]
+    fn servers_search_reads_kweli_places_and_osm_candidates_in_order() {
+        let body = serde_json::json!({"query": "mbare", "count": 4, "results": [
+            {"source": "kweli", "place": {"_id": "p1", "name": "Mbare Musika",
+                "slug": "mbare-musika",
+                "geo": {"type": "Point", "coordinates": [31.03, -17.86]},
+                "address": {"city": "Harare", "country": "zw"}}},
+            {"source": "osm", "candidate": {"sourceId": "node/42", "name": "Mbare Flats",
+                "lat": -17.85, "lon": 31.04, "country": "zw",
+                "tags": {"addr:city": "Harare"}}},
+            {"source": "kweli", "place": {"name": "No point"}},
+            {"source": "osm", "candidate": {"name": "Off the globe", "lat": 120.0, "lon": 0.0}}
+        ]});
+        let found = LocationDoc::from_servers_search(&body);
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0].slug, "mbare-musika");
+        assert_eq!(found[0].source, "places");
+        assert_eq!(found[0].province, "Harare");
+        assert_eq!(found[0].country.as_deref(), Some("ZW"));
+        assert!(found[1].slug.starts_with("mbare-flats--"));
+        assert!(parse_spot_slug(&found[1].slug).is_some());
+        assert_eq!(found[1].source, "geocoded");
+        assert_eq!(found[1].country.as_deref(), Some("ZW"));
+        assert!(LocationDoc::from_servers_search(&serde_json::json!({})).is_empty());
     }
 }

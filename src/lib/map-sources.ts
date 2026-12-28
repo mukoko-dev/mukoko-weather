@@ -25,7 +25,7 @@ import { smoothTileUrl } from "./smooth-tile";
  * ------------------------------------------------------------------------ */
 
 export type MapProviderId =
-  | "maptiler"
+  | "nyuchi-maps"
   | "osm"
   | "tomorrow"
   | "nasa-gibs"
@@ -63,12 +63,12 @@ export interface MapProvider {
 }
 
 export const MAP_PROVIDERS: Readonly<Record<MapProviderId, MapProvider>> = {
-  maptiler: {
-    id: "maptiler",
-    label: "© MapTiler",
-    href: "https://www.maptiler.com/copyright/",
-    licence: "MapTiler Cloud terms (Free plan: non-commercial)",
-    commercialUse: "paid-plan",
+  "nyuchi-maps": {
+    id: "nyuchi-maps",
+    label: "Nyuchi Maps",
+    href: "https://maps.nyuchi.com",
+    licence: "Our own service; tiles are an ODbL Produced Work (see osm)",
+    commercialUse: "allowed",
   },
   osm: {
     id: "osm",
@@ -171,7 +171,10 @@ export const MAP_PROVIDERS: Readonly<Record<MapProviderId, MapProvider>> = {
 };
 
 /** The base map's credits, shown on every map whatever the overlay. */
-export const BASE_MAP_PROVIDERS: readonly MapProviderId[] = ["maptiler", "osm"];
+export const BASE_MAP_PROVIDERS: readonly MapProviderId[] = [
+  "nyuchi-maps",
+  "osm",
+];
 
 /* ------------------------------------------------------------------------ *
  * Model forecast layers
@@ -302,13 +305,13 @@ export function attributionHtml(providers: readonly MapProvider[]): string {
 }
 
 /**
- * Drops the `attribution` every source of a style JSON carries. MapTiler's
- * styles credit "MapTiler" and "OpenStreetMap contributors" on their own vector
- * source, and MapLibre's control renders those next to our custom attribution;
- * the strings differ slightly, so MapLibre cannot de-duplicate them and each
- * credit appeared twice. The base-map credits come from MAP_PROVIDERS only
- * (BASE_MAP_PROVIDERS), so the style's own copies are removed. Pass as
- * `transformStyle` on the Map constructor and on `setStyle`.
+ * Empties the `attribution` of every source of a style JSON that has one or can
+ * get one: Nyuchi Maps puts its credits in the TileJSON the source's `url`
+ * names, and MapLibre's control would render those next to our custom
+ * attribution, as a slightly different string it cannot de-duplicate. The
+ * base-map credits come from MAP_PROVIDERS only (BASE_MAP_PROVIDERS). Empty
+ * rather than absent: MapLibre falls back to the TileJSON's when it is absent.
+ * Pass as `transformStyle` on the Map constructor and on `setStyle`.
  */
 export function withoutStyleAttributions<
   S extends { sources?: Record<string, unknown> },
@@ -316,10 +319,12 @@ export function withoutStyleAttributions<
   if (!style.sources) return style;
   const sources: Record<string, unknown> = {};
   for (const [id, source] of Object.entries(style.sources)) {
-    if (source && typeof source === "object" && "attribution" in source) {
-      const rest = { ...(source as Record<string, unknown>) };
-      delete rest.attribution;
-      sources[id] = rest;
+    if (
+      source &&
+      typeof source === "object" &&
+      ("attribution" in source || "url" in source)
+    ) {
+      sources[id] = { ...source, attribution: "" };
     } else {
       sources[id] = source;
     }

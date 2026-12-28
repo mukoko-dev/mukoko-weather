@@ -5,6 +5,7 @@ import {
   sunArcPoint,
   sunArcSegmentPath,
 } from "./geometry";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface SunArcProps {
   /** Position of the sun between sunrise (0) and sunset (100). null = night. */
@@ -26,6 +27,7 @@ const H = 80;
  * phone-width tile), while the Bundu floor is 14px as drawn (stage 2 of #479).
  */
 export function SunArc({ arcPct, sunrise, sunset }: SunArcProps) {
+  const tr = useTranslate();
   const isNight = arcPct == null;
   const t = isNight ? 1 : clampPct(arcPct) / 100;
   const marker = isNight ? { x: W, y: H + 8 } : sunArcPoint(W, H, t);
@@ -34,12 +36,12 @@ export function SunArc({ arcPct, sunrise, sunset }: SunArcProps) {
     : `${Math.round(clampPct(arcPct))}% of daylight travelled`;
 
   return (
-    <div className="flex w-full flex-col gap-[var(--gap-floor)]">
+    <div className="flex w-full max-w-[var(--size-insight-dial-max)] flex-col gap-[var(--gap-floor)]">
       <svg
         viewBox={`-6 0 ${W + 12} ${H + 16}`}
         className="h-auto w-full"
         role="img"
-        aria-label={`Sun: sunrise ${sunrise}, sunset ${sunset}, ${status}`}
+        aria-label={tr(`Sun: sunrise ${sunrise}, sunset ${sunset}, ${status}`)}
       >
         <line
           x1={0}
@@ -80,8 +82,8 @@ export function SunArc({ arcPct, sunrise, sunset }: SunArcProps) {
         className="flex justify-between text-sm text-text-tertiary tabular-nums"
         aria-hidden="true"
       >
-        <span>{sunrise}</span>
-        <span>{sunset}</span>
+        <span>{tr(sunrise)}</span>
+        <span>{tr(sunset)}</span>
       </p>
     </div>
   );

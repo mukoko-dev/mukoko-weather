@@ -129,6 +129,12 @@
       "phase": "3"
     },
     {
+      "pattern": "/api/profile/picks",
+      "next_file": "src/app/api/profile/picks/route.ts",
+      "status": "not_migrated",
+      "phase": "3"
+    },
+    {
       "pattern": "/api/profile/preferences",
       "next_file": "src/app/api/profile/preferences/route.ts",
       "status": "not_migrated",
@@ -193,6 +199,12 @@
       "next_file": "src/app/embed/widget/page.tsx",
       "status": "not_migrated",
       "phase": "2"
+    },
+    {
+      "pattern": "/embed/widget.js",
+      "next_file": "src/app/embed/widget.js/route.ts",
+      "status": "not_migrated",
+      "phase": "3"
     },
     {
       "pattern": "/explore",
@@ -280,6 +292,12 @@
       "next_file": "src/app/robots.ts",
       "status": "not_migrated",
       "phase": "4"
+    },
+    {
+      "pattern": "/settings",
+      "next_file": "src/app/settings/page.tsx",
+      "status": "not_migrated",
+      "phase": "3"
     },
     {
       "pattern": "/shamwari",

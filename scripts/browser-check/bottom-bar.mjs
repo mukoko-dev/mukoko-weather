@@ -58,7 +58,7 @@ const measure = (page) =>
     const lane = nav.querySelector('[data-slot="mzizi-bottom-nav-lane"]');
     const navBox = nav.getBoundingClientRect();
     const home = nav.querySelector('a[aria-label="My Location"]');
-    const account = nav.querySelector('[data-slot="account-menu"] summary');
+    const account = nav.querySelector('a[aria-label="Profile"]');
     const homeBox = home?.getBoundingClientRect();
     const accountBox = account?.getBoundingClientRect();
     const items = pinned.map((a) => {
@@ -129,14 +129,14 @@ run(async () => {
         `lane ${m.lane.toFixed(1)}px`,
       );
       note(
-        `${tag}: My Location follows Map, the account trigger ends the bar, no Locations link in it`,
+        `${tag}: My Location follows Map, the profile link ends the bar, no Locations link in it`,
         m.homeLeft !== null &&
           m.homeLeft >= map.right &&
           m.accountRight !== null &&
           m.nav.right - m.accountRight >= 0 &&
           m.nav.right - m.accountRight < 24 &&
           !m.hasLocationsLink,
-        `Map right ${map.right.toFixed(1)}, My Location left ${m.homeLeft?.toFixed(1)}, account right ${m.accountRight?.toFixed(1)} of bar ${m.nav.right.toFixed(1)}`,
+        `Map right ${map.right.toFixed(1)}, My Location left ${m.homeLeft?.toFixed(1)}, profile right ${m.accountRight?.toFixed(1)} of bar ${m.nav.right.toFixed(1)}`,
       );
       const v = await probeVertical(page);
       note(

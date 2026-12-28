@@ -48,8 +48,7 @@ export const CSP_DIRECTIVES: Record<string, string[]> = {
     "'self'",
     "data:",
     "blob:",
-    "https://api.maptiler.com",
-    "https://*.maptiler.com",
+    "https://maps.nyuchi.com",
     "https://gibs.earthdata.nasa.gov",
     // Weather overlay tiles from the Rust tiles Worker (src/lib/map-layers.ts).
     "https://weather-tiles.mukoko.com",
@@ -61,8 +60,7 @@ export const CSP_DIRECTIVES: Record<string, string[]> = {
   ],
   "connect-src": [
     "'self'",
-    "https://api.maptiler.com",
-    "https://*.maptiler.com",
+    "https://maps.nyuchi.com",
     "https://api.open-meteo.com",
     // The Rust weather Worker (NEXT_PUBLIC_WEATHER_API_URL, src/lib/weather-api.ts).
     "https://weather-api.mukoko.com",

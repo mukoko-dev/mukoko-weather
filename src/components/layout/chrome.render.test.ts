@@ -1,12 +1,9 @@
 /**
  * The real site chrome, server-rendered (react-dom/server, no fake window or
- * navigator, no react-dom/client), for a matrix of routes: how many Quick
- * actions groups, bells and notifications centres a visitor's HTML actually
- * holds. The group is drawn by whatever draws the site header, and by the map
- * page itself where there is no header; this counts what is rendered rather
- * than asking a path predicate who should have rendered it, so two owners
- * disagreeing about a route (the not-found page of an unknown place's map had
- * a header AND a dock) show up as a count of two.
+ * navigator, no react-dom/client), for a matrix of routes: that each page has
+ * search, share and profile exactly once, in that order, whoever draws them
+ * (Mzizi's header, or the map page itself where there is no header), and one
+ * notifications centre at most.
  *
  * Each route is rendered inside the real AppChrome, with the real page
  * component where one can render here (the map, its loader, the not-found
@@ -19,6 +16,7 @@ import { renderToPipeableStream } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
+const alerts = vi.hoisted(() => ({ count: 0 }));
 const centre = vi.hoisted(() => ({ mounts: 0 }));
 /** What the store reports instead of its own, so a test can force it open. */
 const forced = vi.hoisted(() => ({ state: {} as Record<string, unknown> }));
@@ -30,6 +28,10 @@ vi.mock("next/navigation", () => ({
     replace: () => undefined,
     prefetch: () => undefined,
   }),
+}));
+vi.mock("@/lib/use-alerts", async (original) => ({
+  ...(await original<typeof import("@/lib/use-alerts")>()),
+  useAlertBadge: () => alerts.count,
 }));
 // AuthKit's client needs the Next runtime; a signed-out visitor stands in.
 vi.mock("@workos-inc/authkit-nextjs/components", () => ({
@@ -84,13 +86,19 @@ function html(node: ReactNode): Promise<string> {
 }
 
 const count = (out: string, needle: RegExp) => (out.match(needle) ?? []).length;
-/** Quick actions groups: the toolbar role and its name, counted apart so a half-removed group shows up. */
-const toolbars = (out: string) => count(out, /role="toolbar"/g);
-const named = (out: string) => count(out, /aria-label="Quick actions"/g);
-const bells = (out: string) => count(out, /data-notifications-trigger/g);
 const centres = (out: string) => count(out, /data-centre-stub/g);
-const slots = (out: string) => count(out, /data-quick-actions-slot/g);
 const headers = (out: string) => count(out, /<header[\s>]/g);
+/** The names in the icon group: Mzizi's header's, or the map's own toolbar. */
+const icons = (out: string) => {
+  const groups = out.match(
+    /<div[^>]*(?:data-slot="mzizi-header-icons"|role="toolbar")[\s\S]*?<\/(?:header|a><\/div)>/g,
+  );
+  return (groups ?? []).flatMap((group) =>
+    [...group.matchAll(/<(?:a|button)\b[^>]*aria-label="([^"]*)"/g)].map(
+      (m) => m[1],
+    ),
+  );
+};
 
 const place = {
   slug: "harare",
@@ -113,7 +121,7 @@ interface Route {
   name: string;
   pathname: string;
   children: () => ReactNode;
-  /** Quick actions groups in the HTML. */
+  /** Icon groups in the HTML. */
   groups: 0 | 1;
   /** Whether the page has a site header at all. */
   header: boolean;
@@ -270,38 +278,53 @@ const render = (route: Route) => {
 
 beforeEach(() => {
   centre.mounts = 0;
+  alerts.count = 0;
   forced.state = {};
 });
 
-describe("the real chrome: how many Quick actions groups each route holds", () => {
+describe("the real chrome: search, share and profile, once on each page", () => {
   it.each(ROUTES)("$name: $groups group(s)", async (route) => {
     const out = await render(route);
-    expect(toolbars(out), "toolbars").toBe(route.groups);
-    expect(named(out), "named Quick actions").toBe(route.groups);
-    expect(bells(out), "bells").toBe(route.groups);
-    expect(count(out, /aria-label="Share /g), "Share").toBe(route.groups);
-    expect(count(out, /aria-label="All locations"/g), "Locations").toBe(
-      route.groups,
+    expect(icons(out)).toEqual(
+      route.groups ? ["Search places", "Share this page", "Profile"] : [],
     );
     expect(headers(out) > 0, "has a site header").toBe(route.header);
-    // The header leaves a slot for the group exactly when it draws one.
-    if (route.header) expect(slots(out), "slot").toBe(route.groups);
-  });
-
-  it("never holds more than one group, on any route", async () => {
-    for (const route of ROUTES) {
-      expect(toolbars(await render(route)), route.name).toBeLessThanOrEqual(1);
-    }
+    // The sidebar's button goes with the header's icons.
+    expect(count(out, /data-slot="sidebar-trigger"/g)).toBe(
+      route.header ? route.groups : 0,
+    );
   });
 });
 
 describe("the real chrome: how many notifications centres open with the store forced open", () => {
-  it.each(ROUTES)("$name: $groups centre(s)", async (route) => {
+  it.each(ROUTES)("$name", async (route) => {
     forced.state = { notificationsOpen: true };
     const out = await render(route);
-    // The centre mounts behind the one bell, and only there.
-    expect(centres(out), "centres in the HTML").toBe(route.groups);
-    expect(centre.mounts, "mounts").toBe(route.groups);
-    expect(out).toContain(route.groups ? 'aria-expanded="true"' : "<");
+    // Mounted beside the site header, which has the one row that opens it.
+    expect(centres(out), "centres in the HTML").toBe(route.header ? 1 : 0);
+    expect(centre.mounts, "mounts").toBe(route.header ? 1 : 0);
+  });
+});
+
+describe("the header's links", () => {
+  it("has the map of the place on screen, the places and Explore, and marks where you are", async () => {
+    nav.pathname = "/harare";
+    let out = await html(createElement(AppChrome, null, "x"));
+    const bar = out.match(
+      /<nav aria-label="Main navigation"[\s\S]*?<\/nav>/,
+    )?.[0];
+    expect(bar).toMatch(
+      /href="\/harare\/map"[\s\S]*href="\/locations"[\s\S]*href="\/explore"/,
+    );
+    nav.pathname = "/locations";
+    out = await html(createElement(AppChrome, null, "x"));
+    expect(out).toMatch(/<a href="\/locations" aria-current="page"/);
+  });
+
+  it("the profile button carries the number of alerts in its name", async () => {
+    alerts.count = 2;
+    nav.pathname = "/harare";
+    const out = await html(createElement(AppChrome, null, "x"));
+    expect(out).toContain('aria-label="Profile, 2 unread"');
   });
 });

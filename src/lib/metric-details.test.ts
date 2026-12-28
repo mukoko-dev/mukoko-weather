@@ -189,7 +189,7 @@ describe("tiles open the detail modal", () => {
     expect(summary).toContain("<CardHitArea");
     expect(hitArea).toContain('aria-haspopup="dialog"');
     expect(summary).toContain("${METRIC_TITLES[metric]} details");
-    expect(summary).toContain("aria-label={label}");
+    expect(summary).toContain("aria-label={tr(label)}");
     expect(summary).not.toMatch(/absolute[^"']*\binset-y-0\b/);
   });
 

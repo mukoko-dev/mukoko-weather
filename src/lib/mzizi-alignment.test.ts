@@ -63,23 +63,13 @@ const ALLOWED_EXCEPTIONS: Record<string, { count: number; reason: string }> = {
     reason:
       "FAQ question row inside a heading (the static twin of AccordionTrigger, which is a Radix trigger, not a button control)",
   },
-  "src/components/layout/PhoneMenu.tsx": {
-    count: 3,
-    reason:
-      "phone menu slot rows (My Weather, Use my location, Notifications; ACCOUNT_MENU_ROW_CLASS) — menu rows inside the Mzizi account menu, not buttons",
-  },
   "src/app/locations/LocationsMenu.tsx": {
-    count: 2,
+    count: 1,
     reason: "dropdown menu item rows (itemClass)",
   },
   "src/components/weather/DraggableSection.tsx": {
     count: 1,
     reason: "reorder drag handle — round grip, only shown while reordering",
-  },
-  "src/components/weather/HeroDataCard.tsx": {
-    count: 1,
-    reason:
-      "the data card's last row: a full-width, 45px row (Add your activities, then an arrow) inside the card, like a list row, not a pill",
   },
   "src/components/weather/CommunityLane.tsx": {
     count: 1,
@@ -89,20 +79,6 @@ const ALLOWED_EXCEPTIONS: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: "round dismiss (×) icon control",
   },
-  "src/components/profile/GroupedRow.tsx": {
-    count: 1,
-    reason:
-      "settings-list row (.guineafowl-row) used by Preferences and the profile navigation — list row, not a pill",
-  },
-  "src/components/profile/ProfileAppearance.tsx": {
-    count: 1,
-    reason:
-      "Light/Dark/System preview cards (role=radio) — radio cards, not pills",
-  },
-  "src/components/profile/ProfileIdentity.tsx": {
-    count: 1,
-    reason: "round edit (pencil) icon control beside the profile name",
-  },
   "src/components/weather/LocationWeatherCard.tsx": {
     count: 2,
     reason:
@@ -111,20 +87,6 @@ const ALLOWED_EXCEPTIONS: Record<string, { count: number; reason: string }> = {
   "src/components/weather/AISummaryChat.tsx": {
     count: 1,
     reason: "full-width disclosure header row of the chat card",
-  },
-  "src/components/weather/MyWeatherModal.tsx": {
-    count: 4,
-    reason:
-      "selectable list rows and tiles: location rows, activity tiles (the theme and forecast-model radios are SelectRow)",
-  },
-  "src/components/weather/SelectRow.tsx": {
-    count: 1,
-    reason: "the one selectable radio row (.bushbuck) shared by MyWeatherModal",
-  },
-  "src/components/weather/ToggleRow.tsx": {
-    count: 1,
-    reason:
-      "the one on/off switch row (.bushbuck, role=switch) shared by the notification settings — a settings-list row, not a pill",
   },
   "src/components/weather/reports/WeatherReportModal.tsx": {
     count: 2,
@@ -349,87 +311,45 @@ describe("Mzizi alignment guard — every button", () => {
     }
   });
 
-  it("the Quick actions group's buttons are Mzizi controls: Share and Notifications are .bee, and the hero holds no button of its own", () => {
-    // The hero itself holds no button: the group is the layout's, one mount
-    // for every page. Share is ShareControl's one button, Notifications is
-    // NotificationsButton's, and Locations is LocationsLink's link.
+  it("the Quick actions group's buttons are Mzizi controls: Share is .bee, and the hero holds no button of its own", () => {
+    // Mzizi's header holds the buttons; the map, which has no header, holds the
+    // same three as the group.
     expect(
       FOUND.filter((f) => f.file.endsWith("CurrentConditions.tsx")),
     ).toHaveLength(0);
-    for (const file of ["ShareControl.tsx", "NotificationsButton.tsx"]) {
-      const found = FOUND.filter((f) => f.file.endsWith(file));
-      expect(found, file).toHaveLength(1);
-      expect(classTokens(found[0].tag), file).toContain("bee");
-    }
+    const found = FOUND.filter((f) => f.file.endsWith("ShareControl.tsx"));
+    expect(found).toHaveLength(1);
+    expect(classTokens(found[0].tag)).toContain("bee");
   });
 });
 
-describe("Mzizi alignment guard — menus", () => {
-  // The site has ONE phone menu and it is the Mzizi registry's
-  // `app-account-menu`, vendored in src/components/ui/. Owner rule: "We have a
-  // standard way that we have menus, Mzizi has a standard."
+describe("Mzizi alignment guard — the shell", () => {
+  // One header, one sidebar and one profile link, all Mzizi's, as in every
+  // Mukoko app. The phone's account menu is gone: the profile page has it all.
   const read = (rel: string) => readFileSync(resolve(ROOT, rel), "utf-8");
-  const sources = walk(resolve(ROOT, "src")).filter(
-    (f) => !f.endsWith(".test.tsx"),
-  );
 
-  it("no custom phone menu is left (MobileMoreMenu and its id are gone)", () => {
-    const offenders = sources
-      .filter((f) =>
-        /MobileMoreMenu|mobile-more-menu/.test(readFileSync(f, "utf-8")),
-      )
-      .map((f) => relative(ROOT, f));
-    expect(offenders).toEqual([]);
-    expect(() =>
-      statSync(resolve(ROOT, "src/components/layout/MobileMoreMenu.tsx")),
-    ).toThrow();
+  it("the header and the sidebar are Mzizi's own parts, each used once", () => {
+    const uses = (tag: string) =>
+      walk(resolve(ROOT, "src"))
+        .filter((f) => new RegExp(`<${tag}\\b`).test(readFileSync(f, "utf-8")))
+        .map((f) => relative(ROOT, f))
+        .filter((f) => !f.startsWith("src/components/ui/"));
+    expect(uses("MziziHeader")).toEqual(["src/components/layout/Header.tsx"]);
+    expect(uses("MziziSidebar")).toEqual([
+      "src/components/layout/SiteSidebar.tsx",
+    ]);
   });
 
-  it("PhoneMenu is a thin wrapper around the vendored Mzizi AccountMenu", () => {
-    const phone = read("src/components/layout/PhoneMenu.tsx");
-    expect(phone).toContain('from "@/components/ui/app-account-menu"');
-    expect(phone).toContain("<AccountMenu");
-    // The disclosure, outside-click, Escape and focus return belong to the
-    // registry component; the wrapper owns none of them.
-    expect(phone).not.toMatch(
-      /addEventListener|menuOpen|setMenuOpen|<details|<summary/,
-    );
-  });
-
-  it("the phone menu is reached only through PhoneMenu, and only from the bottom bar", () => {
-    // The account menu is the bar's last slot, at the far right (owner,
-    // 2026-11-11), and neither the header nor the hero
-    // mounts it any more. Locations is the Quick actions group's third
-    // control, the group's one mount.
-    const bar = read("src/components/layout/MobileNav.tsx");
-    expect(bar).toContain("<PhoneMenu");
-    expect(bar).not.toMatch(/menuOpen|setMenuOpen|mobile-.*-menu/);
-    for (const file of [
-      "src/components/layout/Header.tsx",
-      "src/components/weather/CurrentConditions.tsx",
-      "src/components/layout/QuickActions.tsx",
+  it("no phone menu is left, and the bar ends with the profile", () => {
+    for (const gone of [
+      "src/components/layout/PhoneMenu.tsx",
+      "src/components/layout/MobileMoreMenu.tsx",
+      "src/components/ui/app-account-menu.tsx",
     ]) {
-      const src = read(file);
-      expect(src, file).not.toContain("PhoneMenu");
-      expect(src, file).not.toContain("<AccountMenu");
+      expect(() => statSync(resolve(ROOT, gone)), gone).toThrow();
     }
-    expect(read("src/components/layout/QuickActions.tsx")).toContain(
-      "<LocationsLink",
+    expect(read("src/components/layout/MobileNav.tsx")).toContain(
+      "<ProfileSlot",
     );
-    const homes = sources.filter((f) =>
-      /<(PhoneMenu|AccountMenu)\b/.test(readFileSync(f, "utf-8")),
-    );
-    expect(homes.map((f) => relative(ROOT, f)).sort()).toEqual(
-      [
-        "src/components/layout/MobileNav.tsx",
-        "src/components/layout/PhoneMenu.tsx",
-      ].sort(),
-    );
-  });
-
-  it("the vendored component names its registry source and lists its deviations", () => {
-    const menu = read("src/components/ui/app-account-menu.tsx");
-    expect(menu).toContain("https://api.mzizi.dev/v1/ui/app-account-menu");
-    expect(menu).toMatch(/Local changes from upstream/);
   });
 });

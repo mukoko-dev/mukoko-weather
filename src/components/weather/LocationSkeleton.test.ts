@@ -181,21 +181,13 @@ describe("LocationSkeleton — the hero's top row matches the loaded hero", () =
     );
   });
 
-  it("registers itself as the sky hero (without a place), so the group is already clear over it and keeps its look when the hero arrives", () => {
+  it("registers itself as the sky hero without a place, so Share waits for the real one", () => {
     expect(heroSrc).toContain('"use client"');
-    expect(heroSrc).toContain("useRegisterSkyHero(contentRef, null)");
-    expect(heroSrc).toContain("ref={contentRef}");
-    expect(heroSrc).toContain("useRef<HTMLParagraphElement>(null)");
+    expect(heroSrc).toContain("useRegisterSkyHero(null)");
     expect(heroSrc).toContain("data-sky-hero");
   });
 
-  it("keeps the phone-only top row the live hero's height (a disc where the mark is), and the breadcrumb's row under the card", () => {
-    expect(heroSrc).toContain(
-      "flex min-h-[var(--touch-target-min)] items-center justify-between gap-3 pt-1 sm:hidden",
-    );
-    // The breadcrumb no longer sits in the top row, so nothing reserves room
-    // for the group there.
-    expect(heroSrc).not.toContain("pr-[var(--hadeda-reserve)]");
+  it("keeps the breadcrumb's row under the card", () => {
     expect(html.indexOf('data-skeleton="hero-card"')).toBeLessThan(
       html.indexOf('data-skeleton="hero-breadcrumb"'),
     );
@@ -270,7 +262,6 @@ describe("LocationSkeleton — tokens only", () => {
       "--text-h5",
       "--text-body-lg",
       "pt-4 pb-[26px]",
-      "min-h-[var(--touch-target-min)]",
     ]) {
       expect(heroSrc).toContain(cls);
     }

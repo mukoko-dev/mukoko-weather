@@ -71,7 +71,7 @@ describe("analytics", () => {
       globalThis.window = {};
 
       expect(() => {
-        trackEvent("modal_opened", { modal: "my-weather" });
+        trackEvent("modal_opened", { modal: "activities" });
       }).not.toThrow();
     });
 
@@ -111,6 +111,7 @@ describe("analytics", () => {
         location_removed: { slug: "mutare" },
         activity_toggled: { activityId: "farming-maize", enabled: true },
         theme_changed: { theme: "system" },
+        language_changed: { language: "zh" },
         ai_summary_loaded: { location: "harare" },
         ai_chat_sent: { source: "shamwari", location: "harare" },
         explore_search: { query: "safari", resultCount: 3 },

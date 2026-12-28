@@ -722,10 +722,40 @@ pub fn open_meteo_meta(payload: &Value) -> Value {
     })
 }
 
+/// NASA POWER rain, in mm a day, from which the day is not taken on its word.
+///
+/// POWER answered 21 to 417 mm a day for two weeks in Singapore where ERA5 had
+/// 1 to 33 mm. A stored day is insert-only, so a wrong one would stay.
+pub const NASA_SUSPECT_RAIN_MM: f64 = 100.0;
+
+/// Drop the NASA POWER days whose rain is suspect, and the day on either side
+/// of each: in a bad stretch the smaller values between the peaks are wrong too.
+///
+/// A dropped day is not lost. It stays missing, so the next provider in the
+/// chain is asked for it, and nothing is stored when none has it. A real storm
+/// is therefore still recorded, from ERA5.
+pub fn drop_suspect_rain(days: Vec<Day>) -> Vec<Day> {
+    let date = |d: &Day| d.get("date").and_then(Value::as_str).and_then(parse_date);
+    let suspect: BTreeSet<NaiveDate> = days
+        .iter()
+        .filter(|d| {
+            d.get("precipitation_sum")
+                .and_then(Value::as_f64)
+                .is_some_and(|mm| mm >= NASA_SUSPECT_RAIN_MM)
+        })
+        .filter_map(date)
+        .flat_map(|d| [d.pred_opt(), Some(d), d.succ_opt()])
+        .flatten()
+        .collect();
+    days.into_iter()
+        .filter(|d| date(d).is_none_or(|x| !suspect.contains(&x)))
+        .collect()
+}
+
 /// Parse a provider's raw payload into canonical days.
 pub fn parse_provider(id: &str, payload: &Value) -> Vec<Day> {
     match id {
-        SOURCE_NASA_POWER => parse_nasa_power(payload, None),
+        SOURCE_NASA_POWER => drop_suspect_rain(parse_nasa_power(payload, None)),
         SOURCE_OPEN_METEO_ARCHIVE => parse_open_meteo_daily(payload),
         _ => Vec::new(),
     }
@@ -943,6 +973,97 @@ pub fn chunks_for(provider: &ProviderSpec, remaining: &BTreeSet<String>) -> Vec<
         .into_iter()
         .filter(|(s, e)| remaining.iter().any(|d| d >= s && d <= e))
         .collect()
+}
+
+// --- stored days from the Servers API -----------------------------------------
+
+/// Which source the days MongoDB holds are read from (`HISTORY_BACKEND`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistoryBackend {
+    /// The MongoDB bridge.
+    Bridge,
+    /// The Nyuchi Servers API, with the bridge asked only when it does not
+    /// answer.
+    Servers,
+}
+
+impl HistoryBackend {
+    /// Only `servers` turns the Servers API on. Unset or anything else is the
+    /// bridge, so a typo changes nothing.
+    pub fn from_var(value: Option<&str>) -> HistoryBackend {
+        match value.map(str::trim) {
+            Some(v) if v.eq_ignore_ascii_case("servers") => HistoryBackend::Servers,
+            _ => HistoryBackend::Bridge,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            HistoryBackend::Bridge => "bridge",
+            HistoryBackend::Servers => "servers",
+        }
+    }
+}
+
+/// A place's days can sit under its platform slug too: the settlement of that
+/// name this near its point (the bridge's `ALIAS_RADIUS_KM`).
+const ALIAS_RADIUS_KM: u32 = 25;
+/// The bridge's `ALIAS_MAX`: with the place's own key, the three keys one read
+/// may carry.
+const ALIAS_MAX: usize = 2;
+
+/// Whether the Servers API may be asked for this key. It refuses a spot's
+/// `geo:<geohash7>` key (about 150 m, a position), so those days stay with the
+/// bridge.
+pub fn servers_reads_key(key: &str) -> bool {
+    !key.starts_with("geo:")
+}
+
+/// `GET /v1/weather/places?near=`: the cities, towns and villages around a
+/// place, whose platform slugs [`platform_aliases`] picks from.
+pub fn servers_alias_path(lat: f64, lon: f64) -> String {
+    format!("/v1/weather/places?near={lat:.4},{lon:.4}&radiusKm={ALIAS_RADIUS_KM}&limit=100")
+}
+
+/// The platform slugs of the place `slug` in the answer to
+/// [`servers_alias_path`]: its own name, or its name without the country suffix
+/// (`nairobi-ke`), then a dash and six hex digits. The bridge's `isAliasOf`.
+/// `None` when the answer is not a list of places.
+pub fn platform_aliases(slug: &str, body: &Value) -> Option<Vec<String>> {
+    let stripped = slug.rsplit_once('-').and_then(|(name, cc)| {
+        let country = cc.len() == 2 && cc.bytes().all(|b| b.is_ascii_lowercase());
+        (country && !name.is_empty()).then_some(name)
+    });
+    let is_alias = |candidate: &str| {
+        candidate.rsplit_once('-').is_some_and(|(name, hex)| {
+            hex.len() == 6
+                && hex
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                && (name == slug || Some(name) == stripped)
+        })
+    };
+    let mut aliases: Vec<String> = body["items"]
+        .as_array()?
+        .iter()
+        .filter_map(|p| p["slug"].as_str())
+        .filter(|s| is_alias(s))
+        .map(str::to_owned)
+        .collect();
+    aliases.sort();
+    aliases.dedup();
+    aliases.truncate(ALIAS_MAX);
+    Some(aliases)
+}
+
+/// The stored days in the answer to `GET /v1/weather/history`, in the bridge's
+/// own shape. `None` when it is not that answer: what we hold is then UNKNOWN,
+/// never empty.
+pub fn servers_days(status: u16, body: &Value) -> Option<Vec<Value>> {
+    if status != 200 {
+        return None;
+    }
+    body["days"].as_array().cloned()
 }
 
 /// How reading one store went. A store that does not apply to a request (D1
@@ -1195,6 +1316,55 @@ mod tests {
         assert_eq!(days[2]["wind_direction_10m_dominant"], json!(360.0));
         assert!(days[3].get("wind_direction_10m_dominant").is_none());
         assert!(days[0].get("sunrise").is_none());
+    }
+
+    #[test]
+    fn nasa_power_days_with_suspect_rain_are_left_to_the_next_provider() {
+        // What POWER answered for Sembawang, Singapore, with ordinary days around it.
+        let rain = json!({
+            "20260917": 4.2, "20260918": 12.0,
+            "20260920": 133.24, "20260921": 21.63, "20260922": 70.15, "20260923": 138.95,
+            "20260924": 143.96, "20260925": 212.42, "20260926": 305.48, "20260927": 377.67,
+            "20260928": 229.7, "20260929": 273.68, "20260930": 417.42, "20261001": 191.29,
+            "20261002": 272.33, "20261003": 242.5, "20261004": 310.53,
+            "20261005": 1.84, "20261006": 0.17,
+        });
+        let same = |v: f64| -> Value {
+            rain.as_object()
+                .unwrap()
+                .keys()
+                .map(|k| (k.clone(), json!(v)))
+                .collect::<serde_json::Map<_, _>>()
+                .into()
+        };
+        let payload = json!({"properties": {"parameter": {
+            "T2M_MAX": same(31.0), "T2M_MIN": same(26.0), "PRECTOTCORR": rain,
+        }}});
+        let kept = |days: Vec<Day>| -> Vec<String> {
+            days.iter()
+                .filter_map(|d| d["date"].as_str().map(str::to_owned))
+                .collect()
+        };
+        // The 15 bad days go, and Oct 5 with them, as the neighbour of one.
+        assert_eq!(
+            kept(parse_provider(SOURCE_NASA_POWER, &payload)),
+            ["2026-09-17", "2026-09-18", "2026-10-06"]
+        );
+
+        // Heavy but believable rain is kept, and so is a day without a figure.
+        let days = json!([
+            {"date": "2026-11-08", "precipitation_sum": 99.99},
+            {"date": "2026-11-09"},
+        ]);
+        let days: Vec<Day> = serde_json::from_value(days).unwrap();
+        assert_eq!(drop_suspect_rain(days.clone()), days);
+
+        // ERA5 is the check on POWER, so its own figures are never dropped.
+        let era5 = json!({"daily": {
+            "time": ["2026-09-20"], "temperature_2m_max": [31.0],
+            "temperature_2m_min": [26.0], "precipitation_sum": [180.0],
+        }});
+        assert_eq!(parse_provider(SOURCE_OPEN_METEO_ARCHIVE, &era5).len(), 1);
     }
 
     #[test]
@@ -1670,6 +1840,84 @@ mod tests {
                 .get("saving")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn only_the_word_servers_reads_history_from_the_servers_api() {
+        for off in [None, Some(""), Some("bridge"), Some("server"), Some("1")] {
+            assert_eq!(HistoryBackend::from_var(off), HistoryBackend::Bridge);
+        }
+        assert_eq!(
+            HistoryBackend::from_var(Some(" Servers ")),
+            HistoryBackend::Servers
+        );
+        // What is committed is what a merge deploys: on.
+        assert!(include_str!("../../../places/wrangler.jsonc")
+            .contains(r#""HISTORY_BACKEND": "servers""#));
+    }
+
+    #[test]
+    fn a_spots_exact_cell_is_never_sent_to_the_servers_api() {
+        assert!(!servers_reads_key("geo:ksy4dd1"));
+        assert!(servers_reads_key("harare"));
+        assert!(servers_reads_key("cell:-17.85_31.05"));
+    }
+
+    #[test]
+    fn a_places_platform_slugs_are_its_own_name_and_six_hex_digits() {
+        let near = |slugs: &[&str]| json!({"items": slugs.iter().map(|s| json!({"slug": s})).collect::<Vec<_>>()});
+        // Its own name with or without the country, never a longer or another
+        // name, nor a suffix that is not six hex digits.
+        let body = near(&[
+            "nairobi-518dd4",
+            "nairobi-west-518dd4",
+            "karen-0a1b2c",
+            "nairobi-51",
+            "nairobi-zzzzzz",
+            "nairobi-ke-0a1b2c",
+            "nairobi-518dd4",
+        ]);
+        assert_eq!(
+            platform_aliases("nairobi-ke", &body).unwrap(),
+            ["nairobi-518dd4", "nairobi-ke-0a1b2c"]
+        );
+        assert_eq!(
+            platform_aliases("harare", &near(&["harare-35c223"])).unwrap(),
+            ["harare-35c223"]
+        );
+        // At most two, so a read carries at most three keys.
+        let many = near(&["x-000001", "x-000002", "x-000003"]);
+        assert_eq!(platform_aliases("x", &many).unwrap().len(), 2);
+        // A place with no slug is skipped; an answer that is no list is unknown.
+        let unnamed = json!({"items": [{"slug": null}, {}]});
+        assert_eq!(platform_aliases("x", &unnamed), Some(vec![]));
+        assert_eq!(platform_aliases("x", &json!({"detail": "no"})), None);
+        assert_eq!(
+            servers_alias_path(-17.8292, 31.0522),
+            "/v1/weather/places?near=-17.8292,31.0522&radiusKm=25&limit=100"
+        );
+    }
+
+    #[test]
+    fn servers_api_days_merge_like_the_bridges_and_a_failure_is_unknown() {
+        let days = json!({"days": [
+            {"locationSlug": "harare-35c223", "date": "2026-10-01", "source": "recorded",
+             "provider": "open-meteo", "recordedAt": "2026-10-01T21:30:46.000Z",
+             "current": {"temperature_2m": 24.0}, "daily": {}},
+            {"locationSlug": "harare", "date": "2026-10-01", "source": "nasa-power",
+             "current": {"temperature_2m": 21.0}, "daily": {}},
+        ]});
+        let read = servers_days(200, &days).unwrap();
+        assert_eq!(read.len(), 2);
+        let merged = merge_by_date(read, &["harare".to_owned()]);
+        assert_eq!(merged.len(), 1);
+        assert_eq!(merged[0]["source"], "recorded");
+        assert_eq!(merged[0]["locationSlug"], "harare");
+        assert_eq!(merged[0]["recordedAt"], "2026-10-01T21:30:46.000Z");
+        assert_eq!(servers_days(200, &json!({"days": []})), Some(vec![]));
+        assert_eq!(servers_days(200, &json!({})), None);
+        // A Servers API without the route answers 404: not "no days".
+        assert_eq!(servers_days(404, &json!({"title": "Not Found"})), None);
     }
 
     #[test]

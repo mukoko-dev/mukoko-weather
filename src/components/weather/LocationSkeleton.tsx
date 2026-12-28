@@ -16,6 +16,7 @@ import {
   SIDEBAR_COLUMN_CLASS,
 } from "@/lib/dashboard-layout";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Hour tiles in the Conditions card skeleton (the real strip scrolls past these). */
 export const HOURLY_PLACEHOLDER_COUNT = 8;
@@ -161,6 +162,7 @@ export function SidebarSkeleton() {
  *   tech; every drawn block is `aria-hidden`.
  */
 export function LocationSkeleton({ slug }: { slug?: string | null }) {
+  const tr = useTranslate();
   // The home page has no slug in its URL: it shows the place the visitor
   // last picked, so its hint is that place's.
   const [look, setLook] = useState<SkeletonLook>(() => skeletonLook(null));
@@ -181,11 +183,11 @@ export function LocationSkeleton({ slug }: { slug?: string | null }) {
       <div className="relative z-10" data-location-skeleton="">
         <div
           role="status"
-          aria-label="Loading"
+          aria-label={tr("Loading")}
           aria-busy="true"
           className="mx-auto max-w-7xl overflow-x-clip px-4 pt-[var(--space-section)] pb-[var(--mobile-nav-clearance)] sm:px-6 sm:pb-6 md:px-8"
         >
-          <span className="sr-only">Loading weather</span>
+          <span className="sr-only">{tr("Loading weather")}</span>
           <div className="grid gap-[var(--space-section)] lg:grid-cols-3 xl:grid-cols-4">
             <div className={`relative ${MAIN_COLUMN_CLASS}`}>
               <HeroSkeleton />

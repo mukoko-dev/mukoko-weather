@@ -301,59 +301,6 @@ describe("savedLocations", () => {
   });
 });
 
-describe("myWeatherOpen", () => {
-  it("defaults to false", () => {
-    expect(useAppStore.getState().myWeatherOpen).toBe(false);
-  });
-
-  it("openMyWeather sets it to true", () => {
-    useAppStore.getState().openMyWeather();
-    expect(useAppStore.getState().myWeatherOpen).toBe(true);
-  });
-
-  it("closeMyWeather sets it back to false", () => {
-    useAppStore.getState().openMyWeather();
-    useAppStore.getState().closeMyWeather();
-    expect(useAppStore.getState().myWeatherOpen).toBe(false);
-  });
-});
-
-describe("myWeatherTab", () => {
-  it("defaults to location", () => {
-    expect(useAppStore.getState().myWeatherTab).toBe("location");
-  });
-
-  it("openMyWeather() with no argument opens on location (existing callers)", () => {
-    useAppStore.getState().openMyWeather();
-    expect(useAppStore.getState().myWeatherTab).toBe("location");
-  });
-
-  it("openMyWeather(tab) opens on the requested tab", () => {
-    useAppStore.getState().openMyWeather("activities");
-    expect(useAppStore.getState().myWeatherOpen).toBe(true);
-    expect(useAppStore.getState().myWeatherTab).toBe("activities");
-    useAppStore.getState().closeMyWeather();
-    useAppStore.getState().openMyWeather("settings");
-    expect(useAppStore.getState().myWeatherTab).toBe("settings");
-  });
-
-  it("closeMyWeather resets the tab to location", () => {
-    useAppStore.getState().openMyWeather("settings");
-    useAppStore.getState().closeMyWeather();
-    expect(useAppStore.getState().myWeatherTab).toBe("location");
-  });
-
-  it("is not persisted (never written on any persistence path)", () => {
-    const source = readFileSync(resolve(__dirname, "store.ts"), "utf-8");
-    const persistenceLines = source
-      .split("\n")
-      .filter((line) => /updatePreferences|localStorage|partialize/.test(line));
-    for (const line of persistenceLines) {
-      expect(line).not.toContain("myWeatherTab");
-    }
-  });
-});
-
 describe("shamwariContext", () => {
   beforeEach(() => {
     useAppStore.setState({ shamwariContext: null });
@@ -562,35 +509,12 @@ describe("notificationPrefs", () => {
 });
 
 describe("the notifications centre", () => {
-  it("is closed by default, on the list", () => {
+  it("is closed by default, opens and closes", () => {
     expect(useAppStore.getState().notificationsOpen).toBe(false);
-    expect(useAppStore.getState().notificationsView).toBe("list");
-  });
-
-  it("opens on the list, or on the settings when asked, and closes", () => {
     useAppStore.getState().openNotifications();
-    expect(useAppStore.getState()).toMatchObject({
-      notificationsOpen: true,
-      notificationsView: "list",
-    });
-    useAppStore.getState().openNotifications("settings");
-    expect(useAppStore.getState().notificationsView).toBe("settings");
+    expect(useAppStore.getState().notificationsOpen).toBe(true);
     useAppStore.getState().closeNotifications();
     expect(useAppStore.getState().notificationsOpen).toBe(false);
-    // The next open starts on the list again.
-    useAppStore.getState().openNotifications();
-    expect(useAppStore.getState().notificationsView).toBe("list");
-    useAppStore.getState().closeNotifications();
-  });
-
-  it("is safe to use as a click handler: an event opens the list", () => {
-    (
-      useAppStore.getState().openNotifications as unknown as (
-        e: unknown,
-      ) => void
-    )({ type: "click" });
-    expect(useAppStore.getState().notificationsView).toBe("list");
-    useAppStore.getState().closeNotifications();
   });
 });
 

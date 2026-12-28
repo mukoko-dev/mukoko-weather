@@ -1,7 +1,7 @@
 /**
  * The device-profile endpoint lives in the Rust Worker
  * (`weather_core::community::FORECAST_MODELS`). A model the map can offer, or
- * that the My Weather radio group stores, that the Worker refuses would make
+ * that the forecast-model radio group stores, that the Worker refuses would make
  * every preference sync for that device fail with a 400, so the two lists are
  * pinned here.
  */
@@ -71,7 +71,7 @@ describe("the MongoDB bridge applies the same list (it is the last stop before t
   });
 });
 
-describe("every model the My Weather picker can store is accepted", () => {
+describe("every model the forecast-model picker can store is accepted", () => {
   it("accepts each ForecastModel value (a refusal would break device sync)", () => {
     for (const m of Object.values(ForecastModel)) {
       expect(accepted.has(m), m).toBe(true);

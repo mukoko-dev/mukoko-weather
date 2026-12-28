@@ -20,6 +20,21 @@ import {
   LAST_LOCATION_COOKIE,
   LAST_LOCATION_MAX_AGE_S,
 } from "@/lib/last-location";
+import type { Locale } from "@/lib/i18n";
+import {
+  asLanguage,
+  LANGUAGE_COOKIE,
+  LANGUAGE_COOKIE_MAX_AGE_S,
+  LANGUAGE_HEADER,
+  LANGUAGE_PARAM,
+} from "@/lib/language";
+
+/** Opens a page in the language its link asks for, `?lang=zh` (issue #694). */
+function linkLanguage(request: NextRequest): Locale | null {
+  return isFeatureEnabled("multi_language")
+    ? asLanguage(request.nextUrl.searchParams.get(LANGUAGE_PARAM))
+    : null;
+}
 
 /** The gate needs DB errors to throw, not to read as "not found". */
 const strictResolve = (slug: string) =>
@@ -57,6 +72,7 @@ export const KNOWN_ROUTES = new Set([
   "display",
   "offline",
   "profile",
+  "settings",
   "developers",
   "releases",
   "api",
@@ -87,6 +103,11 @@ export default async function proxy(
   event?: NextFetchEvent,
 ) {
   const { pathname } = request.nextUrl;
+
+  // This request renders in the link's language; the cookie set below keeps it
+  // for the pages after it.
+  const language = linkLanguage(request);
+  if (language) request.headers.set(LANGUAGE_HEADER, language);
 
   // Always refresh the AuthKit session first so subsequent withAuth() reads
   // are fresh. The returned headers must be merged onto every outbound
@@ -175,6 +196,15 @@ export default async function proxy(
     ? rewriteWithAuthkit(request, headers, LOCATION_NOT_FOUND_REWRITE)
     : handleAuthkitProxy(request, headers);
 
+  if (language) {
+    setCookieBesideAuthkit(
+      response,
+      LANGUAGE_COOKIE,
+      language,
+      LANGUAGE_COOKIE_MAX_AGE_S,
+    );
+  }
+
   // ── Legacy lastLocation cookie → canonical (home page, once) ────────────
   // A cookie set before the canonical-slug move holds `harare`. The home
   // page still resolves it (the resolver accepts both), so this only tidies
@@ -232,10 +262,15 @@ export default async function proxy(
  * copy, dropping a refreshed session cookie. So set it (Next's cookie
  * bookkeeping included), then put back whatever AuthKit had sent.
  */
-function setLastLocationCookie(response: NextResponse, slug: string): void {
+function setCookieBesideAuthkit(
+  response: NextResponse,
+  name: string,
+  value: string,
+  maxAge: number,
+): void {
   const authkitCookies = response.headers.getSetCookie();
-  response.cookies.set(LAST_LOCATION_COOKIE, slug, {
-    maxAge: LAST_LOCATION_MAX_AGE_S,
+  response.cookies.set(name, value, {
+    maxAge,
     path: "/",
     sameSite: "lax",
   });
@@ -243,6 +278,15 @@ function setLastLocationCookie(response: NextResponse, slug: string): void {
   for (const cookie of authkitCookies) {
     if (!kept.has(cookie)) response.headers.append("set-cookie", cookie);
   }
+}
+
+function setLastLocationCookie(response: NextResponse, slug: string): void {
+  setCookieBesideAuthkit(
+    response,
+    LAST_LOCATION_COOKIE,
+    slug,
+    LAST_LOCATION_MAX_AGE_S,
+  );
 }
 
 /**

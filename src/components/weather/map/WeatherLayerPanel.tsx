@@ -19,7 +19,7 @@ import {
   Thermometer,
   Wind,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   AIR_QUALITY_LAYER_ID,
   MAP_CHIPS,
@@ -29,6 +29,7 @@ import {
 import type { MapModel } from "@/lib/map-sources";
 import { cn, getScrollBehavior } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * One Lucide icon per layer, same size and stroke as the map's top controls.
@@ -154,6 +155,7 @@ export function WeatherLayerPanel({
   activeModel,
   onModelChange,
 }: WeatherLayerPanelProps) {
+  const tr = useTranslate();
   const handleSelect = useCallback(
     (id: string) => {
       if (id === (chosenLayer ?? activeLayer)) {
@@ -199,7 +201,8 @@ export function WeatherLayerPanel({
     <div
       ref={layerRow}
       role="group"
-      aria-label="Map layers"
+      aria-label={tr("Map layers")}
+      data-map-layers
       // mzizi-spacing-exempt: full-bleed sideways scroller; -mx-4 reaches into the sheet's own padding (ps-4 puts it back at the start, pe-6 clears the 1.5rem edge fade at the end) so chips scroll to the card's edge and overlap no target
       className="scrollbar-hide scroll-fade-x scroll-px-6 -mx-4 flex gap-2 overflow-x-auto ps-4 pe-6 pb-1"
     >
@@ -218,7 +221,7 @@ export function WeatherLayerPanel({
             )}
           >
             <LayerIcon id={chip.id} className="h-4 w-4" />
-            {chip.label}
+            {tr(chip.label)}
           </button>
         );
       })}
@@ -232,7 +235,7 @@ export function WeatherLayerPanel({
       {chipRow}
       <div
         role="group"
-        aria-label="Forecast model"
+        aria-label={tr("Forecast model")}
         // mzizi-spacing-exempt: the same full-bleed sideways scroller as the layer chips above
         className="scrollbar-hide scroll-fade-x scroll-px-6 -mx-4 mt-1 flex gap-2 overflow-x-auto ps-4 pe-6 pb-1"
       >
@@ -252,7 +255,7 @@ export function WeatherLayerPanel({
                 isActive && "font-semibold",
               )}
             >
-              {model.label}
+              {tr(model.label)}
             </button>
           );
         })}

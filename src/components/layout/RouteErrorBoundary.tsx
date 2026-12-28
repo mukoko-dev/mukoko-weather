@@ -10,6 +10,7 @@ import {
   clearRetryCount,
   MAX_RETRIES,
 } from "@/lib/error-retry";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** The props Next.js passes to every route-level error.tsx. */
 export interface RouteErrorProps {
@@ -60,6 +61,7 @@ export function RouteErrorBoundary({
   homeLabel = "Go home",
   extraLinks,
 }: RouteErrorBoundaryProps) {
+  const tr = useTranslate();
   const [exhausted, setExhausted] = useState(
     () => retryTracking && getRetryCount() >= MAX_RETRIES,
   );
@@ -93,26 +95,26 @@ export function RouteErrorBoundary({
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
       <h1 className="font-heading text-4xl font-bold text-text-primary">
-        {title}
+        {tr(title)}
       </h1>
       <p className="mt-4 max-w-md text-center text-text-secondary">
-        {exhausted && exhaustedMessage ? exhaustedMessage : message}
+        {tr(exhausted && exhaustedMessage ? exhaustedMessage : message)}
       </p>
       <div className="mt-8 flex flex-col items-center gap-3">
         {!exhausted && (
           <Button size="lg" onClick={handleRetry}>
-            Try again
+            {tr("Try again")}
           </Button>
         )}
         <Button variant="outline" size="lg" asChild>
           <Link href={homeHref} onClick={handleNavigate}>
-            {homeLabel}
+            {tr(homeLabel)}
           </Link>
         </Button>
         {extraLinks?.map((link) => (
           <Button key={link.href} variant="link" asChild>
             <Link href={link.href} onClick={handleNavigate}>
-              {link.label}
+              {tr(link.label)}
             </Link>
           </Button>
         ))}
@@ -132,7 +134,7 @@ export function RouteErrorBoundary({
             rel="noopener noreferrer"
             className="mt-2 text-base text-text-tertiary underline hover:text-text-secondary transition-colors"
           >
-            Report this issue
+            {tr("Report this issue")}
           </a>
         )}
       </div>

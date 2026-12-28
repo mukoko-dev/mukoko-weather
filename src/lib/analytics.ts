@@ -13,6 +13,7 @@
  * theme preferences) are tracked. No personally identifiable information is collected.
  */
 
+import type { Locale } from "./i18n";
 import { sanitizeEventProps } from "./location-privacy";
 import type { MetricKind } from "./metric-details";
 
@@ -37,6 +38,8 @@ export type AnalyticsEvents = {
   activity_toggled: { activityId: string; enabled: boolean };
   /** User changed their theme preference */
   theme_changed: { theme: "light" | "dark" | "system" };
+  /** User chose the language they read the app in */
+  language_changed: { language: Locale };
   /** AI weather summary loaded for a location */
   ai_summary_loaded: { location: string };
   /** User sent a message in AI chat (inline follow-up or Shamwari) */
@@ -64,7 +67,6 @@ export type AnalyticsEvents = {
   /** User opened a modal */
   modal_opened: {
     modal:
-      | "my-weather"
       | "saved-locations"
       | "weather-report"
       | "pwa_install"

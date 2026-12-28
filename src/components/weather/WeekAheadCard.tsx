@@ -6,6 +6,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { tempTrackGradient } from "@/lib/daily-track";
 import type { DailyWeather } from "@/lib/weather";
 import { weekAhead } from "@/lib/week-ahead";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   daily: DailyWeather | undefined;
@@ -22,6 +23,7 @@ interface Props {
  * days, so it is never an empty box.
  */
 export function WeekAheadCard({ daily, slug }: Props) {
+  const tr = useTranslate();
   const week = weekAhead(daily);
   if (!week) return null;
   const gradient = tempTrackGradient(week.min, week.max);
@@ -31,7 +33,7 @@ export function WeekAheadCard({ daily, slug }: Props) {
       <div className="baobab">
         <SectionHeader
           headingId="week-ahead-heading"
-          title="Next 7 days"
+          title={tr("Next 7 days")}
           action={{
             label: "7-day forecast →",
             href: `/${slug}/forecast#daily-forecast-heading`,
@@ -42,15 +44,17 @@ export function WeekAheadCard({ daily, slug }: Props) {
         {/* Every row is the same height whether or not it has a chance of rain
             under its icon (3.25rem, over the 45px floor, and it grows with
             the text size). */}
-        <ol className="mt-3 space-y-1" aria-label="Next 7 days">
+        <ol className="mt-3 space-y-1" aria-label={tr("Next 7 days")}>
           {week.rows.map((row) => (
             <li
               key={row.date}
-              aria-label={`${row.dayName} ${row.dateNum}: ${row.label}, high ${row.high} degrees, low ${row.low} degrees${row.rainPct !== null ? `, ${row.rainPct} percent chance of rain` : ""}`}
+              aria-label={tr(
+                `${row.dayName} ${row.dateNum}: ${row.label}, high ${row.high} degrees, low ${row.low} degrees${row.rainPct !== null ? `, ${row.rainPct} percent chance of rain` : ""}`,
+              )}
               className="flex min-h-[3.25rem] items-center gap-2 border-t border-border first:border-t-0 sm:gap-3"
             >
               <span className="w-12 shrink-0 text-base font-semibold text-text-primary">
-                {row.dayName}
+                {tr(row.dayName)}
               </span>
               <span className="flex w-10 shrink-0 flex-col items-center">
                 <WeatherIcon
