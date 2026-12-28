@@ -1,6 +1,7 @@
 import { SeasonBadge } from "@/components/weather/SeasonBadge";
 import type { WeatherLocation } from "@/lib/locations";
 import type { Season } from "@/lib/weather";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The heading block of `/[location]/forecast` and `/[location]/atmosphere`:
@@ -24,6 +25,7 @@ export function SubRouteHeader({
   };
   season: Season;
 }) {
+  const tr = useTranslate();
   const line = [
     location.province,
     location.elevationApproximate ? "" : `${location.elevation}m`,
@@ -32,8 +34,8 @@ export function SubRouteHeader({
     .join(" · ");
   return (
     <>
-      <h1 className="elephant">{title}</h1>
-      {line && <p className="mt-1 text-base text-text-secondary">{line}</p>}
+      <h1 className="elephant">{tr(title)}</h1>
+      {line && <p className="mt-1 text-base text-text-secondary">{tr(line)}</p>}
 
       <div className="mt-4 mb-4">
         <SeasonBadge season={season} />

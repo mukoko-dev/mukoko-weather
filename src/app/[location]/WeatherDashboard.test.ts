@@ -183,7 +183,7 @@ describe("WeatherDashboard — error isolation", () => {
 
 describe("WeatherDashboard — accessibility", () => {
   it("main element has aria-label describing the dashboard", () => {
-    expect(source).toContain("aria-label={`Weather dashboard for");
+    expect(source).toContain("aria-label={tr(`Weather dashboard for");
   });
 
   it("main element has id for skip navigation", () => {
@@ -196,7 +196,7 @@ describe("WeatherDashboard — accessibility", () => {
   });
 
   it("breadcrumb nav has aria-label", () => {
-    expect(source).toContain('aria-label="Breadcrumb"');
+    expect(source).toContain('aria-label={tr("Breadcrumb")}');
   });
 
   it("breadcrumb separators are aria-hidden", () => {
@@ -268,7 +268,7 @@ describe("WeatherDashboard — weather scene caching", () => {
 
 describe("WeatherDashboard — layout control placement (bottom of page)", () => {
   const customiseIdx = () =>
-    source.indexOf('aria-label="Customise section layout"');
+    source.indexOf('aria-label={tr("Customise section layout")}');
 
   it("renders the Customise layout button after the sortable sections grid", () => {
     const gridEnd = source.indexOf("</DndContext>");
@@ -299,7 +299,7 @@ describe("WeatherDashboard — layout control placement (bottom of page)", () =>
   });
 
   it("renders the season pill with the place's facts in the About card, not under the hourly strip, in the hero or above the grid", () => {
-    const aboutIdx = source.indexOf("About {location.name}");
+    const aboutIdx = source.indexOf("tr(`About ${location.name}`)");
     const badgeIdx = source.indexOf("<SeasonBadge season={season}");
     expect(aboutIdx).toBeGreaterThan(-1);
     expect(badgeIdx).toBeGreaterThan(aboutIdx);

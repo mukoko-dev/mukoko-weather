@@ -166,6 +166,7 @@ const ModelComparisonChart = lazy(() =>
 
 import { formatCoords } from "@/lib/utils";
 import { fetchActivities } from "@/lib/activities-client";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface WeatherDashboardProps {
   weather: WeatherData;
@@ -206,6 +207,7 @@ export function WeatherDashboard({
   isCurrentLocation = false,
   device = null,
 }: WeatherDashboardProps) {
+  const tr = useTranslate();
   // A user-picked forecast model (Settings → General) becomes the
   // baseline the whole dashboard renders (issue #246). Null = the server
   // seed, which is the Africa-weighted multi-model blend.
@@ -492,7 +494,7 @@ export function WeatherDashboard({
   // where you are). One line, never wrapped: the places in the middle give way
   // first (truncated), Home and the current place stay.
   const breadcrumb = (
-    <nav aria-label="Breadcrumb" data-breadcrumb>
+    <nav aria-label={tr("Breadcrumb")} data-breadcrumb>
       <ol className="flex flex-nowrap items-center gap-x-1.5 overflow-x-clip whitespace-nowrap">
         <li className="shrink-0">
           <Link
@@ -500,7 +502,7 @@ export function WeatherDashboard({
             prefetch={false}
             className="dik-dik hover:underline transition-colors"
           >
-            Home
+            {tr("Home")}
           </Link>
         </li>
         <li aria-hidden="true" className="shrink-0">
@@ -524,7 +526,7 @@ export function WeatherDashboard({
           countryName !== location.name && (
             <>
               <li className="min-w-0 shrink-[3] truncate">
-                <span>{location.province}</span>
+                <span>{tr(location.province)}</span>
               </li>
               <li aria-hidden="true" className="shrink-0">
                 /
@@ -617,18 +619,19 @@ export function WeatherDashboard({
         <main
           id="main-content"
           className="animate-fade-in mx-auto max-w-7xl overflow-x-clip px-4 pt-[var(--space-section)] pb-[var(--mobile-nav-clearance)] sm:px-6 sm:pb-6 md:px-8"
-          aria-label={`Weather dashboard for ${location.name}`}
+          aria-label={tr(`Weather dashboard for ${location.name}`)}
           {...swipe}
         >
           {/* H1 for SEO — visually integrated but semantically correct */}
           <h1 className="sr-only">
-            {location.name} Weather Forecast — Current Conditions and 7-Day
-            Outlook
+            {tr(
+              `${location.name} Weather Forecast — Current Conditions and 7-Day Outlook`,
+            )}
           </h1>
 
           {/* Screen reader announcement for loading→loaded transition (WCAG) */}
           <div aria-live="polite" className="sr-only">
-            Weather loaded for {location.name}
+            {tr(`Weather loaded for ${location.name}`)}
           </div>
 
           {/* Nothing is drawn above the hero: alerts, credits and the
@@ -1036,28 +1039,31 @@ export function WeatherDashboard({
                 <section aria-labelledby={`about-${location.slug}`}>
                   <div className="baobab">
                     <h2 id={`about-${location.slug}`} className="giraffe">
-                      About {location.name}
+                      {tr(`About ${location.name}`)}
                     </h2>
                     <dl className="mt-[var(--space-stack)] space-y-2 text-base">
                       {countryName && countryName !== location.name && (
-                        <InfoRow label="Country" value={countryName} />
+                        <InfoRow label={tr("Country")} value={countryName} />
                       )}
-                      <InfoRow label="Province" value={location.province} />
                       <InfoRow
-                        label="Elevation"
+                        label={tr("Province")}
+                        value={location.province}
+                      />
+                      <InfoRow
+                        label={tr("Elevation")}
                         value={`${location.elevation}m`}
                       />
                       <InfoRow
-                        label="Coordinates"
+                        label={tr("Coordinates")}
                         value={
                           <span className="tabular-nums">
-                            {formatCoords(location.lat, location.lon)}
+                            {tr(formatCoords(location.lat, location.lon))}
                           </span>
                         }
                       />
                       {location.nominatimAddress?.displayName && (
                         <InfoRow
-                          label="Address"
+                          label={tr("Address")}
                           value={location.nominatimAddress.displayName}
                         />
                       )}
@@ -1091,7 +1097,7 @@ export function WeatherDashboard({
                 type="button"
                 onClick={() => setReordering(true)}
                 className="impala-sm"
-                aria-label="Customise section layout"
+                aria-label={tr("Customise section layout")}
               >
                 <svg
                   width="13"
@@ -1102,16 +1108,18 @@ export function WeatherDashboard({
                 >
                   <path d="M5 3a1 1 0 100 2 1 1 0 000-2zm6 0a1 1 0 100 2 1 1 0 000-2zM5 7a1 1 0 100 2 1 1 0 000-2zm6 0a1 1 0 100 2 1 1 0 000-2zM5 11a1 1 0 100 2 1 1 0 000-2zm6 0a1 1 0 100 2 1 1 0 000-2z" />
                 </svg>
-                Customise layout
+                {tr("Customise layout")}
               </button>
             </div>
           )}
 
           {/* Announces reorder mode to screen readers (always mounted so the change is spoken). */}
           <div role="status" aria-live="polite" className="sr-only">
-            {reordering
-              ? "Reorder mode on: drag sections, then press Done"
-              : ""}
+            {tr(
+              reordering
+                ? "Reorder mode on: drag sections, then press Done"
+                : "",
+            )}
           </div>
 
           {/* Floating Done — reachable from anywhere in the list without scrolling.
@@ -1123,7 +1131,7 @@ export function WeatherDashboard({
                 onClick={() => setReordering(false)}
                 className="kudu-sm pointer-events-auto shadow-lg"
               >
-                Done
+                {tr("Done")}
               </button>
             </div>
           )}

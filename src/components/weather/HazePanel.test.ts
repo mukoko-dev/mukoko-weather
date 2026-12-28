@@ -50,7 +50,7 @@ describe("HazePanel accessibility", () => {
 
   it("uses a status skeleton while loading", () => {
     expect(source).toContain('role="status"');
-    expect(source).toContain('aria-label="Loading"');
+    expect(source).toContain('aria-label={tr("Loading")}');
   });
 
   it("hides decorative scale and icons from assistive tech", () => {

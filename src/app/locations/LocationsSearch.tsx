@@ -6,6 +6,7 @@ import { isLocationSlug } from "@/lib/current-slug";
 import { MAX_SAVED_LOCATIONS, useAppStore } from "@/lib/store";
 import { SearchIcon } from "@/lib/weather-icons";
 import { Field } from "@/components/ui/field";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface LocationsSearchProps {
   /** Slugs already listed (My Location, saved, suggested): never offered again. */
@@ -18,6 +19,7 @@ interface LocationsSearchProps {
  * location search in the app.
  */
 export function LocationsSearch({ listed }: LocationsSearchProps) {
+  const tr = useTranslate();
   const inputId = useId();
   const { query, setQuery, results, loading, error, reset } =
     useLocationQuickSearch({ limit: 8 });
@@ -45,24 +47,24 @@ export function LocationsSearch({ listed }: LocationsSearchProps) {
           {loading && (
             <p
               role="status"
-              aria-label="Loading"
+              aria-label={tr("Loading")}
               className="px-3 py-3 text-sm text-text-secondary"
             >
-              Searching…
+              {tr("Searching…")}
             </p>
           )}
           {!loading && error && (
             <p className="px-3 py-3 text-sm text-text-secondary">
-              Search is unavailable right now.
+              {tr("Search is unavailable right now.")}
             </p>
           )}
           {!loading && !error && offered.length === 0 && (
             <p className="px-3 py-3 text-sm text-text-secondary">
-              No matching places.
+              {tr("No matching places.")}
             </p>
           )}
           {!loading && offered.length > 0 && (
-            <ul aria-label="Search results" className="flex flex-col">
+            <ul aria-label={tr("Search results")} className="flex flex-col">
               {offered.map((r) => (
                 <li key={r.slug}>
                   <button
@@ -74,7 +76,7 @@ export function LocationsSearch({ listed }: LocationsSearchProps) {
                     <span className="font-semibold">{r.name}</span>
                     {(r.province || r.country) && (
                       <span className="text-sm text-text-secondary">
-                        {[r.province, r.country].filter(Boolean).join(", ")}
+                        {tr([r.province, r.country].filter(Boolean).join(", "))}
                       </span>
                     )}
                   </button>
@@ -86,12 +88,13 @@ export function LocationsSearch({ listed }: LocationsSearchProps) {
       )}
       {atCap && (
         <p className="mb-2 text-center text-sm text-text-secondary">
-          You can save up to {MAX_SAVED_LOCATIONS} places. Remove one to add
-          another.
+          {tr(
+            `You can save up to ${MAX_SAVED_LOCATIONS} places. Remove one to add another.`,
+          )}
         </p>
       )}
       <Field
-        label="Search for a city or airport"
+        label={tr("Search for a city or airport")}
         htmlFor={inputId}
         labelClassName="sr-only"
         className="flex h-[var(--touch-target-min)] items-center gap-3 rounded-full border-solid border-border border-[length:var(--border-width-rest)] bg-surface-card px-4 shadow-lg focus-within:border-[length:var(--border-width-active)]"
@@ -102,7 +105,7 @@ export function LocationsSearch({ listed }: LocationsSearchProps) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a city or airport"
+          placeholder={tr("Search for a city or airport")}
           autoComplete="off"
           className="min-w-0 flex-1 bg-transparent text-base text-text-primary outline-none placeholder:text-text-secondary"
         />

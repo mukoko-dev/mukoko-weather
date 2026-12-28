@@ -23,6 +23,7 @@ import {
   type SettingsTabId,
 } from "@/lib/identity-links";
 import { isValidImageUrl } from "@/lib/user-display";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface IdentityPerson {
   name: string;
@@ -50,6 +51,7 @@ export function IdentityPage({
   columns?: boolean;
   children: ReactNode;
 }) {
+  const tr = useTranslate();
   const onClick = useInAppLinks();
   // The page was drawn with the old name; show what was just saved.
   const [savedName, setSavedName] = useState<string>();
@@ -90,7 +92,7 @@ export function IdentityPage({
         tabs={[...tabs]}
         activeTab={activeTab}
         onTabChange={onTabChange}
-        label={view === "profile" ? "Profile" : "Settings"}
+        label={tr(view === "profile" ? "Profile" : "Settings")}
         section={section}
         columns={columns}
       >

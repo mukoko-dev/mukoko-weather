@@ -27,12 +27,12 @@ describe("HourlyScrollCards — structure", () => {
 
   it("renders a list with proper ARIA role", () => {
     expect(source).toContain('role="list"');
-    expect(source).toContain('aria-label="Hourly weather forecast"');
+    expect(source).toContain('aria-label={tr("Hourly weather forecast")}');
   });
 
   it("renders list items with ARIA labels", () => {
     expect(source).toContain('role="listitem"');
-    expect(source).toContain("aria-label={`${timeLabel}:");
+    expect(source).toContain("`${timeLabel}:");
   });
 });
 

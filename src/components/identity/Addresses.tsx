@@ -20,6 +20,7 @@ import {
 import type { AddressKind, MyAddresses } from "@/lib/addresses";
 import { Briefcase, House, User } from "@/lib/icons";
 import { signInHref } from "@/lib/identity-links";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export const ADDRESS_SECTIONS = {
   home: {
@@ -76,12 +77,13 @@ export function AddressRows({
   addresses: MyAddresses | null | undefined;
   onOpen: (kind: AddressKind) => void;
 }) {
+  const tr = useTranslate();
   if (!addresses?.canSave) return null;
   return (["home", "work"] as const).map((kind) => (
     <SettingsLinkRow
       key={kind}
       icon={kind === "home" ? <House /> : <Briefcase />}
-      label={ADDRESS_SECTIONS[kind].title}
+      label={tr(ADDRESS_SECTIONS[kind].title)}
       value={addresses[kind] || "Not added yet"}
       data-section={kind}
       onClick={() => onOpen(kind)}
@@ -100,27 +102,30 @@ export function AddressSection({
   kind: AddressKind;
   signedIn: boolean;
 }) {
+  const tr = useTranslate();
   if (!signedIn)
     return (
-      <SettingsSection title={ADDRESS_SECTIONS[kind].title} hideTitle rows>
+      <SettingsSection title={tr(ADDRESS_SECTIONS[kind].title)} hideTitle rows>
         <SettingsLinkRow
           icon={<User />}
-          label="Sign in"
-          value="Then you can add this to your profile"
+          label={tr("Sign in")}
+          value={tr("Then you can add this to your profile")}
           href={signInHref(`/profile?section=${kind}`)}
         />
       </SettingsSection>
     );
   return (
     <AddressForm
-      label={ADDRESS_SECTIONS[kind].title}
+      label={tr(ADDRESS_SECTIONS[kind].title)}
       value={addresses?.[kind]}
       loading={addresses === undefined}
       failed={addresses === null}
       onRetry={retry}
       onSave={(text) => save(kind, text)}
       onRemove={() => remove(kind)}
-      description="Only you can see it. Another Bundu app may use the area it is in, never the address."
+      description={tr(
+        "Only you can see it. Another Bundu app may use the area it is in, never the address.",
+      )}
     />
   );
 }

@@ -24,6 +24,7 @@ import { PrecipitationChart } from "./charts/PrecipitationChart";
 import { HumidityChart } from "./charts/HumidityChart";
 import { PressureChart } from "./charts/PressureChart";
 import { MetricValue } from "./MetricValue";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   /** The tile that was opened; null keeps the modal closed. */
@@ -81,6 +82,7 @@ export function MetricDetailModal({
   slug,
   onClose,
 }: Props) {
+  const tr = useTranslate();
   const detail = useMemo(
     () => (kind ? metricDetail(kind, data, now, extras) : null),
     [kind, data, now, extras],
@@ -106,14 +108,14 @@ export function MetricDetailModal({
   return (
     <DetailSheet
       open={kind !== null && detail !== null}
-      title={detail?.title ?? ""}
+      title={tr(detail?.title ?? "")}
       onClose={onClose}
-      description={detail?.about}
+      description={tr(detail?.about)}
       header={
         detail && (
           <>
-            <MetricValue>{detail.headline}</MetricValue>
-            <p className="gazelle">{detail.sentence}</p>
+            <MetricValue>{tr(detail.headline)}</MetricValue>
+            <p className="gazelle">{tr(detail.sentence)}</p>
           </>
         )
       }
@@ -127,8 +129,10 @@ export function MetricDetailModal({
           )}
 
           {chart && series.length > 1 && (
-            <section aria-label={`${detail.title}, next 24 hours`}>
-              <h3 className="giraffe mb-[var(--space-stack)]">Next 24 hours</h3>
+            <section aria-label={tr(`${detail.title}, next 24 hours`)}>
+              <h3 className="giraffe mb-[var(--space-stack)]">
+                {tr("Next 24 hours")}
+              </h3>
               <ChartErrorBoundary name={`${detail.title} chart`}>
                 <MetricChart chart={chart} series={series} />
               </ChartErrorBoundary>
@@ -140,7 +144,7 @@ export function MetricDetailModal({
                 id="uv-days-heading"
                 className="giraffe mb-[var(--space-stack)]"
               >
-                Peak UV, next days
+                {tr("Peak UV, next days")}
               </h3>
               <ChartErrorBoundary name="UV by day chart">
                 <UVIndexChart
@@ -155,9 +159,9 @@ export function MetricDetailModal({
               <ul className="mt-[var(--space-stack)] grid grid-cols-2 gap-x-3 gap-y-1 text-sm text-text-secondary">
                 {uvDays.map((d) => (
                   <li key={d.date} className="flex justify-between gap-2">
-                    <span>{d.label}</span>
+                    <span>{tr(d.label)}</span>
                     <span className="tabular-nums text-text-primary">
-                      {d.peak} {d.category}
+                      {d.peak} {tr(d.category)}
                     </span>
                   </li>
                 ))}
@@ -171,7 +175,7 @@ export function MetricDetailModal({
             <dl className="grid grid-cols-2 gap-[var(--space-stack)]">
               {detail.stats.map((s) => (
                 <div key={s.label} className="meerkat">
-                  <dt className="dove">{s.label}</dt>
+                  <dt className="dove">{tr(s.label)}</dt>
                   <dd className="font-medium text-text-primary">{s.value}</dd>
                 </div>
               ))}

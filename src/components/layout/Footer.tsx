@@ -7,6 +7,8 @@ import { isFeatureEnabled } from "@/lib/feature-flags";
 import { ForecastCredit } from "@/components/ui/forecast-credit";
 import { APPLE_WEATHERKIT_MODEL } from "@/lib/forecast-sources";
 import { navDestination, type NavDestinationId } from "@/lib/nav-destinations";
+import { LanguageLinks } from "@/components/i18n/LanguageLinks";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The page-level footer. The root layout owns the real one (`SiteFooter`, via
@@ -17,6 +19,7 @@ export function Footer() {
 }
 
 export function SiteFooter() {
+  const tr = useTranslate();
   const year = new Date().getFullYear();
   const shamwariEnabled = isFeatureEnabled("shamwari_chat");
   const appleWeatherEnabled = isFeatureEnabled("apple_weatherkit");
@@ -33,7 +36,7 @@ export function SiteFooter() {
     const d = navDestination(id);
     return (
       <Link key={id} href={d.href} prefetch={false} className={link}>
-        {d.footerLabel ?? d.label}
+        {tr(d.footerLabel ?? d.label)}
       </Link>
     );
   };
@@ -51,7 +54,7 @@ export function SiteFooter() {
             <Link
               href="/"
               className="flex items-center gap-2"
-              aria-label="mukoko weather home"
+              aria-label={tr("mukoko weather home")}
             >
               <Image
                 src="/logo-light.svg"
@@ -68,12 +71,13 @@ export function SiteFooter() {
                 className="h-7 w-7 hidden dark:block"
               />
               <span className="font-heading font-bold text-text-primary">
-                weather
+                {tr("weather")}
               </span>
             </Link>
             <p className="text-base text-text-secondary leading-relaxed max-w-[220px]">
-              Weather intelligence for Africa and beyond. Weather as a public
-              good.
+              {tr(
+                "Weather intelligence for Africa and beyond. Weather as a public good.",
+              )}
             </p>
             <div className="flex items-center gap-3 pt-1">
               <a
@@ -113,7 +117,7 @@ export function SiteFooter() {
 
           {/* Weather */}
           <div className={col}>
-            <p className={heading}>Weather</p>
+            <p className={heading}>{tr("Weather")}</p>
             {navLink("explore")}
             {navLink("history")}
             {shamwariEnabled && navLink("shamwari")}
@@ -125,7 +129,7 @@ export function SiteFooter() {
 
           {/* Company */}
           <div className={col}>
-            <p className={heading}>Company</p>
+            <p className={heading}>{tr("Company")}</p>
             {navLink("about")}
             {navLink("help")}
             {navLink("releases")}
@@ -135,12 +139,12 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className={link}
             >
-              Docs
+              {tr("Docs")}
             </a>
             {navLink("privacy")}
             {navLink("terms")}
             <a href="mailto:support@mukoko.com" className={link}>
-              Contact
+              {tr("Contact")}
             </a>
             <a
               href="https://github.com/nyuchi/mukoko-weather/issues/new/choose"
@@ -148,7 +152,7 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className={link}
             >
-              Report an issue
+              {tr("Report an issue")}
             </a>
           </div>
 
@@ -156,7 +160,7 @@ export function SiteFooter() {
           <div
             className={`${col} max-sm:col-span-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-8`}
           >
-            <p className={`${heading} max-sm:col-span-2`}>Ecosystem</p>
+            <p className={`${heading} max-sm:col-span-2`}>{tr("Ecosystem")}</p>
             <a
               href="https://www.nyuchi.com"
               target="_blank"
@@ -179,7 +183,7 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className={link}
             >
-              Bundu standards
+              {tr("Bundu standards")}
             </a>
             <a
               href="https://mukoko.com"
@@ -232,10 +236,12 @@ export function SiteFooter() {
           </div>
         </div>
 
+        <LanguageLinks className="mt-10 text-base text-text-tertiary" />
+
         {/* ── Bottom bar ── */}
         <div className="mt-14 flex flex-col gap-4 border-t border-text-tertiary/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-base text-text-tertiary">
-            &copy; {year} Mukoko Africa — a division of{" "}
+            {tr(`© ${year} Mukoko Africa — a division of `)}
             <a
               href="https://www.nyuchi.com"
               target="_blank"
@@ -249,8 +255,9 @@ export function SiteFooter() {
           {/* Model attribution (issue #246) — required by the CC BY 4.0
               licences of ECMWF open data, DWD and Open-Meteo. */}
           <p className="text-sm text-text-tertiary">
-            Weather data: ECMWF, NOAA, DWD, ECCC, Météo-France, UK Met Office,
-            CMA, JMA via{" "}
+            {tr(
+              "Weather data: ECMWF, NOAA, DWD, ECCC, Météo-France, UK Met Office, CMA, JMA via ",
+            )}
             <a
               href="https://open-meteo.com"
               target="_blank"
@@ -268,7 +275,7 @@ export function SiteFooter() {
             >
               CC BY 4.0
             </a>
-            ); insights enrichment by{" "}
+            {tr("); insights enrichment by ")}
             <a
               href="https://www.tomorrow.io"
               target="_blank"
@@ -277,7 +284,7 @@ export function SiteFooter() {
             >
               Tomorrow.io
             </a>
-            ; when Open-Meteo is unavailable, forecast data from{" "}
+            {tr("; when Open-Meteo is unavailable, forecast data from ")}
             <a
               href="https://www.met.no/en"
               target="_blank"
@@ -295,7 +302,7 @@ export function SiteFooter() {
             >
               CC BY 4.0
             </a>
-            ), converted to our format; climate history:{" "}
+            {tr("), converted to our format; climate history: ")}
             <a
               href="https://power.larc.nasa.gov"
               target="_blank"
@@ -303,8 +310,8 @@ export function SiteFooter() {
               className="dik-dik hover:text-text-secondary transition-colors"
             >
               NASA POWER
-            </a>{" "}
-            (NASA LaRC POWER Project) and Open-Meteo ERA5
+            </a>
+            {tr(" (NASA LaRC POWER Project) and Open-Meteo ERA5")}
           </p>
           {/* Apple Weather's trademark and legal link: its data can be on any
               page once it is offered (the baseline notice is the strict form). */}

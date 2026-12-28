@@ -189,7 +189,7 @@ describe("accessibility", () => {
   });
 
   it("input has aria-label", () => {
-    expect(source).toContain('ariaLabel="Ask Shamwari Explorer"');
+    expect(source).toContain('ariaLabel={tr("Ask Shamwari Explorer")}');
   });
 
   it("send button uses the shared ChatComposer default label", () => {
@@ -650,7 +650,7 @@ describe("scroll-to-bottom button", () => {
   });
 
   it("renders scroll-to-bottom button with aria-label", () => {
-    expect(source).toContain('aria-label="Scroll to bottom"');
+    expect(source).toContain('aria-label={tr("Scroll to bottom")}');
   });
 
   it("calls scrollToBottom on click", () => {

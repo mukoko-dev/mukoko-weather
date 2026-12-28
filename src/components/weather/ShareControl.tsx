@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Share2 } from "@/lib/icons";
 import { trackEvent, type AnalyticsEvents } from "@/lib/analytics";
 import type { SkyHeroPlace } from "@/lib/sky-hero";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 const BASE_URL = "https://weather.mukoko.com";
 const SITE_TITLE = "mukoko weather";
@@ -132,6 +133,7 @@ export function ShareNote({
   /** Where it hangs while it says something. */
   className: string;
 }) {
+  const tr = useTranslate();
   return (
     <span
       role="status"
@@ -141,27 +143,28 @@ export function ShareNote({
           : "sr-only"
       }
     >
-      {note}
+      {tr(note)}
     </span>
   );
 }
 
 /** Share as a button of its own, for the map's Quick actions. */
 export function ShareControl({ place }: Props) {
+  const tr = useTranslate();
   const { label, share, note } = useShare(place);
   return (
     <div className="relative">
       <button
         type="button"
         onClick={share}
-        aria-label={label}
-        title={label}
+        aria-label={tr(label)}
+        title={tr(label)}
         data-share-trigger
         className="bee"
       >
         <Share2 size={21} />
       </button>
-      <ShareNote note={note} className="absolute top-full right-0" />
+      <ShareNote note={tr(note)} className="absolute top-full right-0" />
     </div>
   );
 }

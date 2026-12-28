@@ -25,6 +25,7 @@ import {
   NotificationsPanelView,
   type ReportableKind,
 } from "./NotificationsPanel";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Marks the bell; the centre gives focus back to it when the opener is gone. */
 export const NOTIFICATIONS_TRIGGER_ATTR = "data-notifications-trigger";
@@ -86,6 +87,7 @@ export function NotificationsCentre({
   /** The bell's wrapper: the popover hangs under it and ignores clicks on it. */
   anchorRef: RefObject<HTMLElement | null>;
 }) {
+  const tr = useTranslate();
   const open = useAppStore((s) => s.notificationsOpen);
   const closeNotifications = useAppStore((s) => s.closeNotifications);
   const openReportModal = useAppStore((s) => s.openReportModal);
@@ -158,7 +160,7 @@ export function NotificationsCentre({
     return (
       <DetailSheet
         open
-        title={NOTIFICATIONS_TITLE}
+        title={tr(NOTIFICATIONS_TITLE)}
         onClose={closeNotifications}
         returnFocusTo={() => focusTargetFor(opener)}
       >
@@ -188,6 +190,7 @@ function NotificationsPopover({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const tr = useTranslate();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -217,7 +220,7 @@ function NotificationsPopover({
     <div
       ref={panelRef}
       role="dialog"
-      aria-label={NOTIFICATIONS_TITLE}
+      aria-label={tr(NOTIFICATIONS_TITLE)}
       tabIndex={-1}
       onBlur={(e) => {
         const next = e.relatedTarget;
@@ -231,7 +234,9 @@ function NotificationsPopover({
       }}
       className="absolute right-0 top-full z-40 mt-2 max-h-[calc(100dvh-6rem)] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-[var(--radius-card)] border border-border bg-surface-card p-[var(--inset-floor)] text-left shadow-lg outline-none"
     >
-      <h2 className="giraffe mb-[var(--space-stack)]">{NOTIFICATIONS_TITLE}</h2>
+      <h2 className="giraffe mb-[var(--space-stack)]">
+        {tr(NOTIFICATIONS_TITLE)}
+      </h2>
       {children}
     </div>
   );

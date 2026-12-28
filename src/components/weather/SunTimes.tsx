@@ -5,6 +5,7 @@ import {
   wallClockMs,
   wallClockLabel,
 } from "@/lib/location-time";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   daily: DailyWeather;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function SunTimes({ daily, utcOffsetSeconds }: Props) {
+  const tr = useTranslate();
   const offset = resolveOffsetSeconds(utcOffsetSeconds);
   const sunrise = wallClockMs(daily.sunrise?.[0], offset);
   const sunset = wallClockMs(daily.sunset?.[0], offset);
@@ -37,46 +39,46 @@ export function SunTimes({ daily, utcOffsetSeconds }: Props) {
     <section aria-labelledby="sun-times-heading">
       <div className="baobab">
         <h2 id="sun-times-heading" className="giraffe">
-          Sun
+          {tr("Sun")}
         </h2>
         <div className="mt-3 flex flex-wrap gap-4">
           <div className="flex items-center gap-2">
             <SunriseIcon size={20} className="text-warmth" aria-hidden="true" />
             <div>
-              <p className="text-base text-text-tertiary">Sunrise</p>
+              <p className="text-base text-text-tertiary">{tr("Sunrise")}</p>
               <p
                 className="text-base font-semibold text-text-primary"
-                aria-label={`Sunrise at ${fmt(sunrise)}`}
+                aria-label={tr(`Sunrise at ${fmt(sunrise)}`)}
               >
-                {fmt(sunrise)}
+                {tr(fmt(sunrise))}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <SunsetIcon size={20} className="text-accent" aria-hidden="true" />
             <div>
-              <p className="text-base text-text-tertiary">Sunset</p>
+              <p className="text-base text-text-tertiary">{tr("Sunset")}</p>
               <p
                 className="text-base font-semibold text-text-primary"
-                aria-label={`Sunset at ${fmt(sunset)}`}
+                aria-label={tr(`Sunset at ${fmt(sunset)}`)}
               >
-                {fmt(sunset)}
+                {tr(fmt(sunset))}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <SunIcon size={20} className="text-warmth" aria-hidden="true" />
             <div>
-              <p className="text-base text-text-tertiary">Daylight</p>
+              <p className="text-base text-text-tertiary">{tr("Daylight")}</p>
               <p
                 className="text-base font-semibold text-text-primary"
-                aria-label={
+                aria-label={tr(
                   hasDaylight
                     ? `${daylightHours} hours and ${daylightMinutes} minutes of daylight`
-                    : "Daylight unavailable"
-                }
+                    : "Daylight unavailable",
+                )}
               >
-                {daylightLabel}
+                {tr(daylightLabel)}
               </p>
             </div>
           </div>

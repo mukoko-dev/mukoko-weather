@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface StatItem {
   label: string;
@@ -30,11 +31,12 @@ export function StatGrid({
   columns?: 2 | 3 | 4;
   className?: string;
 }) {
+  const tr = useTranslate();
   return (
     <dl className={cn("gap-2", COLUMN_CLASSES[columns], "grid", className)}>
       {items.map((item) => (
         <div key={item.label} className="meerkat">
-          <dt className="dove">{item.label}</dt>
+          <dt className="dove">{tr(item.label)}</dt>
           <dd
             className={cn(
               "text-base font-medium",

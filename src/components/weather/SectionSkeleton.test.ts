@@ -95,6 +95,6 @@ describe("MapSkeleton — class composition", () => {
 
   it("keeps the status role and accessible label", () => {
     expect(mapSkeleton).toContain('role="status"');
-    expect(mapSkeleton).toContain('aria-label="Loading map"');
+    expect(mapSkeleton).toContain('aria-label={tr("Loading map")}');
   });
 });

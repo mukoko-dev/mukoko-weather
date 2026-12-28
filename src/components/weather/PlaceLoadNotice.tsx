@@ -2,6 +2,7 @@
 
 import { Spinner } from "@/components/ui/spinner";
 import { FLOATING_CARD_CLASS } from "@/components/ui/floating-stack";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Shown when the visitor's own request for a place's weather is not getting
@@ -31,24 +32,27 @@ export function PlaceLoadNotice({
   /** The retries are still running; see above. */
   slow?: boolean;
 }) {
+  const tr = useTranslate();
   return (
     <section
       role={slow ? "status" : "alert"}
       aria-live={slow ? "polite" : undefined}
-      aria-label={
+      aria-label={tr(
         slow
           ? "Weather is taking longer than usual"
-          : "Weather could not be loaded"
-      }
+          : "Weather could not be loaded",
+      )}
       className={FLOATING_CARD_CLASS}
     >
       <div className="flex items-center gap-3">
         <p className="min-w-0 flex-1 text-sm text-text-primary">
-          {slow
-            ? "Still trying to reach the weather service…"
-            : showingSaved
-              ? `Couldn't refresh the weather for ${placeName}. Showing what is saved on this device.`
-              : `Couldn't load the weather for ${placeName}.`}
+          {tr(
+            slow
+              ? "Still trying to reach the weather service…"
+              : showingSaved
+                ? `Couldn't refresh the weather for ${placeName}. Showing what is saved on this device.`
+                : `Couldn't load the weather for ${placeName}.`,
+          )}
         </p>
         <button
           type="button"
@@ -58,7 +62,7 @@ export function PlaceLoadNotice({
           className="kudu-sm shrink-0"
         >
           {busy && <Spinner className="h-4 w-4" />}
-          {busy ? "Trying…" : "Try again"}
+          {tr(busy ? "Trying…" : "Try again")}
         </button>
       </div>
     </section>

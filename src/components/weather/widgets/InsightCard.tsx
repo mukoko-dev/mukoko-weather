@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export type InsightCardSize = "square" | "wide" | "hero";
 
@@ -44,6 +45,7 @@ export function InsightCard({
   headingId,
   size = "square",
 }: InsightCardProps) {
+  const tr = useTranslate();
   return (
     <section
       aria-labelledby={headingId}
@@ -58,13 +60,13 @@ export function InsightCard({
           {icon}
         </span>
         <h3 id={headingId} className="hornbill text-sm">
-          {label}
+          {tr(label)}
         </h3>
       </header>
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
         {children}
       </div>
-      {sentence && <p className="dove leading-snug">{sentence}</p>}
+      {sentence && <p className="dove leading-snug">{tr(sentence)}</p>}
     </section>
   );
 }
@@ -102,10 +104,11 @@ export function InsightCardSkeleton({
 }: {
   size?: InsightCardSize;
 }) {
+  const tr = useTranslate();
   return (
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={tr("Loading")}
       className={cn("chameleon min-w-0", insightCardSizeClass(size))}
       data-size={size}
     />

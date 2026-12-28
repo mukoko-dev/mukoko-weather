@@ -1,7 +1,14 @@
 import { createElement } from "react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Field, FIELD_CONTROL_CLASS } from "./field";
+
+// The views are called as plain functions here, where React has no context to
+// read; in English the translator returns what it is given.
+vi.mock("@/components/i18n/LanguageProvider", () => ({
+  useTranslate: () => (value: unknown) => value,
+  Tr: ({ children }: { children: string }) => children,
+}));
 
 const input = createElement("input", null);
 

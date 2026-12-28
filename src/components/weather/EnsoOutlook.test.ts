@@ -78,18 +78,18 @@ describe("EnsoOutlook — accessibility", () => {
     expect(source).toContain(
       'import { SectionHeader } from "@/components/ui/section-header"',
     );
-    expect(source).toContain('title="El Niño / La Niña outlook"');
+    expect(source).toContain('title={tr("El Niño / La Niña outlook")}');
   });
 
   it("labels the recent-seasons list", () => {
-    expect(source).toContain('aria-label="Recent seasons"');
+    expect(source).toContain('aria-label={tr("Recent seasons")}');
   });
 });
 
 describe("EnsoOutlook — content and attribution", () => {
   it("shows the attribution and the seasonal-not-daily disclaimer", () => {
     expect(source).toContain("Seasonal outlook, not a forecast for today.");
-    expect(source).toContain("Source: {data.source}.");
+    expect(source).toContain("Source: ${data.source}.");
   });
 
   it("falls back to the NOAA CPC ONI source label from the API payload", () => {
@@ -111,7 +111,7 @@ describe("EnsoOutlook — content and attribution", () => {
 
   it("shows the ONI value together with its season", () => {
     expect(source).toContain(
-      "ONI {formatOni(data.oni)} for {data.season} {data.year}",
+      "ONI ${formatOni(data.oni)} for ${data.season} ${data.year}",
     );
   });
 

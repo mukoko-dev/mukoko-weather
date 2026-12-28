@@ -56,15 +56,17 @@ describe("Sections — aria-labelledby", () => {
   });
 
   it("WeatherDashboard main has descriptive aria-label", () => {
-    expect(weatherDashboard).toContain("aria-label={`Weather dashboard for");
+    expect(weatherDashboard).toContain("aria-label={tr(`Weather dashboard for");
   });
 
   it("WeatherDashboard breadcrumb nav has aria-label", () => {
-    expect(weatherDashboard).toContain('aria-label="Breadcrumb"');
+    expect(weatherDashboard).toContain('aria-label={tr("Breadcrumb")}');
   });
 
   it("CurrentConditions no longer contains inline stats (moved to gauge cards)", () => {
-    expect(currentConditions).not.toContain('aria-label="Weather statistics"');
+    expect(currentConditions).not.toContain(
+      'aria-label={tr("Weather statistics")}',
+    );
   });
 });
 

@@ -18,6 +18,7 @@ import { aqStaticCells, aqStaticField } from "@/lib/aq-static-cells";
 import { rasterDataUrl, rasterPalette } from "@/lib/field-raster-image";
 import { attributionForLayer, overlayAttribution } from "@/lib/map-sources";
 import { useWorkerData } from "@/lib/use-worker-data";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Grid shape requested from the API: 7×7 points across ±40 km. */
 const GRID_RADIUS_KM = 40;
@@ -67,6 +68,7 @@ export function AirQualityMapCard({
   lon,
   placeName,
 }: AirQualityMapCardProps) {
+  const tr = useTranslate();
   const [state, setState] = useState<CardState>({ status: "loading" });
   const reading = useWorkerData<{ aqi?: number }>("air-quality", { lat, lon });
 
@@ -108,7 +110,7 @@ export function AirQualityMapCard({
     return (
       <div
         role="status"
-        aria-label="Loading"
+        aria-label={tr("Loading")}
         className="chameleon aspect-[8/5] max-h-96 w-full lg:aspect-[4/3]"
       />
     );
@@ -142,6 +144,7 @@ export function AirQualityMapView({
   aqi: number;
   band: AqiBand;
 }) {
+  const tr = useTranslate();
   const headingId = useId();
   const { picture, image, failed } = useStaticTileMap({
     lat,
@@ -170,15 +173,15 @@ export function AirQualityMapView({
     <section aria-labelledby={headingId} className="baobab overflow-hidden p-0">
       <div className="flex flex-wrap items-center justify-between gap-2 px-[var(--space-card)] pt-[var(--space-card)] pb-2">
         <h2 id={headingId} className="giraffe">
-          Air Quality Map
+          {tr("Air Quality Map")}
         </h2>
-        <span className="dove text-sm">{data.source}</span>
+        <span className="dove text-sm">{tr(data.source)}</span>
       </div>
 
       {!failed ? (
         <div
           role="img"
-          aria-label={summary}
+          aria-label={tr(summary)}
           className="relative mx-auto aspect-[8/5] max-h-96 w-full bg-surface-base lg:aspect-[4/3]"
         >
           <svg
@@ -241,11 +244,13 @@ export function AirQualityMapView({
         // so the reading stands alone, as MapPreview's text does.
         <div
           role="img"
-          aria-label={summary}
+          aria-label={tr(summary)}
           className="flex flex-col items-center gap-2 px-[var(--space-card)] py-8 text-center"
         >
           <AqiBubble aqi={aqi} band={band} />
-          <span className="dove text-sm">The map could not be loaded</span>
+          <span className="dove text-sm">
+            {tr("The map could not be loaded")}
+          </span>
         </div>
       )}
       {/* Credits outside the picture (they are links), generated from
@@ -274,6 +279,7 @@ function AqiBubble({
   band: AqiBand;
   className?: string;
 }) {
+  const tr = useTranslate();
   return (
     <div
       aria-hidden="true"
@@ -284,7 +290,7 @@ function AqiBubble({
         className={`size-3 shrink-0 rounded-full ring-1 ring-wx-outline ${AQI_BAND_BG_CLASS[band]}`}
       />
       <span className="text-base font-semibold text-text-primary">{aqi}</span>
-      <span>· {AQI_BAND_LABELS[band]}</span>
+      <span>· {tr(AQI_BAND_LABELS[band])}</span>
     </div>
   );
 }

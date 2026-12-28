@@ -10,6 +10,7 @@ import { evaluateSuitability } from "@/lib/suitability";
 import { feasibilitySeries } from "@/lib/activity-feasibility";
 import { getActivityTips } from "@/lib/activity-tips";
 import { FeasibilityChart } from "./charts/FeasibilityChart";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Default category style (when API data hasn't loaded yet)
@@ -49,6 +50,7 @@ export function ActivityCard({
   categoryStyles,
   weather,
 }: ActivityCardProps) {
+  const tr = useTranslate();
   const style = categoryStyles[activity.category] ?? DEFAULT_STYLE;
   const rating = evaluateSuitability(activity, insights, dbRules);
   // The card's whole border takes the category mineral (style.border); there
@@ -106,27 +108,29 @@ export function ActivityCard({
               id={headingId}
               className="text-base font-semibold text-text-primary"
             >
-              {activity.label}
+              {tr(activity.label)}
             </p>
             <span
               className={`rounded-[var(--radius-badge)] px-2.5 py-0.5 text-base font-bold ${rating.bgClass} ${rating.colorClass}`}
             >
-              {rating.label}
+              {tr(rating.label)}
             </span>
             {rating.metric && (
               <span className="ml-auto text-base font-medium text-text-tertiary tabular-nums">
-                {rating.metric}
+                {tr(rating.metric)}
               </span>
             )}
           </div>
-          <p className="mt-1 text-base text-text-secondary">{rating.detail}</p>
+          <p className="mt-1 text-base text-text-secondary">
+            {tr(rating.detail)}
+          </p>
         </div>
       </div>
 
       {/* 24h feasibility trend */}
       {trend.length >= 2 && (
         <div className="mt-3">
-          <p className="dove mb-1">Next 24 hours</p>
+          <p className="dove mb-1">{tr("Next 24 hours")}</p>
           <FeasibilityChart points={trend} category={activity.category} />
         </div>
       )}
@@ -143,7 +147,7 @@ export function ActivityCard({
                 className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${style.bg}`}
                 aria-hidden="true"
               />
-              {tip}
+              {tr(tip)}
             </li>
           ))}
         </ul>

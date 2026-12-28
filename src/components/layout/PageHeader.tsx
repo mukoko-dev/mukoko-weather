@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Tr } from "@/components/i18n/LanguageProvider";
 
 interface PageHeaderProps {
   /** The page's h1. */
@@ -26,10 +27,18 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <div className={className}>
-      <h1 className="elephant">{title}</h1>
-      {intro != null && <p className="gazelle mt-3">{intro}</p>}
+      <h1 className="elephant">
+        <Tr>{title}</Tr>
+      </h1>
+      {intro != null && (
+        <p className="gazelle mt-3">
+          <Tr>{intro}</Tr>
+        </p>
+      )}
       {updated != null && (
-        <p className="mt-2 text-base text-text-tertiary">{updated}</p>
+        <p className="mt-2 text-base text-text-tertiary">
+          <Tr>{updated}</Tr>
+        </p>
       )}
       {children}
     </div>

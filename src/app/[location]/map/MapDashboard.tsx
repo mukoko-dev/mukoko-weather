@@ -80,6 +80,7 @@ import { cn } from "@/lib/utils";
 import { MapCredits } from "@/components/weather/map/MapCredits";
 import type { WeatherLocation } from "@/lib/locations";
 import type { FieldOverlay } from "@/components/weather/map/MapLibreMap";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 const MapLibreMap = dynamic(
   () =>
@@ -141,6 +142,7 @@ interface MapDashboardProps {
 }
 
 export function MapDashboard({ location }: MapDashboardProps) {
+  const tr = useTranslate();
   const router = useRouter();
   const { announce } = useMziziHarness("map-dashboard");
   // True once hydrated: clock-dependent labels wait for it, so SSR and the
@@ -514,9 +516,9 @@ export function MapDashboard({ location }: MapDashboardProps) {
     <main
       id="main-content"
       className="relative h-[100dvh] w-full overflow-hidden"
-      aria-label={`Weather map for ${location.name}`}
+      aria-label={tr(`Weather map for ${location.name}`)}
     >
-      <h1 className="sr-only">{location.name} weather map</h1>
+      <h1 className="sr-only">{tr(`${location.name} weather map`)}</h1>
 
       {/* The Quick actions group (Share, Notifications, Locations), solid on
           the map and fixed at the top right of the screen like everywhere
@@ -552,7 +554,7 @@ export function MapDashboard({ location }: MapDashboardProps) {
       <div className="pointer-events-none absolute left-[var(--float-left)] top-[var(--float-top)] z-10 flex w-[min(20rem,calc(100%-var(--float-left)-var(--float-right)-var(--touch-target-min)-var(--float-gap)))] min-w-0 flex-col items-start gap-[var(--float-gap)] sm:w-[min(20rem,calc(100%-var(--float-left)-var(--float-right)-var(--hadeda-width)-var(--float-gap)))] sm:flex-row sm:items-center">
         <Link
           href={`/${location.slug}`}
-          aria-label={`Close map and return to ${location.name}`}
+          aria-label={tr(`Close map and return to ${location.name}`)}
           className="serval duiker pointer-events-auto rounded-full text-text-primary"
         >
           <X className={ICON_CLASS} aria-hidden="true" />
@@ -578,7 +580,7 @@ export function MapDashboard({ location }: MapDashboardProps) {
             onClick={toggleSheet}
             aria-expanded={sheetOpen}
             aria-controls={sheetId}
-            aria-label={sheetOpen ? "Hide map layers" : "Show map layers"}
+            aria-label={tr(sheetOpen ? "Hide map layers" : "Show map layers")}
             className="duiker text-text-primary"
           >
             <Layers className={ICON_CLASS} aria-hidden="true" />
@@ -592,7 +594,7 @@ export function MapDashboard({ location }: MapDashboardProps) {
             onClick={handleLocate}
             disabled={locating}
             aria-busy={locating}
-            aria-label="Centre the map on my location"
+            aria-label={tr("Centre the map on my location")}
             className="duiker text-text-primary"
           >
             <LocateFixed className={ICON_CLASS} aria-hidden="true" />
@@ -603,7 +605,7 @@ export function MapDashboard({ location }: MapDashboardProps) {
             role="status"
             className="serval pointer-events-auto max-w-[12rem] px-[var(--inset-floor)] py-2 text-sm text-text-secondary"
           >
-            {locateMessage}
+            {tr(locateMessage)}
           </p>
         )}
       </div>
@@ -631,7 +633,7 @@ export function MapDashboard({ location }: MapDashboardProps) {
               id="map-legend-title"
               className="flex items-baseline gap-2 text-base font-semibold text-text-primary"
             >
-              {chip?.label ?? "Map"}
+              {tr(chip?.label ?? "Map")}
               {chip && (
                 <span className="font-mono text-sm font-normal text-text-tertiary">
                   {chip.legend.unit}
@@ -657,12 +659,13 @@ export function MapDashboard({ location }: MapDashboardProps) {
                   aria-hidden="true"
                 >
                   {chip.legend.segments.map((seg) => (
-                    <span key={seg.label}>{seg.label}</span>
+                    <span key={seg.label}>{tr(seg.label)}</span>
                   ))}
                 </div>
                 <p className="sr-only">
-                  Legend, {chip.legend.unit}:{" "}
-                  {chip.legend.segments.map((seg) => seg.label).join(", ")}
+                  {tr(
+                    `Legend, ${chip.legend.unit}: ${chip.legend.segments.map((seg) => seg.label).join(", ")}`,
+                  )}
                 </p>
               </>
             )}
@@ -675,37 +678,47 @@ export function MapDashboard({ location }: MapDashboardProps) {
                     chip.legend.marker.className,
                   )}
                 />
-                {chip.legend.marker.label}
+                {tr(chip.legend.marker.label)}
               </p>
             )}
             {chip?.legend.note && !chip.legend.limits && (
               <p className="mt-1 text-sm text-text-tertiary">
-                {chip.legend.note}
+                {tr(chip.legend.note)}
               </p>
             )}
             {modelOn && (
               <p className="mt-1 text-sm text-text-secondary" role="status">
-                {!modelCurrent && "Loading model forecast…"}
-                {modelCurrent &&
-                  !modelGridData?.available &&
-                  "This model's forecast is unavailable right now."}
-                {modelCurrent &&
-                  modelGridData?.available &&
-                  `${getMapModel(activeModel)?.label ?? activeModel} · ${frames[step]?.label ?? "Now"}`}
+                {tr(!modelCurrent && "Loading model forecast…")}
+                {tr(
+                  modelCurrent &&
+                    !modelGridData?.available &&
+                    "This model's forecast is unavailable right now.",
+                )}
+                {tr(
+                  modelCurrent &&
+                    modelGridData?.available &&
+                    `${getMapModel(activeModel)?.label ?? activeModel} · ${frames[step]?.label ?? "Now"}`,
+                )}
               </p>
             )}
             {aqOn && (
               <p className="mt-1 text-sm text-text-secondary" role="status">
-                {gridState === "loading" && "Loading air quality…"}
-                {gridState === "error" &&
-                  "Air quality is unavailable right now."}
-                {gridState === "ready" &&
-                  centerAqi === null &&
-                  "No air quality reading for this area."}
-                {gridState === "ready" &&
-                  centerAqi !== null &&
-                  centerBand !== null &&
-                  `${location.name}: ${Math.round(centerAqi)}, ${AQI_BAND_LABELS[centerBand]}`}
+                {tr(gridState === "loading" && "Loading air quality…")}
+                {tr(
+                  gridState === "error" &&
+                    "Air quality is unavailable right now.",
+                )}
+                {tr(
+                  gridState === "ready" &&
+                    centerAqi === null &&
+                    "No air quality reading for this area.",
+                )}
+                {tr(
+                  gridState === "ready" &&
+                    centerAqi !== null &&
+                    centerBand !== null &&
+                    `${location.name}: ${Math.round(centerAqi)}, ${AQI_BAND_LABELS[centerBand]}`,
+                )}
               </p>
             )}
           </div>
@@ -714,7 +727,9 @@ export function MapDashboard({ location }: MapDashboardProps) {
             onClick={toggleSheet}
             aria-expanded={sheetOpen}
             aria-controls={sheetId}
-            aria-label={sheetOpen ? "Collapse map layers" : "Expand map layers"}
+            aria-label={tr(
+              sheetOpen ? "Collapse map layers" : "Expand map layers",
+            )}
             // mzizi-spacing-exempt: pulls the 45px collapse control into the card's own padding so its glyph meets the card edge; it overlaps padding only, never another target
             className="duiker -mr-2 -mt-1"
           >
@@ -750,23 +765,25 @@ export function MapDashboard({ location }: MapDashboardProps) {
           <div className="mt-2 text-sm">
             {chip.legend.note && (
               <p className="text-text-tertiary">
-                {chip.legend.note}
+                {tr(chip.legend.note)}
                 {wildfireOn && frames[step] && (
                   <>
                     {" · "}
                     <span role="status">
-                      {`${utcDayLabel(frames[step].timestamp)} (UTC day)${frames[step].label === "Today" ? ", so far" : ""}`}
+                      {tr(
+                        `${utcDayLabel(frames[step].timestamp)} (UTC day)${frames[step].label === "Today" ? ", so far" : ""}`,
+                      )}
                     </span>
                   </>
                 )}
               </p>
             )}
-            <p className="mt-1 text-text-secondary">{chip.legend.limits}</p>
+            <p className="mt-1 text-text-secondary">{tr(chip.legend.limits)}</p>
           </div>
         )}
 
         <div id={sheetId} hidden={!sheetOpen} className="mt-3">
-          <h3 className="sr-only">Map layers and time</h3>
+          <h3 className="sr-only">{tr("Map layers and time")}</h3>
           <ChartErrorBoundary name="map layers">
             <WeatherLayerPanel
               activeLayer={activeLayer}

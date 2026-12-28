@@ -1,5 +1,6 @@
 import * as React from "react";
 import { barHeights } from "./geometry";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface MiniBarsProps {
   values: number[];
@@ -25,6 +26,7 @@ export function MiniBars({
   highlightIndex,
   label = "Bar chart",
 }: MiniBarsProps) {
+  const tr = useTranslate();
   const heights = barHeights(values, max);
   const n = heights.length || 1;
   const slot = VB_W / n;
@@ -36,7 +38,7 @@ export function MiniBars({
       preserveAspectRatio="none"
       className="h-28 w-full"
       role="img"
-      aria-label={`${label}: ${values.length} values`}
+      aria-label={tr(`${label}: ${values.length} values`)}
     >
       {heights.map((h, i) => {
         const height = Math.max(1, (h / 100) * VB_H);

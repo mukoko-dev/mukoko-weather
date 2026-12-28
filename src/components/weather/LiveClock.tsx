@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useHydrated } from "@/lib/use-hydrated";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Formats a Date as the human clock label, e.g. "Friday, 3 July 2026 at 08:33".
@@ -22,6 +23,7 @@ export function formatDateTime(date: Date): string {
 
 /** Displays the user's current browser date and time, updated every minute. */
 export function LiveClock() {
+  const tr = useTranslate();
   // The clock reflects the *client's* wall clock, which differs from the
   // server's at SSR time — rendering it during hydration would cause a text
   // mismatch (React hydration error 418). Gate on `useHydrated()`: the server and the
@@ -41,9 +43,9 @@ export function LiveClock() {
   return (
     <p
       className="text-sm text-text-tertiary"
-      aria-label={`Current time: ${label}`}
+      aria-label={tr(`Current time: ${label}`)}
     >
-      {label}
+      {tr(label)}
     </p>
   );
 }

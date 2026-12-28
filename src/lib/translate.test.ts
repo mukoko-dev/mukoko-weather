@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { createTranslator, english } from "./translate";
+
+const tr = createTranslator({
+  "Feels like": "体感温度",
+  Tonight: "今晚",
+  Mon: "周一",
+  Rain: "雨",
+  "Go indoors.": "请进入室内。",
+  "Rain is likely.": "可能下雨。",
+  "Rain in about {#n} hours": "约{n}小时后有雨",
+  "{day}, between {from} and {to}": "{day}{from}至{to}",
+  "{day} {#n}: {sky}": "{day}{n}日：{sky}",
+  "Weather in {*place}": "{place}的天气",
+  "Weather in {*place} is unavailable": "暂无{place}的天气",
+});
+
+describe("english", () => {
+  it("returns exactly what it is given", () => {
+    const node = { some: "element" };
+    expect(english("Feels like")).toBe("Feels like");
+    expect(english(node)).toBe(node);
+  });
+});
+
+describe("createTranslator", () => {
+  it("translates a phrase the catalog holds", () => {
+    expect(tr("Feels like")).toBe("体感温度");
+  });
+
+  it("leaves a phrase it does not hold in English", () => {
+    expect(tr("Dew point")).toBe("Dew point");
+    expect(tr("toString")).toBe("toString");
+  });
+
+  it("returns anything but a string as it is", () => {
+    const node = { some: "element" };
+    expect(tr(node)).toBe(node);
+    expect(tr(12)).toBe(12);
+    expect(tr(null)).toBeNull();
+    expect(tr(undefined)).toBeUndefined();
+  });
+
+  it("keeps the spaces around a phrase, which join it to what is beside it", () => {
+    expect(tr(" Rain ")).toBe(" 雨 ");
+    expect(tr(" ")).toBe(" ");
+  });
+
+  it("fills a sentence's blanks, and translates what it knows in them", () => {
+    expect(tr("Rain in about 3 hours")).toBe("约3小时后有雨");
+    expect(tr("Tonight, between 22:00 and 06:00")).toBe("今晚22:00至06:00");
+    expect(tr("Weather in Harare")).toBe("Harare的天气");
+  });
+
+  it("leaves a sentence alone when a word in it is unknown, unless a name goes there", () => {
+    expect(tr("Tonight, between dusk and dawn")).toBe(
+      "Tonight, between dusk and dawn",
+    );
+    expect(tr("Tue 9: Rain")).toBe("Tue 9: Rain");
+    expect(tr("Weather in Phuket Island")).toBe("Phuket Island的天气");
+  });
+
+  it("takes only a number for a number blank", () => {
+    expect(tr("Rain in about a few hours")).toBe("Rain in about a few hours");
+    expect(tr("Mon 9: Rain")).toBe("周一9日：雨");
+  });
+
+  it("prefers the entry that says the most", () => {
+    expect(tr("Weather in Harare is unavailable")).toBe("暂无Harare的天气");
+  });
+
+  it("never reads a value as a replacement pattern", () => {
+    expect(tr("Weather in $& $1")).toBe("$& $1的天气");
+  });
+
+  it("translates two sentences only when it knows both", () => {
+    expect(tr("Rain is likely. Go indoors.")).toBe("可能下雨。请进入室内。");
+    expect(tr("Rain is likely. Wear a hat.")).toBe(
+      "Rain is likely. Wear a hat.",
+    );
+  });
+
+  it("translates facts joined by a dot only when it knows them all", () => {
+    expect(tr("Tonight · Rain")).toBe("今晚 · 雨");
+    expect(tr("Tonight · Hail")).toBe("Tonight · Hail");
+  });
+
+  it("is safe to apply twice", () => {
+    expect(tr(tr("Feels like"))).toBe("体感温度");
+  });
+});

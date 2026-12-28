@@ -20,6 +20,7 @@ import type { WeatherLocation } from "@/lib/locations";
 import { trackEvent } from "@/lib/analytics";
 import type { AISummaryUser } from "./AISummary";
 import { ShamwariSignInCTA } from "./ShamwariSignInCTA";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -59,6 +60,7 @@ export function AISummaryChat({
   season,
   user,
 }: Props) {
+  const tr = useTranslate();
   const [expanded, setExpanded] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -200,14 +202,14 @@ export function AISummaryChat({
   if (!user)
     return (
       <ShamwariSignInCTA
-        title="Ask Shamwari about this weather"
-        body={`Sign in to chat with Mukoko's AI about ${location.name}.`}
+        title={tr("Ask Shamwari about this weather")}
+        body={tr(`Sign in to chat with Mukoko's AI about ${location.name}.`)}
         accent="tanzanite"
       />
     );
 
   return (
-    <section aria-label="AI weather follow-up chat">
+    <section aria-label={tr("AI weather follow-up chat")}>
       <div className="acacia border-tanzanite/40 p-0 shadow-sm">
         {/* Expand/collapse toggle */}
         <button
@@ -219,7 +221,7 @@ export function AISummaryChat({
           <div className="flex items-center gap-2">
             <SparklesIcon size={16} className="text-tanzanite" />
             <span className="text-base font-medium text-text-primary">
-              Ask a follow-up question
+              {tr("Ask a follow-up question")}
             </span>
           </div>
           {expanded ? (
@@ -234,7 +236,9 @@ export function AISummaryChat({
             {/* Suggested prompts (shown when no messages yet) */}
             {messages.length === 0 && suggestedPrompts.length > 0 && (
               <div className="pb-3 pt-4">
-                <p className="hornbill font-medium mb-2">Suggested questions</p>
+                <p className="hornbill font-medium mb-2">
+                  {tr("Suggested questions")}
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {suggestedPrompts.map((prompt) => (
                     <button
@@ -244,7 +248,7 @@ export function AISummaryChat({
                       type="button"
                       disabled={loading}
                     >
-                      {prompt.label}
+                      {tr(prompt.label)}
                     </button>
                   ))}
                 </div>
@@ -274,7 +278,7 @@ export function AISummaryChat({
                 {/* Loading indicator */}
                 {loading && (
                   <div className="mr-8 rounded-[var(--radius-input)] bg-surface-base px-3">
-                    <TypingDots size="sm" label="Thinking..." />
+                    <TypingDots size="sm" label={tr("Thinking...")} />
                   </div>
                 )}
 
@@ -290,19 +294,22 @@ export function AISummaryChat({
                 {shamwariEnabled ? (
                   <>
                     <p className="gazelle">
-                      For a deeper conversation, continue in Shamwari chat.
+                      {tr(
+                        "For a deeper conversation, continue in Shamwari chat.",
+                      )}
                     </p>
                     <ShamwariCTA
                       context={shamwariContext}
-                      label="Continue in Shamwari"
+                      label={tr("Continue in Shamwari")}
                       variant="tanzanite"
                       className="mt-2"
                     />
                   </>
                 ) : (
                   <p className="gazelle">
-                    You&apos;ve reached the follow-up limit for this
-                    conversation.
+                    {tr(
+                      "You've reached the follow-up limit for this conversation.",
+                    )}
                   </p>
                 )}
               </div>
@@ -317,8 +324,8 @@ export function AISummaryChat({
                 onSend={() => sendMessage(input)}
                 disabled={loading}
                 maxHeight={96}
-                placeholder="Ask about this weather..."
-                ariaLabel="Follow-up question"
+                placeholder={tr("Ask about this weather...")}
+                ariaLabel={tr("Follow-up question")}
                 sendLabel="Send follow-up question"
                 textareaRef={inputRef}
               />
@@ -329,7 +336,7 @@ export function AISummaryChat({
               <div className="mt-2 text-center">
                 <ShamwariCTA
                   context={shamwariContext}
-                  label="Continue in Shamwari for a deeper conversation"
+                  label={tr("Continue in Shamwari for a deeper conversation")}
                   variant="text"
                   icon="map-pin"
                 />

@@ -9,6 +9,7 @@ import {
 } from "@/lib/hero-card";
 import type { HourlyWeather } from "@/lib/weather";
 import { HERO_CURVE_CLASS } from "./hero-card-classes";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** What the curve is drawn from (the hero's clock has to be known first). */
 export interface HeroCurveSource {
@@ -33,6 +34,7 @@ function CurveLabel({
   label: HeroCurveLabel;
   className: string;
 }) {
+  const tr = useTranslate();
   return (
     // mzizi-text-exempt: 1 unit is 1 CSS px here (the viewBox is the measured width), so the size is the --text-caption token at 14px and is not scaled
     <text
@@ -41,7 +43,7 @@ function CurveLabel({
       textAnchor={label.anchor}
       className={`text-[length:var(--text-caption)] tabular-nums ${className}`}
     >
-      {label.text}
+      {tr(label.text)}
     </text>
   );
 }
@@ -70,6 +72,7 @@ export function HeroDayCurve({
   source: HeroCurveSource | null;
   reserve: boolean;
 }) {
+  const tr = useTranslate();
   const gradientId = `hero-curve-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const ref = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({
@@ -145,7 +148,7 @@ export function HeroDayCurve({
     <svg
       ref={ref}
       role="img"
-      aria-label={curve.ariaLabel}
+      aria-label={tr(curve.ariaLabel)}
       focusable="false"
       className={HERO_CURVE_CLASS}
       width="100%"

@@ -12,6 +12,7 @@ import type { Alert, AlertKind } from "@/lib/alerts";
 import { ALERTS_INTRO, emptyAlertsCopy } from "@/lib/alerts";
 import type { AlertSnapshot } from "@/lib/alerts-watch";
 import { viewerOffsetSeconds } from "@/lib/location-time";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** The kinds a person can report from the list, and the report type each opens. */
 export type ReportableKind = Extract<AlertKind, "flooding" | "wildfire">;
@@ -60,6 +61,7 @@ export function NotificationsPanelView({
   onReport,
   onOpenSettings,
 }: NotificationsPanelViewProps) {
+  const tr = useTranslate();
   const reportButtons = (
     kinds: readonly ReportableKind[],
     placeSlug: string | null,
@@ -73,7 +75,7 @@ export function NotificationsPanelView({
             onClick={() => onReport(kind, placeSlug)}
             className="impala-sm"
           >
-            {REPORT_LABEL[kind]}
+            {tr(REPORT_LABEL[kind])}
           </button>
         ))}
       </div>
@@ -81,7 +83,7 @@ export function NotificationsPanelView({
 
   return (
     <div className="flex flex-col gap-[var(--space-stack)]">
-      <p className="dove">{ALERTS_INTRO}</p>
+      <p className="dove">{tr(ALERTS_INTRO)}</p>
 
       <div
         aria-live="polite"
@@ -89,11 +91,11 @@ export function NotificationsPanelView({
       >
         {snapshot === null ? (
           <p role="status" className="dove">
-            Checking your places…
+            {tr("Checking your places…")}
           </p>
         ) : snapshot.shown.length > 0 ? (
           <ul
-            aria-label="Alerts for your places"
+            aria-label={tr("Alerts for your places")}
             className="flex flex-col gap-[var(--space-stack)]"
           >
             {snapshot.shown.map((alert) => (
@@ -121,7 +123,7 @@ export function NotificationsPanelView({
 
       <div>
         <button type="button" onClick={onOpenSettings} className="impala-sm">
-          Alert settings
+          {tr("Alert settings")}
         </button>
       </div>
     </div>
@@ -135,6 +137,7 @@ function EmptyState({
   snapshot: AlertSnapshot;
   reportButtons: ReactNode;
 }) {
+  const tr = useTranslate();
   const copy = emptyAlertsCopy(
     snapshot.result,
     snapshot.result.alerts.length - snapshot.shown.length,
@@ -143,12 +146,12 @@ function EmptyState({
   return (
     <div className="acacia flex flex-col gap-[var(--space-stack)]">
       <div>
-        <h3 className="giraffe">{copy.title}</h3>
-        <p className="gazelle mt-1">{copy.detail}</p>
+        <h3 className="giraffe">{tr(copy.title)}</h3>
+        <p className="gazelle mt-1">{tr(copy.detail)}</p>
       </div>
       {reportButtons && (
         <div className="flex flex-col gap-[var(--gap-floor)]">
-          <p className="dove">Seeing something? Tell your community.</p>
+          <p className="dove">{tr("Seeing something? Tell your community.")}</p>
           {reportButtons}
         </div>
       )}
@@ -165,6 +168,7 @@ function AlertCard({
   reportKind: ReportableKind | null;
   onReport: (kind: ReportableKind, placeSlug: string | null) => void;
 }) {
+  const tr = useTranslate();
   const Icon = KIND_ICON[alert.kind];
   const headingId = `alert-${alert.id.replace(/[^a-z0-9-]/gi, "-")}`;
   return (
@@ -181,24 +185,24 @@ function AlertCard({
         </span>
         <div className="min-w-0">
           <h3 id={headingId} className="giraffe">
-            {alert.headline}
+            {tr(alert.headline)}
           </h3>
           <p className="dove">{alert.placeName}</p>
         </div>
       </div>
-      <p className="gazelle">{alert.message}</p>
+      <p className="gazelle">{tr(alert.message)}</p>
       <dl className="dove flex flex-col gap-0.5">
         <div>
-          <dt className="sr-only">When</dt>
-          <dd>{alert.when}</dd>
+          <dt className="sr-only">{tr("When")}</dt>
+          <dd>{tr(alert.when)}</dd>
         </div>
         <div>
-          <dt className="sr-only">As of</dt>
-          <dd>{alert.asOf}</dd>
+          <dt className="sr-only">{tr("As of")}</dt>
+          <dd>{tr(alert.asOf)}</dd>
         </div>
         <div>
-          <dt className="sr-only">Source</dt>
-          <dd>{alert.source}</dd>
+          <dt className="sr-only">{tr("Source")}</dt>
+          <dd>{tr(alert.source)}</dd>
         </div>
       </dl>
       {reportKind && (
@@ -208,7 +212,7 @@ function AlertCard({
             onClick={() => onReport(reportKind, alert.placeSlug)}
             className="impala-sm"
           >
-            {REPORT_LABEL[reportKind]}
+            {tr(REPORT_LABEL[reportKind])}
           </button>
         </div>
       )}

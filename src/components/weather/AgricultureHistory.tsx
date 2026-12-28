@@ -17,6 +17,7 @@ import {
   type HistorySummary,
 } from "@/lib/agriculture";
 import { workerData } from "@/lib/worker-data";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The past 30 days against climate normals: recorded rain and mean
@@ -69,6 +70,7 @@ function averageNormals(a: Normals, b: Normals): Normals {
 }
 
 export function AgricultureHistory({ slug, lat, lon, modelRain30dMm }: Props) {
+  const tr = useTranslate();
   const [history, setHistory] = useState<HistoryState | null>(null);
   const [normals, setNormals] = useState<Normals | null>(null);
   // Bumped by "Try again": reruns the effect below.
@@ -147,12 +149,12 @@ export function AgricultureHistory({ slug, lat, lon, modelRain30dMm }: Props) {
   return (
     <section aria-labelledby="agri-history" className="acacia space-y-3">
       <h2 id="agri-history" className="giraffe">
-        Past 30 days against normal
+        {tr("Past 30 days against normal")}
       </h2>
       {loading ? (
         <div
           role="status"
-          aria-label="Loading history"
+          aria-label={tr("Loading history")}
           className="grid grid-cols-2 gap-2 sm:grid-cols-4"
         >
           {Array.from({ length: 4 }).map((_, i) => (
@@ -189,8 +191,9 @@ export function AgricultureHistory({ slug, lat, lon, modelRain30dMm }: Props) {
             ]}
           />
           <p className="dove">
-            Normals: 1991–2020 average over the same 30 days (ERA5 via
-            Open-Meteo).
+            {tr(
+              "Normals: 1991–2020 average over the same 30 days (ERA5 via Open-Meteo).",
+            )}
           </p>
           {trouble && (
             <div
@@ -198,7 +201,7 @@ export function AgricultureHistory({ slug, lat, lon, modelRain30dMm }: Props) {
               role="status"
               data-history-trouble
             >
-              <p className="dove">{trouble}</p>
+              <p className="dove">{tr(trouble)}</p>
               <button
                 type="button"
                 className="impala-sm"
@@ -207,7 +210,7 @@ export function AgricultureHistory({ slug, lat, lon, modelRain30dMm }: Props) {
                   setAttempt((n) => n + 1);
                 }}
               >
-                Try again
+                {tr("Try again")}
               </button>
             </div>
           )}
