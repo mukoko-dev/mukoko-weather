@@ -137,6 +137,34 @@ export async function getMyProfile(user: WorkOSUser): Promise<MyProfile> {
   }
 }
 
+/** How many joined accounts to follow before giving up: never round a loop. */
+const MAX_JOINS = 5;
+
+/**
+ * The photo on the signed-in person's Mukoko account, or null when there is
+ * none. An account that was joined to another one is followed to that one, so a
+ * person sees their photo whichever of their addresses they signed in with.
+ * Rejects when the record could not be read: that is not "no photo".
+ */
+export async function getMyPicture(
+  workosUserId: string,
+): Promise<string | null> {
+  const read = (filter: Record<string, unknown>) =>
+    personsCollection().findOne(filter, {
+      projection: { picture: 1, isActive: 1, mergedIntoPersonId: 1 },
+    }) as Promise<Record<string, unknown> | null>;
+
+  let doc = await read({ workosUserId });
+  for (let i = 0; i < MAX_JOINS; i++) {
+    const joinedTo = toStringOrNull(doc?.mergedIntoPersonId);
+    if (!joinedTo) {
+      return doc && doc.isActive !== false ? toStringOrNull(doc.picture) : null;
+    }
+    doc = await read({ _id: joinedTo });
+  }
+  return null;
+}
+
 /**
  * The caller's active `entity.memberships`, with the organisation name and
  * type resolved from `entity.entities`. Memberships whose role grants no
