@@ -5,7 +5,6 @@ import {
   SKY_CLASS,
   activityDotClass,
   currentHourIndex,
-  formatFeelsLike,
   formatHighLowParts,
   skyTexture,
   heroLocalTime,
@@ -102,24 +101,6 @@ describe("formatHighLowParts", () => {
     expect(formatHighLowParts(undefined, 25)).toBeNull();
     expect(formatHighLowParts(34, null)).toBeNull();
     expect(formatHighLowParts(Number.NaN, 25)).toBeNull();
-  });
-});
-
-describe("formatFeelsLike", () => {
-  it("is the hero's third part, rounded to a whole degree", () => {
-    expect(formatFeelsLike(26.6)).toBe("Feels 27°");
-    expect(formatFeelsLike(-3.4)).toBe("Feels -3°");
-  });
-
-  it("never prints -0", () => {
-    expect(formatFeelsLike(-0.2)).toBe("Feels 0°");
-  });
-
-  it("is null when the value is missing or not finite, never 'Feels NaN°'", () => {
-    expect(formatFeelsLike(undefined)).toBeNull();
-    expect(formatFeelsLike(null)).toBeNull();
-    expect(formatFeelsLike(Number.NaN)).toBeNull();
-    expect(formatFeelsLike(Number.POSITIVE_INFINITY)).toBeNull();
   });
 });
 
@@ -596,21 +577,18 @@ describe("sky tokens — contrast", () => {
     }
   });
 
-  it("the Quick actions group is clear over the sky: no fill, no border, no shadow, its icons in --sky-fg", () => {
-    // "clear" asked for, or "auto" with a sky hero on the page and nothing of
-    // its content under the group yet.
-    const at = css.indexOf('.hadeda[data-tone="clear"],');
-    expect(at, "no clear look").toBeGreaterThan(-1);
-    const clear = css.slice(at, css.indexOf("}", at));
-    expect(clear).toContain(
-      'body:has([data-sky-hero]) .hadeda[data-tone="auto"]:not([data-past-sky])',
-    );
-    expect(clear).toContain("--hadeda-fill: transparent");
-    expect(clear).toContain("--hadeda-ink: var(--sky-fg)");
-    expect(clear).toContain("--hadeda-control: transparent");
-    expect(clear).toContain("--hadeda-ring: var(--sky-fg)");
-    expect(clear).not.toMatch(/border|shadow|blur/);
-    // Neither look draws a border, a shadow or a blur on the group.
+  it("the header is clear over the sky until the page is scrolled, and its text takes the sky's colour", () => {
+    const at = css.indexOf('[data-slot="mzizi-header"]:not([data-scrolled])');
+    expect(at, "no clear header").toBeGreaterThan(-1);
+    const rules = css.slice(at, css.indexOf("/* =====", at));
+    // Mzizi's header has no surface of its own until it is scrolled.
+    expect(rules).not.toContain("background-color");
+    for (const token of ["--foreground", "--muted-foreground", "--ring"]) {
+      expect(rules).toContain(`${token}: var(--sky-fg)`);
+    }
+  });
+
+  it("the map's Quick actions group draws no border, shadow or blur", () => {
     const group = blockBody(".hadeda");
     expect(group).not.toMatch(
       /(^|\s)border(-(width|color|style))?:|box-shadow:|blur|filter/,

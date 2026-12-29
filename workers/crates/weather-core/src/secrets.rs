@@ -58,6 +58,24 @@ pub const NYUCHI_API_KEY: &str = "NYUCHI_API_KEY";
 /// `stations/wrangler.jsonc` and `stations` is listed in `workers` below (the
 /// test `each_worker_binds_exactly_the_secrets_it_reads` holds the two together).
 pub const NYUCHI_STATIONS_API_KEY: &str = "NYUCHI_STATIONS_API_KEY";
+/// This app's Nyuchi Servers API caller key (client `nyk_weather`, scopes
+/// `weather-read`, `weather-write`, `places-read`). The store holds the
+/// `nys_` secret alone, so it is sent beside the client id
+/// ([`servers_api_headers`]) over the `SERVERS_API` service binding. The places
+/// Worker uses it for the live place search (Kweli, then OpenStreetMap), and
+/// for stored places when `PLACES_BACKEND=servers`; the forecast Worker for the
+/// season calendars when `SEASONS_BACKEND=servers`.
+pub const SERVERS_API_KEY: &str = "SERVERS_API_KEY";
+/// The client id the Servers API knows [`SERVERS_API_KEY`] by.
+pub const SERVERS_API_CLIENT_ID: &str = "nyk_weather";
+/// The headers that carry [`SERVERS_API_KEY`]: the client id and the secret.
+/// The Servers API refuses the secret on its own (a `401`).
+pub fn servers_api_headers(secret: &str) -> [(&'static str, &str); 2] {
+    [
+        ("x-client-id", SERVERS_API_CLIENT_ID),
+        ("x-client-secret", secret.trim()),
+    ]
+}
 /// The bearer key first-party services present to mukoko-weather-internal.
 pub const WEATHER_SERVICE_API_KEY: &str = "WEATHER_SERVICE_API_KEY";
 /// CheckWX API key: the METAR fallback when the Aviation Weather Center fails.
@@ -109,7 +127,7 @@ pub struct SecretSpec {
 }
 
 /// Every secret the Workers read.
-pub const ALL: [SecretSpec; 10] = [
+pub const ALL: [SecretSpec; 11] = [
     SecretSpec {
         name: TOMORROW_API_KEY,
         store: "MUKOKO_WEATHER_TOMORROW_API_KEY",
@@ -179,6 +197,14 @@ pub const ALL: [SecretSpec; 10] = [
         secret_name: "MUKOKO_WEATHER_ALERT_SENDER_KEY",
         required: true,
         workers: &["jobs"],
+    },
+    // The same store secret the Servers API's edge hashes for `nyk_weather`.
+    SecretSpec {
+        name: SERVERS_API_KEY,
+        store: "MUKOKO_WEATHER_SERVERS_API_KEY",
+        secret_name: "MUKOKO_WEATHER_SERVERS_API_KEY",
+        required: true,
+        workers: &["forecast", "places"],
     },
     // The store secret was created as `OPEN_METEO_API_KEY` (owner,
     // 2026-11-02); only the binding carries the app prefix.
@@ -588,5 +614,18 @@ mod tests {
             .find(|s| s.name == PUSH_SEND_KEY)
             .expect("registered");
         assert_eq!(send.workers, &["jobs", "push"]);
+    }
+
+    #[test]
+    fn the_servers_api_key_is_sent_with_its_client_id() {
+        // The Servers API takes the id and the secret as two headers; the
+        // secret alone in `x-nyuchi-internal-key` is a 401.
+        assert_eq!(
+            servers_api_headers("nys_abc\n"),
+            [
+                ("x-client-id", "nyk_weather"),
+                ("x-client-secret", "nys_abc")
+            ]
+        );
     }
 }

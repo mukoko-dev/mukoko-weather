@@ -120,9 +120,9 @@ describe("ActivityIcon component", () => {
     expect(activityIcon).toContain("return SunIcon");
   });
 
-  it("names the lucide icons the shipped activities use, and never imports the whole library statically", () => {
+  it("names the icons the shipped activities use, and never imports the whole library statically", () => {
     expect(activityIcon).toMatch(
-      /import \{[^}]*\bWheat\b[^}]*\} from "lucide-react"/,
+      /import \{[^}]*\bWheat\b[^}]*\} from "@\/lib\/icons"/,
     );
     expect(activityIcon).not.toMatch(
       /import\s*\{[^}]*\bicons\b[^}]*\}\s*from\s*"lucide-react"/,
@@ -139,10 +139,7 @@ describe("ActivityIcon component", () => {
   });
 
   it("only the lazily loaded activity surfaces import it", () => {
-    const importers = [
-      "../components/weather/ActivityCard.tsx",
-      "../components/weather/MyWeatherModal.tsx",
-    ];
+    const importers = ["../components/weather/ActivityCard.tsx"];
     for (const f of importers) {
       expect(readFileSync(resolve(__dirname, f), "utf-8")).toContain(
         'from "@/lib/activity-icon"',

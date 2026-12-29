@@ -28,9 +28,9 @@
  *   activities:  [{ activityId, createdAt, updatedAt, tombstone }]
  *   savedPlaces: [{ savedPlaceId, createdAt, updatedAt, tombstone, envelope }]
  *
- * The two fields are PROPOSED slots on `Person` in nyuchi/data-infra
- * (`schemas/model/identity.yaml`); until nyuchi has applied them the route is
- * off (`PERSON_PREFERENCES_READY`). Fields that become dead when the CouchDB
+ * `activities` is a slot on `Person` in nyuchi/data-infra
+ * (`schemas/model/identity.yaml`, #212); `savedPlaces` is only proposed, and its
+ * switch is off (`PERSON_SAVED_PLACES_READY`). Fields that become dead when the CouchDB
  * sync goes live are listed in docs/mongodb-schema-map.md.
  *
  * ONE WRITE PER SYNC. A merge reads the record, merges with the pure

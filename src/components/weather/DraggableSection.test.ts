@@ -61,7 +61,7 @@ describe("DraggableSection — drag handle usability (regression)", () => {
   });
 
   it("marks the handle with an accessible label and touch-none for dragging", () => {
-    expect(source).toContain('aria-label="Drag to reorder section"');
+    expect(source).toContain('aria-label={tr("Drag to reorder section")}');
     expect(source).toContain("touch-none");
     expect(source).toContain("cursor-grab");
   });

@@ -93,6 +93,20 @@ export function PrivacyContent() {
             storage.
           </p>
           <p className="mt-2">
+            When you are signed in, the interests and activities you choose are
+            saved on your Mukoko profile, so they are there on your other
+            devices and in Mukoko News and Mukoko Events. Remove one and it is
+            removed from your profile too. Your saved locations are not saved on
+            your profile.
+          </p>
+          <p className="mt-2">
+            When you are signed in, you can add a home and a work address to
+            your Mukoko profile. Both are optional, only you can see them, and
+            you can remove them at any time. To know roughly where an address
+            is, we ask OpenStreetMap for its street or suburb, never the house
+            number and never who is asking.
+          </p>
+          <p className="mt-2">
             So that the app can show your weather straight away when you open it
             again, it also keeps a copy of the last forecast it showed on your
             home screen: one place, in your browser&apos;s local storage on this
@@ -236,22 +250,13 @@ export function PrivacyContent() {
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-text-primary">
-                MapTiler Cloud
-              </dt>
+              <dt className="font-semibold text-text-primary">Nyuchi Maps</dt>
               <dd className="mt-1">
-                Map tile provider for base map rendering. MapTiler receives tile
-                requests from your browser which include your IP address as part
-                of standard web requests. No personal data beyond standard
-                request metadata is transmitted. See their{" "}
-                <a
-                  href="https://www.maptiler.com/privacy-policy/"
-                  className="sunbird"
-                  rel="noopener noreferrer"
-                >
-                  privacy policy
-                </a>
-                .
+                Our own base map service, at maps.nyuchi.com. Your browser asks
+                it for the map tiles you look at, and these requests include
+                your IP address as part of standard web requests. No personal
+                data beyond standard request metadata is sent. It runs on
+                Cloudflare, and its map data comes from OpenStreetMap.
               </dd>
             </div>
             <div>

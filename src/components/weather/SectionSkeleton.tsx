@@ -1,15 +1,19 @@
+"use client";
+
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Generic section skeleton (backward-compatible default)
 // ---------------------------------------------------------------------------
 
 export function SectionSkeleton({ className }: { className?: string } = {}) {
+  const tr = useTranslate();
   return (
     <div
       className={`chameleon ${className ?? "h-32"}`}
       role="status"
-      aria-label="Loading section"
+      aria-label={tr("Loading section")}
     />
   );
 }
@@ -20,11 +24,12 @@ export function SectionSkeleton({ className }: { className?: string } = {}) {
 // ---------------------------------------------------------------------------
 
 export function ReportsSkeleton() {
+  const tr = useTranslate();
   return (
     <div
       className="space-y-3"
       role="status"
-      aria-label="Loading community reports"
+      aria-label={tr("Loading community reports")}
     >
       {/* Header row: heading + button */}
       <div className="flex items-center justify-between">
@@ -43,8 +48,13 @@ export function ReportsSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function HourlyForecastSkeleton() {
+  const tr = useTranslate();
   return (
-    <div className="baobab" role="status" aria-label="Loading hourly forecast">
+    <div
+      className="baobab"
+      role="status"
+      aria-label={tr("Loading hourly forecast")}
+    >
       {/* Heading */}
       <Skeleton className="h-6 w-44" />
       {/* Chart area */}
@@ -72,8 +82,9 @@ export function HourlyForecastSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function ActivityInsightsSkeleton() {
+  const tr = useTranslate();
   return (
-    <div role="status" aria-label="Loading activity insights">
+    <div role="status" aria-label={tr("Loading activity insights")}>
       {/* Section header: title + Edit action */}
       <div className="mb-[var(--space-stack)] flex items-center justify-between">
         <Skeleton className="h-6 w-32" />
@@ -106,8 +117,13 @@ export function ActivityInsightsSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function DailyForecastSkeleton() {
+  const tr = useTranslate();
   return (
-    <div className="baobab" role="status" aria-label="Loading daily forecast">
+    <div
+      className="baobab"
+      role="status"
+      aria-label={tr("Loading daily forecast")}
+    >
       {/* Heading */}
       <Skeleton className="h-6 w-36" />
       {/* Chart area */}
@@ -145,11 +161,12 @@ export function DailyForecastSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function AISummarySkeleton() {
+  const tr = useTranslate();
   return (
     <div
       className="baobab border-tanzanite/40"
       role="status"
-      aria-label="Loading AI summary"
+      aria-label={tr("Loading AI summary")}
     >
       {/* Header: icon + title */}
       <div className="flex items-center gap-2">
@@ -174,11 +191,12 @@ export function AISummarySkeleton() {
 // ---------------------------------------------------------------------------
 
 export function AISummaryChatSkeleton() {
+  const tr = useTranslate();
   return (
     <div
       className="acacia border-tanzanite/40 p-0"
       role="status"
-      aria-label="Loading follow-up chat"
+      aria-label={tr("Loading follow-up chat")}
     >
       {/* Collapsed header */}
       <div className="flex items-center justify-between px-4 py-3 min-h-[var(--touch-target-min)]">
@@ -198,19 +216,20 @@ export function AISummaryChatSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function MapPreviewSkeleton() {
+  const tr = useTranslate();
   return (
     <div
       className="baobab p-0 overflow-hidden"
       role="status"
-      aria-label="Loading weather map"
+      aria-label={tr("Loading weather map")}
     >
       {/* Header: heading + link */}
       <div className="flex items-center justify-between p-5 pb-2 sm:px-6">
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-5 w-24" />
       </div>
-      {/* Map area — square, matches MapPreview */}
-      <Skeleton className="aspect-square w-full rounded-none" />
+      {/* Map area — wide, 4:3 in the side column, matches MapPreview */}
+      <Skeleton className="aspect-[8/5] max-h-96 w-full rounded-none lg:aspect-[4/3]" />
     </div>
   );
 }
@@ -221,11 +240,12 @@ export function MapPreviewSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function AirQualityWideSkeleton() {
+  const tr = useTranslate();
   return (
     <div
       className="chameleon mb-[var(--space-stack)] flex min-w-0 flex-col gap-3 p-[var(--space-card)]"
       role="status"
-      aria-label="Loading air quality"
+      aria-label={tr("Loading air quality")}
     >
       <Skeleton className="h-4 w-28" />
       <Skeleton className="h-10 w-20 rounded-[var(--radius-sm)]" />
@@ -237,15 +257,16 @@ export function AirQualityWideSkeleton() {
 
 // ---------------------------------------------------------------------------
 // Air quality map skeleton
-// Matches: large square AirQualityMapCard (aspect-square, max 28rem)
+// Matches: AirQualityMapCard (8:5, 4:3 in the side column)
 // ---------------------------------------------------------------------------
 
 export function AirQualityMapSkeleton() {
+  const tr = useTranslate();
   return (
     <div
-      className="chameleon aspect-square max-h-[28rem] w-full"
+      className="chameleon aspect-[8/5] max-h-96 w-full lg:aspect-[4/3]"
       role="status"
-      aria-label="Loading air quality map"
+      aria-label={tr("Loading air quality map")}
     />
   );
 }
@@ -256,11 +277,12 @@ export function AirQualityMapSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function HazeSkeleton() {
+  const tr = useTranslate();
   return (
     <div
       className="chameleon mb-[var(--space-stack)] h-20 w-full"
       role="status"
-      aria-label="Loading haze outlook"
+      aria-label={tr("Loading haze outlook")}
     />
   );
 }
@@ -271,10 +293,11 @@ export function HazeSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function AgricultureSnapshotSkeleton() {
+  const tr = useTranslate();
   return (
     <div
       role="status"
-      aria-label="Loading agriculture snapshot"
+      aria-label={tr("Loading agriculture snapshot")}
       className="chameleon w-full space-y-4 p-[var(--space-card)]"
     >
       <div className="h-6 w-2/3 rounded-full bg-surface-dim" />
@@ -305,11 +328,12 @@ export function AgricultureSnapshotSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function SupportBannerSkeleton() {
+  const tr = useTranslate();
   return (
     <div
       className="rounded-[var(--radius-card)] border border-text-tertiary/20 bg-surface-card p-0 shadow-sm"
       role="status"
-      aria-label="Loading support banner"
+      aria-label={tr("Loading support banner")}
     >
       <div className="p-[var(--space-card)]">
         {/* Dot + heading */}
@@ -332,11 +356,12 @@ export function SupportBannerSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function LocationInfoSkeleton() {
+  const tr = useTranslate();
   return (
     <div
       className="baobab"
       role="status"
-      aria-label="Loading location information"
+      aria-label={tr("Loading location information")}
     >
       {/* Heading */}
       <Skeleton className="h-6 w-36" />
@@ -359,8 +384,9 @@ export function LocationInfoSkeleton() {
 // ---------------------------------------------------------------------------
 
 export function EnsoOutlookSkeleton() {
+  const tr = useTranslate();
   return (
-    <div className="baobab" role="status" aria-label="Loading">
+    <div className="baobab" role="status" aria-label={tr("Loading")}>
       {/* Heading */}
       <Skeleton className="h-6 w-56" />
       {/* Phase + strength badges */}

@@ -1,7 +1,8 @@
 /**
  * Seed data for the `regions` MongoDB collection.
  *
- * Read only by `POST /api/db-init` (one-time bootstrap) and tests.
+ * Read only by tests: the `/api/db-init` bootstrap that synced it was removed
+ * 2026-11-29.
  *
  * NOTE: The app is fully global — no geographic restrictions. These region
  * definitions are retained for reference (map centering, analytics, etc.)

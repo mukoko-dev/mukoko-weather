@@ -12,7 +12,8 @@
 //!
 //! 1. D1 `place_daily`: the days `mukoko-weather-jobs` RECORDED from the
 //!    forecast (one a day for every seed place).
-//! 2. MongoDB `weather.weather_history` through the bridge: the days the old
+//! 2. MongoDB `weather.weather_history` through the bridge, or with
+//!    `HISTORY_BACKEND=servers` through the Servers API first: the days the old
 //!    Python backend recorded and every archive day we filled before. Workers
 //!    never write MongoDB directly; the bridge validates and inserts.
 //! 3. For the past dates neither holds: NASA POWER, then Open-Meteo's archive
@@ -53,8 +54,9 @@ use weather_core::budget::Action;
 use weather_core::community::storage_slug;
 use weather_core::geo::valid_coordinates;
 use weather_core::history::{
-    self as h, Day, ProviderSpec, StoreRead, COORD_MAX_RANGE_DAYS, MAX_DAYS_PER_WRITE,
-    MAX_FETCHES_PER_CALL, RUN_MERGE_GAP_DAYS, SOURCE_NASA_POWER, SOURCE_OPEN_METEO_ARCHIVE,
+    self as h, Day, HistoryBackend, ProviderSpec, StoreRead, COORD_MAX_RANGE_DAYS,
+    MAX_DAYS_PER_WRITE, MAX_FETCHES_PER_CALL, RUN_MERGE_GAP_DAYS, SOURCE_NASA_POWER,
+    SOURCE_OPEN_METEO_ARCHIVE,
 };
 use weather_core::locations::{self, LocationDoc};
 use weather_edge::{config, error, get_with_timeout, json, now_ms, FetchError};
@@ -62,6 +64,7 @@ use worker::{Context, Env, Method, Request, Response, Result};
 
 use crate::bridge;
 use crate::budget::{self, Caller};
+use crate::sources;
 
 const DB: &str = "WEATHER_DB";
 const CACHE: &str = "CACHE";
@@ -242,7 +245,7 @@ pub async fn serve(
 
     // 1 + 2: what we hold.
     let (d1, d1_read) = read_d1(env, &target, &range_start, &range_end).await;
-    let (mongo, mongo_read) = read_bridge(env, &target, &range_start, &range_end).await;
+    let (mongo, mongo_read) = read_mongo(env, &target, &range_start, &range_end).await;
     let mut docs = d1;
     docs.extend(mongo);
     let order = target.mongo_keys.clone();
@@ -411,6 +414,20 @@ async fn read_d1(env: &Env, t: &Target, start: &str, end: &str) -> (Vec<Value>, 
         })
         .collect();
     (docs, StoreRead::Read)
+}
+
+/// The days MongoDB holds: with `HISTORY_BACKEND=servers` from the Servers API,
+/// and from the bridge when that is off or does not answer.
+async fn read_mongo(env: &Env, t: &Target, start: &str, end: &str) -> (Vec<Value>, StoreRead) {
+    if let ([key], HistoryBackend::Servers) =
+        (t.mongo_keys.as_slice(), sources::history_backend(env))
+    {
+        let place = t.aliases.then_some((t.lat, t.lon));
+        if let Ok(days) = sources::servers_history(env, key, place, start, end).await {
+            return (days, StoreRead::Read);
+        }
+    }
+    read_bridge(env, t, start, end).await
 }
 
 /// The days MongoDB holds, through the bridge. `Failed` when it did not answer

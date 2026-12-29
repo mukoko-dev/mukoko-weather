@@ -18,27 +18,13 @@
  * POST, PUT, PATCH or DELETE, and answered 500 for every request when this
  * handler said so (found by running the built app).
  */
+import { retiredProblem } from "@/lib/retired-api";
+
 const DETAIL =
   "The Python API under /api/py was removed. The weather API is at https://weather-api.mukoko.com/v1/ (see https://weather.mukoko.com/developers).";
 
-function retired(cacheable: boolean): Response {
-  return new Response(
-    JSON.stringify({
-      type: "about:blank",
-      title: "Not Found",
-      status: 404,
-      detail: DETAIL,
-    }),
-    {
-      status: 404,
-      headers: {
-        "Content-Type": "application/problem+json",
-        // Only a read is worth keeping: a write never is.
-        "Cache-Control": cacheable ? "public, max-age=300" : "no-store",
-      },
-    },
-  );
-}
+const retired = (cacheable: boolean): Response =>
+  retiredProblem(DETAIL, cacheable);
 
 export const GET = () => retired(true);
 export const HEAD = () => retired(true);

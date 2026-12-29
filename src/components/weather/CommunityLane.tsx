@@ -10,7 +10,6 @@ import { CardHitArea } from "@/components/ui/card-hit-area";
 import { fetchSuitabilityRules } from "@/lib/suitability-cache";
 import { getReportTypeInfo, unverifiedLabel } from "@/lib/report-types";
 import { loadReports } from "@/lib/reports-api";
-import { useAppStore } from "@/lib/store";
 import type { WeatherData } from "@/lib/weather";
 import { weatherOffsetSeconds } from "@/lib/location-time";
 import type { SuitabilityRuleDoc } from "@/lib/db";
@@ -32,6 +31,7 @@ import {
   type PinGroup,
   type ReportLike,
 } from "@/lib/community-lane";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface CommunityLaneProps {
   /** Location slug — keys the community reports feed. */
@@ -40,7 +40,7 @@ export interface CommunityLaneProps {
   lat: number;
   lon: number;
   weather: WeatherData;
-  /** Activity ids from the user's My Weather selection, in display order. */
+  /** Activity ids a person chose on their Profile, in display order. */
   selectedActivities: string[];
   /**
    * Opens the full activity advice sheet. Called with an activity id when a
@@ -136,9 +136,9 @@ export function CommunityLane({
   selectedActivities,
   onOpenAdvice,
 }: CommunityLaneProps) {
+  const tr = useTranslate();
   const headingId = useId();
   const panelId = useId();
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
 
   const [rules, setRules] = useState<Map<string, SuitabilityRuleDoc> | null>(
     null,
@@ -222,27 +222,9 @@ export function CommunityLane({
   const openGroup: PinGroup | undefined =
     openIndex !== null ? pinGroups.get(openIndex) : undefined;
 
-  if (activities.length === 0) {
-    return (
-      <section aria-labelledby={headingId} className="baobab space-y-3">
-        <h2 id={headingId} className="giraffe">
-          Community lane
-        </h2>
-        <p className="gazelle">
-          Choose the activities you care about and this lane shows, hour by
-          hour, when each one is workable over the next day, with what
-          neighbours report along the way.
-        </p>
-        <button
-          type="button"
-          onClick={() => openMyWeather("activities")}
-          className="kudu-sm"
-        >
-          Pick activities
-        </button>
-      </section>
-    );
-  }
+  // No activities picked: no lane. The hero card's "Add your activities" row
+  // is the page's one invitation (the dashboard does not mount the lane then).
+  if (activities.length === 0) return null;
 
   return (
     <section
@@ -253,17 +235,19 @@ export function CommunityLane({
           header action sit above it (z-10) so they keep working. */}
       {onOpenAdvice && (
         <CardHitArea
-          aria-label="Open all activity advice"
+          aria-label={tr("Open all activity advice")}
           onClick={(e) => onOpenAdvice(undefined, e.currentTarget)}
         />
       )}
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 id={headingId} className="giraffe">
-            Community lane
+            {tr("Community lane")}
           </h2>
           <p className="dove">
-            12 hours back and 12 ahead. Bars are taller for better hours.
+            {tr(
+              "12 hours back and 12 ahead. Bars are taller for better hours.",
+            )}
           </p>
         </div>
         {onOpenAdvice && (
@@ -273,7 +257,7 @@ export function CommunityLane({
             onClick={(e) => onOpenAdvice(undefined, e.currentTarget)}
             className="impala-sm relative z-10 shrink-0"
           >
-            All advice
+            {tr("All advice")}
           </button>
         )}
       </div>
@@ -282,7 +266,10 @@ export function CommunityLane({
       <div className="space-y-1 pl-4">
         {/* Report pins, one per hour, staggered into tiers so none overlap. */}
         {tierCount > 0 && (
-          <div className="space-y-0" aria-label="Community reports by hour">
+          <div
+            className="space-y-0"
+            aria-label={tr("Community reports by hour")}
+          >
             {Array.from({ length: tierCount }, (_, tier) => (
               <div
                 key={tier}
@@ -308,7 +295,9 @@ export function CommunityLane({
                         type="button"
                         aria-expanded={expanded}
                         aria-controls={panelId}
-                        aria-label={`${formatLaneHour(laneCellMs(now, index, offset), offset)}: ${lines.join(", ")}`}
+                        aria-label={tr(
+                          `${formatLaneHour(laneCellMs(now, index, offset), offset)}: ${lines.join(", ")}`,
+                        )}
                         onClick={() => setOpenIndex(expanded ? null : index)}
                         className={`absolute top-0 ${pinAlignment(index)} z-10 flex min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] items-center justify-center rounded-full`}
                       >
@@ -340,21 +329,28 @@ export function CommunityLane({
           <div
             id={panelId}
             role="region"
-            aria-label={`Reports at ${formatLaneHour(laneCellMs(now, openGroup.index, offset), offset)}`}
+            aria-label={tr(
+              `Reports at ${formatLaneHour(laneCellMs(now, openGroup.index, offset), offset)}`,
+            )}
             className="acacia relative z-10 space-y-2"
           >
             <p className="text-base font-semibold text-text-primary">
-              Reports at{" "}
-              {formatLaneHour(laneCellMs(now, openGroup.index, offset), offset)}
+              {tr(
+                `Reports at ${formatLaneHour(laneCellMs(now, openGroup.index, offset), offset)}`,
+              )}
             </p>
             <ul className="space-y-1">
               {openGroup.counts.map((c) => (
                 <li key={c.type} className="text-base text-text-secondary">
-                  {countLine(
-                    c.count,
-                    getReportTypeInfo(c.type)?.label ?? c.type,
+                  {tr(
+                    countLine(
+                      c.count,
+                      getReportTypeInfo(c.type)?.label ?? c.type,
+                    ),
                   )}
-                  {unverifiedLabel(c.type) && ` (${unverifiedLabel(c.type)})`}
+                  {tr(
+                    unverifiedLabel(c.type) && ` (${unverifiedLabel(c.type)})`,
+                  )}
                 </li>
               ))}
             </ul>
@@ -363,7 +359,7 @@ export function CommunityLane({
               onClick={() => setOpenIndex(null)}
               className="impala-sm"
             >
-              Close
+              {tr("Close")}
             </button>
           </div>
         )}
@@ -382,7 +378,7 @@ export function CommunityLane({
                     <span
                       className={`absolute left-0 whitespace-nowrap font-mono text-sm ${i === LANE_PAST_HOURS ? "font-bold text-text-primary" : "text-text-tertiary"}`}
                     >
-                      {label}
+                      {tr(label)}
                     </span>
                   )}
                 </div>
@@ -394,8 +390,8 @@ export function CommunityLane({
 
       {activities.length > 0 && rules === null && (
         <p role="status" className="dove">
-          <span className="sr-only">Loading the lane</span>
-          Loading forecast…
+          <span className="sr-only">{tr("Loading the lane")}</span>
+          {tr("Loading forecast…")}
         </p>
       )}
 
@@ -423,7 +419,7 @@ export function CommunityLane({
             >
               {onOpenAdvice && (
                 <CardHitArea
-                  aria-label={`${lane.activity.label}: open advice`}
+                  aria-label={tr(`${lane.activity.label}: open advice`)}
                   className="z-[2]"
                   onClick={(e) =>
                     onOpenAdvice(lane.activity.id, e.currentTarget)
@@ -439,21 +435,23 @@ export function CommunityLane({
                     aria-hidden="true"
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.badge}`}
                   />
-                  {lane.activity.label}
+                  {tr(lane.activity.label)}
                 </h3>
                 <p
                   aria-hidden="true"
                   className={`text-base font-medium ${style.text}`}
                 >
-                  {lane.best && cells
-                    ? `Best: ${bestWindowText(cells, lane.best, "–", offset)}`
-                    : cells
-                      ? "No good window"
-                      : ""}
+                  {tr(
+                    lane.best && cells
+                      ? `Best: ${bestWindowText(cells, lane.best, "–", offset)}`
+                      : cells
+                        ? "No good window"
+                        : "",
+                  )}
                 </p>
               </div>
               <p id={summaryId} className="sr-only">
-                {summary}
+                {tr(summary)}
               </p>
               <div
                 aria-hidden="true"
@@ -489,7 +487,7 @@ export function CommunityLane({
 
       {/* Legend: height and intensity, neutral so it is not one mineral. */}
       <ul
-        aria-label="How to read the lane"
+        aria-label={tr("How to read the lane")}
         className="flex flex-wrap items-end gap-x-4 gap-y-2"
       >
         {(["excellent", "good", "fair", "poor"] as LaneLevel[]).map((level) => (
@@ -499,7 +497,7 @@ export function CommunityLane({
               className={`inline-block w-3 rounded-[var(--radius-sm)] bg-text-secondary ${LEGEND_HEIGHT[level]}`}
             />
             <span className="text-base text-text-secondary">
-              {LEVEL_WORDS[level]}
+              {tr(LEVEL_WORDS[level])}
             </span>
           </li>
         ))}

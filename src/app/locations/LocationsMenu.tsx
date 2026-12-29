@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { navDestination } from "@/lib/nav-destinations";
 import { useEffect, useId, useRef, useState } from "react";
-import { useAppStore } from "@/lib/store";
+import { settingsHref } from "@/lib/identity-links";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface LocationsMenuProps {
   editing: boolean;
@@ -12,18 +13,17 @@ interface LocationsMenuProps {
 }
 
 /**
- * The "⋯" menu in the Locations header: Edit list, Units, and links to
- * Explore, History and Aviation. Units has no switch of its own yet, so it
- * opens the My Weather Settings tab, where preferences live.
+ * The "⋯" menu in the Locations header: Edit list, and links to Settings,
+ * Explore, History and Aviation.
  */
 export function LocationsMenu({
   editing,
   onToggleEditing,
 }: LocationsMenuProps) {
+  const tr = useTranslate();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
 
   useEffect(() => {
     if (!open) return;
@@ -53,7 +53,7 @@ export function LocationsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label="More: edit list, units, Explore, History, Aviation"
+        aria-label={tr("More: edit list, settings, Explore, History, Aviation")}
         onClick={() => setOpen((v) => !v)}
         className="press-scale bg-surface-card"
       >
@@ -73,7 +73,7 @@ export function LocationsMenu({
         <ul
           id={menuId}
           role="menu"
-          aria-label="Weather menu"
+          aria-label={tr("Weather menu")}
           className="absolute right-0 top-full z-30 mt-2 w-56 rounded-[var(--radius-card)] border border-border bg-surface-card p-1 text-sm shadow-lg"
         >
           <li role="none">
@@ -86,21 +86,19 @@ export function LocationsMenu({
                 onToggleEditing();
               }}
             >
-              {editing ? "Done editing" : "Edit list"}
+              {tr(editing ? "Done editing" : "Edit list")}
             </button>
           </li>
           <li role="none">
-            <button
-              type="button"
+            <Link
+              href={settingsHref()}
               role="menuitem"
+              prefetch={false}
               className={itemClass}
-              onClick={() => {
-                setOpen(false);
-                openMyWeather("settings");
-              }}
+              onClick={() => setOpen(false)}
             >
-              Units
-            </button>
+              {tr("Settings")}
+            </Link>
           </li>
           {(["explore", "history", "aviation"] as const).map((id) => {
             const d = navDestination(id);
@@ -113,7 +111,7 @@ export function LocationsMenu({
                   className={itemClass}
                   onClick={() => setOpen(false)}
                 >
-                  {d.label}
+                  {tr(d.label)}
                 </Link>
               </li>
             );

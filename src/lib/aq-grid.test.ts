@@ -13,6 +13,7 @@ import {
   AQI_BAND_BG_CLASS,
   AQI_BAND_FILL_CLASS,
   aqBubbles,
+  withCentreReading,
   type AqGridPoint,
   type AqGridResponse,
 } from "./aq-grid";
@@ -349,5 +350,52 @@ describe("aqFieldRaster — the grid as one smooth, banded picture", () => {
     const r = aqFieldRaster(aqGrid((row, col) => row * col))!;
     expect(r.width).toBeLessThanOrEqual(128);
     expect(r.height).toBeLessThanOrEqual(128);
+  });
+});
+
+describe("withCentreReading: the map says the tile's number", () => {
+  /** Singapore, 23 December 2026: the grid said 58 and the tile's reading 59. */
+  const grid: AqGridResponse = {
+    available: true,
+    center: { lat: 1.35, lon: 103.82, aqi: 50 },
+    cellKm: 13.333,
+    points: [
+      { lat: 1.47, lon: 103.82, aqi: 41, pm2_5: 6 },
+      { lat: 1.35, lon: 103.82, aqi: 50, pm2_5: 8.1 },
+      { lat: 1.23, lon: 103.82, aqi: 60, pm2_5: 9 },
+    ],
+    fetchedAt: "2026-12-23T05:34:38Z",
+    source: "Open-Meteo Air Quality (CAMS)",
+  };
+
+  it("puts the reading at the centre and at the sample under it, nowhere else", () => {
+    const out = withCentreReading(grid, 51);
+    expect(out.center?.aqi).toBe(51);
+    expect(out.points.map((p) => p.aqi)).toEqual([41, 51, 60]);
+    // The input is a shared, cached answer: it is never changed in place.
+    expect(grid.center?.aqi).toBe(50);
+    expect(grid.points[1].aqi).toBe(50);
+  });
+
+  it("moves the bubble's category with its number", () => {
+    const centre = (g: AqGridResponse) => aqBubbles(g).find((b) => b.isCenter);
+    expect(centre(grid)).toMatchObject({ aqi: 50, band: "good" });
+    expect(centre(withCentreReading(grid, 51))).toMatchObject({
+      aqi: 51,
+      band: "moderate",
+    });
+  });
+
+  it("keeps the grid's own centre without a usable reading", () => {
+    for (const aqi of [null, undefined, Number.NaN, 50]) {
+      expect(withCentreReading(grid, aqi)).toBe(grid);
+    }
+  });
+
+  it("invents nothing for a grid that has no centre reading", () => {
+    const off = { ...grid, available: false, center: null, points: [] };
+    expect(withCentreReading(off, 51)).toBe(off);
+    const hole = { ...grid, center: { lat: 1.35, lon: 103.82, aqi: null } };
+    expect(withCentreReading(hole, 51)).toBe(hole);
   });
 });

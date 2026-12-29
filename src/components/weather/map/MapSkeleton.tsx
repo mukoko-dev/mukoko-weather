@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Map loading placeholder. Defaults to a 16:9 card (matches the compact
@@ -15,6 +16,7 @@ export function MapSkeleton({
   className?: string;
   fill?: boolean;
 }) {
+  const tr = useTranslate();
   return (
     <div
       className={cn(
@@ -23,7 +25,7 @@ export function MapSkeleton({
         className,
       )}
       role="status"
-      aria-label="Loading map"
+      aria-label={tr("Loading map")}
     >
       {/* Simulated map grid */}
       <div
@@ -38,7 +40,7 @@ export function MapSkeleton({
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <div className="h-8 w-8 rounded-full bg-primary/20" />
       </div>
-      <span className="sr-only">Loading map</span>
+      <span className="sr-only">{tr("Loading map")}</span>
     </div>
   );
 }

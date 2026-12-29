@@ -4,10 +4,15 @@ import {
   conditionGroup,
   SUMMARY_LOOKAHEAD_HOURS,
   GUST_MENTION_KMH,
+  RAIN_CHANCE_MENTION_PCT,
 } from "./hourly-summary";
 import type { HourlyWeather } from "./weather";
 
-function makeHourly(codes: number[], gusts?: number[]): HourlyWeather {
+function makeHourly(
+  codes: number[],
+  gusts?: number[],
+  chances?: number[],
+): HourlyWeather {
   const start = new Date();
   start.setHours(8, 0, 0, 0); // deterministic hour labels
   return {
@@ -16,12 +21,15 @@ function makeHourly(codes: number[], gusts?: number[]): HourlyWeather {
     ),
     weather_code: codes,
     wind_gusts_10m: gusts ?? codes.map(() => 10),
+    ...(chances ? { precipitation_probability: chances } : {}),
   } as unknown as HourlyWeather;
 }
 
 describe("conditionGroup", () => {
   it("maps WMO codes to coarse groups", () => {
     expect(conditionGroup(0)).toBe("clear");
+    // "Mainly clear" is a sun in the label and the icon: the same group as 0.
+    expect(conditionGroup(1)).toBe("clear");
     expect(conditionGroup(2)).toBe("partly cloudy");
     expect(conditionGroup(3)).toBe("cloudy");
     expect(conditionGroup(45)).toBe("foggy");
@@ -85,5 +93,69 @@ describe("hourlySummary", () => {
     expect(hourlySummary(makeHourly([0]), 0)).toBeNull();
     expect(hourlySummary(makeHourly(Array(12).fill(0)), -1)).toBeNull();
     expect(hourlySummary(makeHourly(Array(12).fill(0)), 99)).toBeNull();
+  });
+});
+
+describe("hourlySummary: what a person plans around", () => {
+  it("does not call clear to mainly clear a change (Harare, 2026-11-29)", () => {
+    // 11:00 clear, 14:00 "Mainly clear" (code 1), drizzle (51) from 15:00:
+    // the sentence said "Partly cloudy conditions expected around 14:00" and
+    // never mentioned the drizzle.
+    const codes = [0, 0, 0, 1, 51, 51, 51, 1, 1, 1, 1, 1];
+    const chances = [3, 11, 12, 15, 30, 46, 40, 21, 15, 10, 5, 5];
+    const summary = hourlySummary(makeHourly(codes, undefined, chances), 0);
+    expect(summary).toContain("Drizzle expected around 12:00.");
+    expect(summary).not.toContain("Partly cloudy");
+    expect(summary).toContain("Chance of rain up to 46%.");
+  });
+
+  it("reports the first wet change, not an earlier cloud-cover change", () => {
+    // clear, then partly cloudy at 10:00, then rain at 13:00
+    const codes = [0, 0, 2, 2, 2, 63, 63, 63, 63, 63, 63, 63];
+    const summary = hourlySummary(makeHourly(codes), 0);
+    expect(summary).toContain("Rain expected around 13:00.");
+    expect(summary).not.toContain("Partly cloudy");
+  });
+
+  it("still reports a cloud-cover change when nothing wet is coming", () => {
+    const codes = [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2];
+    const summary = hourlySummary(makeHourly(codes), 0);
+    expect(summary).toContain(
+      "Partly cloudy conditions expected around 10:00.",
+    );
+    expect(summary).not.toContain("Chance of");
+  });
+
+  it("leaves the chance out below the threshold or without data", () => {
+    const codes = [0, 0, 0, 63, 63, 63, 63, 63, 63, 63, 63, 63];
+    const low = Array(12).fill(RAIN_CHANCE_MENTION_PCT - 1);
+    expect(hourlySummary(makeHourly(codes, undefined, low), 0)).not.toContain(
+      "Chance of",
+    );
+    expect(hourlySummary(makeHourly(codes), 0)).not.toContain("Chance of");
+  });
+
+  it("says snow, not rain, for a snow chance", () => {
+    const codes = [0, 0, 0, 73, 73, 73, 73, 73, 73, 73, 73, 73];
+    const chances = Array(12).fill(60);
+    const summary = hourlySummary(makeHourly(codes, undefined, chances), 0);
+    expect(summary).toContain("Snow expected around 11:00.");
+    expect(summary).toContain("Chance of snow up to 60%.");
+  });
+
+  it("gives the chance while it is already raining and keeps raining", () => {
+    const codes = Array(12).fill(63);
+    const chances = Array(12).fill(70);
+    chances[5] = 90;
+    const summary = hourlySummary(makeHourly(codes, undefined, chances), 0);
+    expect(summary).toContain("Rain will continue for the next 12 hours.");
+    expect(summary).toContain("Chance of rain up to 90%.");
+  });
+
+  it("does not add a chance to a dry sentence", () => {
+    const codes = Array(12).fill(0);
+    const chances = Array(12).fill(40);
+    const summary = hourlySummary(makeHourly(codes, undefined, chances), 0);
+    expect(summary).not.toContain("Chance of");
   });
 });

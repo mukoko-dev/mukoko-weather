@@ -959,14 +959,6 @@ function apiKeysCollection() {
   return weatherDb().collection<ApiKeyDoc>("api_keys");
 }
 
-export async function setApiKey(provider: string, key: string): Promise<void> {
-  await apiKeysCollection().updateOne(
-    { provider },
-    { $set: { key, updatedAt: new Date() } },
-    { upsert: true },
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Location operations (Phase 0F — delegates to places.placesGeo via places.ts)
 // ---------------------------------------------------------------------------

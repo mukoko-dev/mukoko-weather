@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Aspect-matched placeholder for CommunityLane. Mirrors the section's
@@ -6,10 +7,11 @@ import { cn } from "@/lib/utils";
  * page does not shift when the lane mounts.
  */
 export function CommunityLaneSkeleton({ className }: { className?: string }) {
+  const tr = useTranslate();
   return (
     <section
       role="status"
-      aria-label="Loading"
+      aria-label={tr("Loading")}
       className={cn("baobab space-y-4", className)}
     >
       <div className="space-y-2">

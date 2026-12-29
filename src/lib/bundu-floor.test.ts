@@ -3,11 +3,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * The Bundu floor (Mzizi registry 4.23.0 and 4.24.0; owner rulings of 1 to 4
- * November 2026; https://docs.mzizi.dev/foundations/bundu-floor and
- * /foundations/spacing-floor; issue #479): a 49px hit region on every control,
- * 14px between text and its container edge (the inline axis for a control),
- * 7px between adjacent controls, and a 3:1 contrast for a UI part. This guard
+ * The Bundu floor (Mzizi registry; owner rulings of 1 to 4 November 2026, and
+ * of 19 and 20 November 2026, which set the touch hit region to 45px and the
+ * gap between adjacent controls to 9px; https://docs.mzizi.dev/foundations/
+ * bundu-floor and /foundations/spacing-floor; issue #479): a 45px hit region on
+ * every control, 14px between text and its container edge (the inline axis for
+ * a control), 9px between adjacent controls, 7px between a label and its
+ * field, and a 3:1 contrast for a UI part. This guard
  * holds the bottom bar, the map's controls and the Quick actions group to it
  * (stage 1 of #479), every font size in the app to the 14px text floor
  * (stage 2) and body text to the 17px body floor (stage 3); the rest of the
@@ -70,10 +72,22 @@ const over = (fg: string, bg: string, alpha: number) => {
 describe("the Bundu floor, as the registry names it", () => {
   it("is defined once, with the registry's numbers", () => {
     expect(css.match(/--target-floor:/g)).toHaveLength(1);
-    expect(token("--target-floor")).toBe("49px");
+    expect(token("--target-floor")).toBe("45px");
     expect(token("--inset-floor")).toBe("14px");
     expect(token("--gap-floor")).toBe("7px");
+    expect(token("--space-control-between")).toBe("9px");
+    expect(token("--space-label-gap")).toBe("7px");
     expect(token("--leading-floor")).toBe("1.5");
+  });
+
+  it("is the touch tier only: no desktop block lowers the floor under the drawn controls", () => {
+    // The registry lowers --target-floor to 24px on a fine pointer (and draws a
+    // control at 36px). This app draws every control at the touch size, which
+    // is above that 24px, so no rule here may set --target-floor or
+    // --touch-target-min under it. Taking the desktop tier is the owner's call.
+    expect(px(token("--target-floor"))).toBe(45);
+    expect(px(token("--target-floor"))).toBeGreaterThanOrEqual(24);
+    expect(css).not.toMatch(/--target-floor:\s*(?:1\.5rem|24px)/);
   });
 
   it("is the hit region of every control: --touch-target-min reads the floor", () => {
@@ -91,13 +105,14 @@ describe("the Bundu floor, as the registry names it", () => {
 });
 
 describe("the float grid is above the floor, never under it", () => {
-  it("keeps the inset over 14px and the gap over 7px", () => {
+  it("keeps the inset over 14px and the gap at the 9px between adjacent controls", () => {
     expect(px(token("--float-inset"))).toBeGreaterThanOrEqual(
       px(token("--inset-floor")),
     );
-    expect(px(token("--float-gap"))).toBeGreaterThanOrEqual(
-      px(token("--gap-floor")),
-    );
+    // One number for both: the gap between floating controls is the registry's
+    // gap between adjacent controls, not a number of its own.
+    expect(token("--float-gap")).toBe("var(--space-control-between)");
+    expect(px(token("--space-control-between"))).toBeGreaterThanOrEqual(9);
   });
 });
 
@@ -177,7 +192,7 @@ describe("the Quick actions group (.hadeda) is a UI part with a 3:1 edge", () =>
         ink: "#ffffff",
         pages: ["#ffffff", "#faf9f5", "#f3f2ee"],
       },
-      { fill: "#7e9be0", ink: "#0a0a0a", pages: ["#100f0e", "#1e1e1e"] },
+      { fill: "#7e9be0", ink: "#050504", pages: ["#100f0e", "#1e1e1e"] },
     ];
     for (const { fill, ink, pages } of solid) {
       for (const page of pages) {
@@ -200,13 +215,10 @@ describe("the Quick actions group (.hadeda) is a UI part with a 3:1 edge", () =>
 
 /* ---------------------------------------------------------------------------
  * The spacing floor on the surfaces stage 1 of #479 brought up to it: the
- * phone menu, the bottom bar and the map. `mzizi check` (@nyuchi/mzizi-cli
+ * bottom bar and the map. `mzizi check` (@nyuchi/mzizi-cli
  * 0.8.0) is the tool that reads the whole app; this is the part of it that
  * runs here, on these files only, until the CI ratchet (stage 6) takes over.
  * ------------------------------------------------------------------------ */
-
-const accountMenu = read("components/ui/app-account-menu.tsx");
-const phoneMenu = read("components/layout/PhoneMenu.tsx");
 
 /** `text` with every comment blanked, line structure kept. */
 function withoutComments(text: string): string {
@@ -260,41 +272,6 @@ function belowFloor(source: string): string[] {
   });
   return out;
 }
-
-describe("the phone menu keeps the floor", () => {
-  it("is 49px tall on every row, the default trigger included", () => {
-    expect(accountMenu).toMatch(
-      /ACCOUNT_MENU_ROW_CLASS =\s*"flex min-h-\[var\(--touch-target-min\)\]/,
-    );
-    expect(accountMenu).toMatch(
-      /triggerClassName \?\?\s*"flex min-h-\[var\(--touch-target-min\)\]/,
-    );
-  });
-
-  it("gives every row and the identity block the 14px inset by token, not a literal", () => {
-    const code = withoutComments(accountMenu);
-    expect(code).toMatch(
-      /ACCOUNT_MENU_ROW_CLASS =\s*"[^"]*px-\[var\(--inset-floor\)\]/,
-    );
-    expect(code).toContain('"px-[var(--inset-floor)] py-2"');
-    // The three group headings line up with the rows. (The note that used to
-    // expand under Notifications is gone: the row opens the notifications
-    // centre, which keeps its own floor, see notifications.test.ts.)
-    expect(
-      withoutComments(phoneMenu).match(/!?px-\[var\(--inset-floor\)\]/g),
-    ).toHaveLength(3);
-  });
-
-  it("sets its secondary text at 14px, not the 12px caption token", () => {
-    expect(withoutComments(accountMenu)).not.toContain("--text-caption");
-    expect(withoutComments(accountMenu)).toContain("--text-body-sm");
-  });
-
-  it("holds no padding, gap or leading under the floor except where a reason is written", () => {
-    expect(belowFloor(accountMenu)).toEqual([]);
-    expect(belowFloor(phoneMenu)).toEqual([]);
-  });
-});
 
 describe("the bottom bar and the map keep the floor", () => {
   const files = [

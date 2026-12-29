@@ -6,14 +6,19 @@ import type {
   Marker,
   GeoJSONSource,
   ImageSource,
+  StyleSpecification,
 } from "maplibre-gl";
 import { useAppStore } from "@/lib/store";
 import { resolveTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { resolveColor } from "@/components/ui/chart-colors";
 import {
-  MAPTILER_KEY,
-  maptilerStyleId,
+  baseMapStyleUrl,
+  needsOverview,
+  overviewLayerIds,
+  withOverview,
+} from "@/lib/base-map";
+import {
   maplibreWorkerUrl,
   mapPixelRatioOverride,
   WEATHER_OVERLAY_ID,
@@ -47,10 +52,30 @@ import {
   type FieldRaster,
   type Rgb,
 } from "@/lib/field-raster";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
-export function getMapTilerStyle(isDark: boolean): string {
-  const style = maptilerStyleId(isDark);
-  return `https://api.maptiler.com/maps/${style}/style.json?key=${MAPTILER_KEY}`;
+/** The base style as this map uses it: our credits, and the world overview. */
+function baseStyle(
+  _previous: StyleSpecification | undefined,
+  next: StyleSpecification,
+): StyleSpecification {
+  return withOverview(withoutStyleAttributions(next));
+}
+
+/** Shows the world overview only while the view reaches past the streets. */
+function syncOverview(map: MapLibreGLMap) {
+  const b = map.getBounds();
+  const visibility = needsOverview({
+    west: b.getWest(),
+    south: b.getSouth(),
+    east: b.getEast(),
+    north: b.getNorth(),
+  })
+    ? "visible"
+    : "none";
+  for (const id of overviewLayerIds(map.getStyle()))
+    if (map.getLayoutProperty(id, "visibility") !== visibility)
+      map.setLayoutProperty(id, "visibility", visibility);
 }
 
 /**
@@ -58,8 +83,8 @@ export function getMapTilerStyle(isDark: boolean): string {
  * base-map failure (style/base-tile/source load error). Weather overlay frames
  * are the only sources registered under `overlayId` (or `overlayId@…`, one per
  * timeline frame), so any error not tied to them — including a failed
- * style.json fetch (expired/over-quota MapTiler key → 403/429) which carries no
- * `sourceId` — is treated as a base-map failure. Exported for testing.
+ * style.json fetch, which carries no `sourceId` — is treated as a base-map
+ * failure. Exported for testing.
  */
 export function classifyMapError(
   e: { error?: unknown; sourceId?: string },
@@ -499,8 +524,8 @@ interface MapLibreMapProps {
   navigationControl?: boolean;
   /**
    * Add MapLibre's attribution control (bottom-left). A page whose bottom sheet
-   * covers that corner can turn it off and print the MapTiler/OpenStreetMap
-   * credits itself. Default true.
+   * covers that corner can turn it off and print the base map's credits
+   * itself. Default true.
    */
   attributionControl?: boolean;
   /**
@@ -530,6 +555,7 @@ export function MapLibreMap({
   fieldOverlay = null,
   className = "h-full w-full",
 }: MapLibreMapProps) {
+  const tr = useTranslate();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreGLMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -600,25 +626,19 @@ export function MapLibreMap({
   // decode failure spams the console 10× and re-runs the handler needlessly. We
   // log at most once per layer selection; reset when the layer changes below.
   const overlayErrorLoggedRef = useRef(false);
-  // Set when the base map style / base tiles fail to load at runtime (e.g. an
-  // expired or over-quota MapTiler key returning 403/429). Without this the map
-  // renders as a silent blank/partial surface with no feedback.
+  // Set when the base map style / base tiles fail to load at runtime (the map
+  // service is down or refusing). Without this the map renders as a silent
+  // blank surface with no feedback.
   const [baseMapError, setBaseMapError] = useState(false);
-  // The MapTiler base tiles load client-side directly from the CDN using
-  // NEXT_PUBLIC_MAPTILER_API_KEY. When the key is missing the style request
-  // fails and the map renders as a blank surface — surface that explicitly
-  // instead of a silent empty area so it's obvious the key needs configuring.
-  const [baseMapMissingKey] = useState(() => !MAPTILER_KEY);
+  // True once any base tile has arrived: from then on one lost tile is a gap
+  // in a working map, not a reason to cover it with the notice.
+  const baseMapDrawnRef = useRef(false);
   const theme = useAppStore((s) => s.theme);
 
   const isDark = resolveTheme(theme) === "dark";
 
   useEffect(() => {
     if (!containerRef.current) return;
-    // Without a MapTiler key the base style can't load — skip init and show the
-    // notice below rather than letting MapLibre repeatedly fail on a broken URL.
-    if (baseMapMissingKey) return;
-
     // Guard against the async import resolving after unmount (doubled under
     // React StrictMode) — a Map created past unmount would otherwise leak,
     // never getting `.remove()`d by the cleanup below.
@@ -676,10 +696,8 @@ export function MapLibreMap({
         // MapOptions has no transformStyle, so the style is set right after
         // construction (no style yet → no first-style race). Credits come from
         // map-sources.ts only; the style's own source attribution would render
-        // a second copy of MapTiler / OSM.
-        map.setStyle(getMapTilerStyle(isDark), {
-          transformStyle: (_previous, next) => withoutStyleAttributions(next),
-        });
+        // a second copy of them.
+        map.setStyle(baseMapStyleUrl(isDark), { transformStyle: baseStyle });
 
         // Unmounted while the Map was constructing — tear it down immediately.
         if (cancelled) {
@@ -723,6 +741,7 @@ export function MapLibreMap({
           // A style switch removes every frame source; drop any survivor and
           // start the frame bookkeeping from scratch.
           styleReadyRef.current = true;
+          syncOverview(map);
           const previous = framesRef.current;
           for (const id of previous.present) removeFrame(map, previous, id);
           framesRef.current = newFrameState();
@@ -751,8 +770,16 @@ export function MapLibreMap({
         // base tiles instead of after the first full render ("load").
         map.on("style.load", restore);
 
+        map.on("moveend", () => {
+          if (styleReadyRef.current) syncOverview(map);
+        });
+
         // A frame finished loading: swap it in and tell the page (playback).
-        map.on("sourcedata", (e: { sourceId?: string }) => {
+        map.on("sourcedata", (e: { sourceId?: string; tile?: unknown }) => {
+          if (e.tile && classifyMapError(e, OVERLAY_SOURCE_IDS) === "base") {
+            baseMapDrawnRef.current = true;
+            setBaseMapError(false);
+          }
           const state = framesRef.current;
           if (!e?.sourceId || e.sourceId !== state.want) return;
           settleFrame(map, state, overlayPropsRef.current);
@@ -763,8 +790,8 @@ export function MapLibreMap({
           settleFrame(map, framesRef.current, overlayPropsRef.current);
         });
 
-        // Surface tile/style failures (missing/expired API key → 403/503, rate
-        // limit → 429, upstream error) instead of showing a silent blank map.
+        // Surface tile/style failures (rate limit → 429, map service or
+        // upstream error → 503) instead of showing a silent blank map.
         // Overlay errors show the transient overlay notice; base-map/style errors
         // show the "Base map unavailable" notice so a blank base map is never
         // silent.
@@ -792,7 +819,7 @@ export function MapLibreMap({
               );
             }
           } else {
-            setBaseMapError(true);
+            if (!baseMapDrawnRef.current) setBaseMapError(true);
             console.error("[weather-map] base map failed to load", e?.error);
           }
         });
@@ -821,9 +848,7 @@ export function MapLibreMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    map.setStyle(getMapTilerStyle(isDark), {
-      transformStyle: (_previous, next) => withoutStyleAttributions(next),
-    });
+    map.setStyle(baseMapStyleUrl(isDark), { transformStyle: baseStyle });
   }, [isDark]);
 
   // Cap the zoom at what the active layer's data can show. A GIBS layer is
@@ -948,40 +973,27 @@ export function MapLibreMap({
       <div className="absolute inset-0">
         <div ref={containerRef} className="h-full w-full" />
       </div>
-      {baseMapMissingKey && (
+      {baseMapError && (
         <div
           role="status"
           className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-[var(--gap-floor)] bg-surface-base p-6 text-center"
         >
           <p className="text-sm font-semibold text-text-primary">
-            Base map unavailable — map key not configured
+            {tr("Base map unavailable")}
           </p>
           <p className="max-w-xs text-sm text-text-tertiary">
-            Set NEXT_PUBLIC_MAPTILER_API_KEY to enable the interactive weather
-            map.
+            {tr(
+              "The base map could not be loaded. This is usually a temporary issue — please try again later.",
+            )}
           </p>
         </div>
       )}
-      {baseMapError && !baseMapMissingKey && (
-        <div
-          role="status"
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-[var(--gap-floor)] bg-surface-base p-6 text-center"
-        >
-          <p className="text-sm font-semibold text-text-primary">
-            Base map unavailable
-          </p>
-          <p className="max-w-xs text-sm text-text-tertiary">
-            The base map could not be loaded. This is usually a temporary issue
-            — please try again later.
-          </p>
-        </div>
-      )}
-      {overlayError && !baseMapMissingKey && !baseMapError && (
+      {overlayError && !baseMapError && (
         <div
           role="status"
           className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-[var(--radius-button)] border border-severity-high/30 bg-surface-card/95 px-[var(--inset-floor)] py-1.5 text-sm font-medium text-severity-high shadow-lg backdrop-blur-sm"
         >
-          Weather layer unavailable — please try again later
+          {tr("Weather layer unavailable — please try again later")}
         </div>
       )}
     </div>

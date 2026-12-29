@@ -1,4 +1,5 @@
 import type { HistorySourceCredit } from "@/lib/history-api";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Credits for the climate archives that filled days on a history view (#268).
@@ -14,9 +15,10 @@ export function HistoryAttribution({
 }: {
   sources: HistorySourceCredit[];
 }) {
+  const tr = useTranslate();
   if (sources.length === 0) return null;
   return (
-    <aside aria-label="Data sources" className="dove mt-1">
+    <aside aria-label={tr("Data sources")} className="dove mt-1">
       <ul className="flex flex-col gap-1">
         {sources.map((s) => (
           <li key={s.id} data-source={s.id}>
@@ -28,7 +30,7 @@ export function HistoryAttribution({
             >
               {s.name}
             </a>
-            : {s.attribution}.
+            : {tr(s.attribution)}.
             {s.licenceUrl ? (
               <>
                 {" "}
@@ -38,7 +40,7 @@ export function HistoryAttribution({
                   rel="noopener noreferrer license"
                   className="sunbird"
                 >
-                  {s.licence}
+                  {tr(s.licence)}
                 </a>
               </>
             ) : (

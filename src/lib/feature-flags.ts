@@ -59,7 +59,7 @@ export const FLAGS = {
    */
   model_map_layers: false,
   /**
-   * Apple Weather (WeatherKit) as a forecast model: a pick in My Weather and
+   * Apple Weather (WeatherKit) as a forecast model: a choice in Settings and
    * a series in the model comparison. OFF until two things are true: the
    * Servers API origin (Gwaihir) serves `apple_weatherkit` (a picker entry
    * that does nothing would be a lie), and the owner has confirmed that the
@@ -88,8 +88,14 @@ export const FLAGS = {
   web_push: false,
   /** Vector semantic search for locations */
   vector_search: false,
-  /** Multi-language support (Shona, Ndebele) */
-  multi_language: false,
+  /**
+   * Reading the app in another language (issue #694): the row in Settings, the
+   * links in the footer, `?lang=`, and following the browser's language. ON
+   * since 2026-12-28, after Kweli's languages went live (owner: "Kweli first",
+   * "Then weather"). With it off every reader gets English and no catalog is
+   * loaded.
+   */
+  multi_language: true,
 } as const;
 
 export type FeatureFlag = keyof typeof FLAGS;

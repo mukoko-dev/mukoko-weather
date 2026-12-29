@@ -66,6 +66,16 @@ export function sanitizeProfileName(raw: unknown): string | null {
   return clean.length <= MAX_PROFILE_NAME_LENGTH ? clean : null;
 }
 
+/**
+ * A whole name in the two parts the record keeps: the first word is the given
+ * name, the rest the family name. The same rule in every Mukoko app.
+ */
+export function splitFullName(raw: unknown): [string, string] {
+  if (typeof raw !== "string") return ["", ""];
+  const [given = "", ...family] = raw.trim().split(/\s+/);
+  return [given, family.join(" ")];
+}
+
 // ---------------------------------------------------------------------------
 // Organisations (entity.memberships) — role → capability labels, mirrored
 // from mukoko-news's entity-access model so every Mukoko profile states the

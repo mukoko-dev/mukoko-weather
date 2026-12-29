@@ -64,7 +64,7 @@ describe("PWAInstallPrompt — accessibility", () => {
   it("names the dialog for screen readers (the shared bar's title)", () => {
     // The title is the bar's (`heading`), which is a DialogTitle: Radix
     // labels the dialog by it.
-    expect(src).toContain('heading="Install mukoko weather"');
+    expect(src).toContain('heading={tr("Install mukoko weather")}');
   });
 
   it("has DialogDescription for screen readers", () => {

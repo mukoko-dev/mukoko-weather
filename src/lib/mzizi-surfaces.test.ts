@@ -61,9 +61,15 @@ const SIDE_ACCENT =
   /(?<![\w-])(?:[a-z-]+:)*border-[lr](?:-(?!transparent)[\w[\]()/.#-]+)?(?![\w-])/;
 
 /** Files where a side border is structural, not a card accent (with reason). */
+/** The sidebar's hairline is an edge against the page, not an accent. */
+const VENDORED =
+  "Mzizi's own part, taken unchanged from the registry; changes go to mzizi-registry";
+
 const SIDE_BORDER_ALLOWED: Record<string, string> = {
   "src/components/ui/scroll-area.tsx":
     "Radix scrollbar track gutter: border-l/-t with a transparent colour",
+  "src/components/ui/sheet.tsx": VENDORED,
+  "src/components/ui/sidebar.tsx": VENDORED,
 };
 
 describe("no single-side accent borders on card surfaces", () => {
@@ -84,6 +90,7 @@ describe("no single-side accent borders on card surfaces", () => {
       /absolute[^"'`]*\binset-y-0\b[^"'`]*\b(?:left|right|start|end)-0\b|absolute[^"'`]*\b(?:left|right|start|end)-0\b[^"'`]*\binset-y-0\b/;
     const offenders: string[] = [];
     for (const { file, src } of SOURCES) {
+      if (SIDE_BORDER_ALLOWED[file]) continue;
       src.split("\n").forEach((line, i) => {
         if (line.trim().startsWith("*") || line.trim().startsWith("//")) return;
         if (STRIPE.test(line)) offenders.push(`${file}:${i + 1}`);
@@ -177,23 +184,18 @@ describe("the card edge: one rule, tokens only", () => {
     }
   });
 
-  it("the location tile and place rows use the shared classes, not their own borders", () => {
+  it("the location tile uses the shared class, not its own borders", () => {
     const tile = SOURCES.find(
       (s) => s.file === "src/components/weather/LocationWeatherCard.tsx",
     )!.src;
     expect(tile).toContain("nyala");
     expect(tile).not.toMatch(/rounded-card|border-l/);
-    const modal = SOURCES.find(
-      (s) => s.file === "src/components/weather/MyWeatherModal.tsx",
-    )!.src;
-    expect(modal).toContain("bushbuck");
   });
 });
 
 describe("saved-location surfaces use radius TOKENS only", () => {
   const SURFACES = [
     "src/components/weather/LocationWeatherCard.tsx",
-    "src/components/weather/MyWeatherModal.tsx",
     "src/components/weather/LocationPromptCard.tsx",
     "src/components/layout/PlaceLane.tsx",
     "src/components/ui/mzizi-bottom-nav.tsx",
@@ -389,6 +391,34 @@ function walkFiles(dir: string, match: RegExp, out: string[] = []): string[] {
  * off-token radii it may hold (a new one fails, and so does a stale entry).
  */
 const RADIUS_ALLOWED: Record<string, { count: number; reason: string }> = {
+  "src/components/ui/mzizi-sidebar.tsx": { count: 1, reason: VENDORED },
+  "src/components/ui/sidebar.tsx": { count: 10, reason: VENDORED },
+  "src/components/ui/tooltip.tsx": { count: 2, reason: VENDORED },
+  "src/components/ui/app-switcher.tsx": {
+    count: 2,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
+  "src/components/ui/popover.tsx": {
+    count: 1,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
+  "src/components/ui/settings-layout.tsx": {
+    count: 2,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
+  "src/lib/icons/index.tsx": {
+    count: 1,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
+  "src/app/mzizi-profile.css": {
+    count: 12,
+    reason:
+      "Mzizi's own part, taken unchanged from the registry (each token carries its value as a fallback); changes go to mzizi-registry",
+  },
   "src/components/embed/MukokoWeatherEmbed.module.css": {
     count: 1,
     reason:
@@ -459,10 +489,16 @@ describe("every radius in src is a Mzizi token", () => {
       join(ROOT, "src/app/mzizi-tokens.css"),
       "utf-8",
     );
+    const profileTokensCss = readFileSync(
+      join(ROOT, "src/app/mzizi-profile-tokens.css"),
+      "utf-8",
+    );
     const defined = new Set(
-      [...`${css}\n${tokensCss}`.matchAll(/(--radius-[a-z0-9-]+)\s*:/g)].map(
-        (m) => m[1],
-      ),
+      [
+        ...`${css}\n${tokensCss}\n${profileTokensCss}`.matchAll(
+          /(--radius-[a-z0-9-]+)\s*:/g,
+        ),
+      ].map((m) => m[1]),
     );
     const used = new Map<string, string>();
     const note = (file: string, text: string) => {

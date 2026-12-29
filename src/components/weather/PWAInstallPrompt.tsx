@@ -13,6 +13,7 @@ import { trackEvent } from "@/lib/analytics";
 import { requestInstall } from "@/lib/install-app";
 import { useCanInstall } from "@/lib/use-install-app";
 import { readStorage, removeStorage, writeStorage } from "@/lib/safe-storage";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -43,6 +44,7 @@ const SHOW_DELAY_MS = 60_000; // 1 minute
  * get instructions in the Help/FAQ page instead.
  */
 export function PWAInstallPrompt() {
+  const tr = useTranslate();
   const [open, setOpen] = useState(false);
   // True once Install has been pressed: the dialog then closes without that
   // being recorded as a dismissal.
@@ -114,7 +116,7 @@ export function PWAInstallPrompt() {
       }}
     >
       <DialogContent
-        heading="Install mukoko weather"
+        heading={tr("Install mukoko weather")}
         className="sm:max-w-sm"
         // The primary action is the point of this prompt: focus it, not the
         // Close in the shared bar (which every other dialog opens on).
@@ -128,7 +130,7 @@ export function PWAInstallPrompt() {
           <div className="flex items-center justify-center w-16 h-16 rounded-[var(--radius-card)] bg-surface-dim">
             <Image
               src="/favicon.svg"
-              alt="mukoko weather"
+              alt={tr("mukoko weather")}
               width={48}
               height={48}
               className="w-12 h-12"
@@ -136,8 +138,9 @@ export function PWAInstallPrompt() {
           </div>
 
           <DialogDescription className="text-sm text-text-secondary leading-relaxed">
-            Get instant access from your home screen with offline weather data
-            for your saved locations.
+            {tr(
+              "Get instant access from your home screen with offline weather data for your saved locations.",
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -155,7 +158,7 @@ export function PWAInstallPrompt() {
               >
                 {index + 1}
               </span>
-              <span>{highlight}</span>
+              <span>{tr(highlight)}</span>
             </li>
           ))}
         </ul>
@@ -167,14 +170,14 @@ export function PWAInstallPrompt() {
             onClick={handleInstall}
             className="min-h-[var(--touch-target-min)]"
           >
-            Install app
+            {tr("Install app")}
           </Button>
           <Button
             onClick={handleDismiss}
             variant="ghost"
             className="min-h-[var(--touch-target-min)] text-text-tertiary hover:text-text-secondary"
           >
-            Not now
+            {tr("Not now")}
           </Button>
         </div>
       </DialogContent>

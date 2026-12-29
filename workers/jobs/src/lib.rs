@@ -1,6 +1,6 @@
 //! `mukoko-weather-jobs`: the scheduled work of the weather backend.
 //!
-//! No route and no workers.dev address. Three Cron Triggers plan the work
+//! No route and no workers.dev address. Four Cron Triggers plan the work
 //! (`weather_core::jobs`) and put it on the `weather-jobs` queue; the queue
 //! consumer, in this same Worker, does it one message at a time:
 //!
@@ -11,6 +11,11 @@
 //! - **history** (`30 21 * * *`, 23:30 in Harare): one `place_daily` row per
 //!   seed place, from the forecast Worker's `WeatherData` (never the seasonal
 //!   estimate, which the forecast Worker does not serve).
+//! - **verify** (`5 0,12 * * *`): record the forecast for the verification
+//!   airports at the 00Z and 12Z slots (#634). Its pairing with the METARs that
+//!   follow runs on the maintenance tick. Both do nothing unless
+//!   `VERIFY_ENABLED` is `true`: the table is a D1 migration the owner applies
+//!   first.
 //! - **maintenance** (`15 2 * * *`): roll yesterday's validated observations
 //!   up into `station_daily`; archive D1 observations older than
 //!   `RETENTION_DAYS` to R2 and delete them; delete raw uploads older than
@@ -51,6 +56,7 @@ pub(crate) fn settings(env: &Env) -> Settings {
         raw_retention_days: config(env, "RAW_RETENTION_DAYS"),
         push_places: config(env, "PUSH_PLACES"),
         alerts_enabled: config(env, "ALERTS_ENABLED"),
+        verify_enabled: config(env, "VERIFY_ENABLED"),
     }
 }
 

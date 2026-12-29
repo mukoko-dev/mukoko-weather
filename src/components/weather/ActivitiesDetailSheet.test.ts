@@ -29,16 +29,16 @@ describe("ActivitiesDetailSheet structure", () => {
     expect(sheet).toContain('"use client"');
     expect(sheet).toContain("export function ActivitiesDetailSheet(");
     expect(sheet).toContain("<DetailSheet");
-    expect(sheet).toContain('title="My activities"');
+    expect(sheet).toContain('title={tr("My activities")}');
   });
 
   it("shows the per-activity cards and the Edit action, isolated", () => {
     expect(sheet).toContain("<ActivityInsights");
     expect(sheet).toContain("ChartErrorBoundary");
     expect(sheet).toContain("ActivityInsightsSkeleton");
-    // Edit closes the sheet first, then opens My Weather's activities tab.
+    // Edit closes the sheet first, then opens the profile's Activities tab.
     expect(sheet).toMatch(
-      /onEdit=\{\(\) => \{\s*onClose\(\);\s*openMyWeather\("activities"\);/,
+      /onEdit=\{\(\) => \{\s*onClose\(\);\s*router\.push\(profileHref\("activities"\)\);/,
     );
   });
 
@@ -63,7 +63,7 @@ describe("DetailSheet (one scaffold for both sheets)", () => {
   it("is built on the shared Dialog: pinned title bar, description, Close", () => {
     expect(detailSheet).toContain('from "@/components/ui/dialog"');
     // The title sits in the shared top bar beside the Close control.
-    expect(detailSheet).toContain("heading={title}");
+    expect(detailSheet).toContain("heading={tr(title)}");
     expect(detailSheet).toContain("<DialogDescription");
     expect(detailSheet).toContain("Close");
   });
@@ -85,7 +85,7 @@ describe("ActivityInsights split", () => {
   it("exports the small invitation separately for the page", () => {
     expect(invite).toContain("export function ActivityInvite()");
     expect(invite).toContain("Advice for what you do");
-    expect(invite).toContain('openMyWeather("activities")');
+    expect(invite).toContain('profileHref("activities")');
   });
 
   // The page imports the invitation on first load. Anything it imports comes
@@ -98,9 +98,13 @@ describe("ActivityInsights split", () => {
     expect(invite).not.toMatch(
       /from "(chart\.js|react-chartjs-2|lucide-react)"/,
     );
-    expect(read("src/app/[location]/WeatherDashboard.tsx")).toContain(
+    // The location page does not mount the invitation any more: the hero
+    // card's "Add your activities" row is its one invitation. The advice
+    // sheet's empty state (ActivityInsights) still does, lazily.
+    expect(read("src/app/[location]/WeatherDashboard.tsx")).not.toContain(
       'from "@/components/weather/ActivityInvite"',
     );
+    expect(insights).toContain('from "./ActivityInvite"');
   });
 
   it("lets the host replace the Edit action", () => {

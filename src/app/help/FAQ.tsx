@@ -58,7 +58,7 @@ export const FAQ_ITEMS = [
         community. If your area isn&apos;t listed, try using the &quot;Use my
         location&quot; feature — if you&apos;re in a supported region, a new
         location will be created automatically. You can also search for a
-        location by name in the My Weather modal.
+        location by name on the Weather page (the list button).
       </p>
     ),
   },

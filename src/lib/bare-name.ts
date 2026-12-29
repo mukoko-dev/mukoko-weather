@@ -117,6 +117,7 @@ const NOT_A_PLACE: ReadonlySet<string> = new Set([
   "prod",
   "production",
   "profile",
+  "settings",
   "public",
   "register",
   "releases",

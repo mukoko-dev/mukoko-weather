@@ -55,15 +55,17 @@ describe("locations list — client", () => {
     expect(clientSource).toContain("<h1");
     expect(clientSource).toContain("font-display");
     expect(clientSource).toContain("Weather");
-    expect(clientSource).toContain('aria-label="My location"');
+    expect(clientSource).toContain('aria-label={tr("My location")}');
     expect(clientSource).toContain('aria-labelledby="your-places-heading"');
     expect(clientSource).toContain("Your places");
   });
 
   it("puts My Location first, then saved places, then suggested places", () => {
-    const current = clientSource.indexOf('aria-label="My location"');
-    const saved = clientSource.indexOf('aria-label="Saved places"');
-    const suggested = clientSource.indexOf('aria-label="Suggested places"');
+    const current = clientSource.indexOf('aria-label={tr("My location")}');
+    const saved = clientSource.indexOf('aria-label={tr("Saved places")}');
+    const suggested = clientSource.indexOf(
+      'aria-label={tr("Suggested places")}',
+    );
     expect(current).toBeGreaterThan(-1);
     expect(saved).toBeGreaterThan(current);
     expect(suggested).toBeGreaterThan(saved);
@@ -121,12 +123,12 @@ describe("locations list — client", () => {
     expect(searchSource).toContain("Search for a city or airport");
   });
 
-  it("offers Edit list, Units, Explore, History and Aviation from the ⋯ menu", () => {
+  it("offers Edit list, Settings, Explore, History and Aviation from the ⋯ menu", () => {
     expect(menuSource).toContain(
-      'aria-label="More: edit list, units, Explore, History, Aviation"',
+      'aria-label={tr("More: edit list, settings, Explore, History, Aviation")}',
     );
     expect(menuSource).toContain("Edit list");
-    expect(menuSource).toContain('openMyWeather("settings")');
+    expect(menuSource).toContain("href={settingsHref()}");
     // Destinations come from lib/nav-destinations (one list for every surface).
     expect(menuSource).toContain('["explore", "history", "aviation"]');
     expect(menuSource).toContain("navDestination(");

@@ -5,8 +5,10 @@
 import { getLocationsForContext } from "@/lib/db";
 import { CitySuggestions } from "@/components/layout/CitySuggestions";
 import { NotFoundView } from "@/components/layout/NotFoundView";
+import { getTranslate } from "@/lib/language-server";
 
 export async function LocationNotFound() {
+  const tr = await getTranslate();
   let locations: { slug: string; name: string }[] = [];
   try {
     locations = await getLocationsForContext(20);
@@ -16,8 +18,8 @@ export async function LocationNotFound() {
 
   return (
     <NotFoundView
-      title="Location not found"
-      message="We don't have weather data for that location yet."
+      title={tr("Location not found")}
+      message={tr("We don't have weather data for that location yet.")}
       actions={[{ href: "/explore", label: "Browse locations", primary: true }]}
     >
       <CitySuggestions locations={locations} />

@@ -1,12 +1,10 @@
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import {
   MAP_LAYERS,
   DEFAULT_LAYER,
   getMapLayerById,
-  MAPTILER_STYLE_LIGHT,
-  MAPTILER_STYLE_DARK,
   WEATHER_OVERLAY_ID,
   WEATHER_OVERLAY_MIN_ZOOM,
   WEATHER_OVERLAY_MAX_ZOOM,
@@ -205,22 +203,6 @@ describe("buildWeatherOverlaySource", () => {
 describe("WEATHER_OVERLAY_ID", () => {
   it("is a stable, non-empty id shared by source and layer", () => {
     expect(WEATHER_OVERLAY_ID).toBe("weather-overlay");
-  });
-});
-
-describe("MapTiler style URLs", () => {
-  it("MAPTILER_STYLE_LIGHT points to streets-v2", () => {
-    expect(MAPTILER_STYLE_LIGHT).toContain("streets-v2/style.json");
-    expect(MAPTILER_STYLE_LIGHT).toContain("maptiler.com");
-  });
-
-  it("MAPTILER_STYLE_DARK points to streets-v2-dark", () => {
-    expect(MAPTILER_STYLE_DARK).toContain("streets-v2-dark/style.json");
-    expect(MAPTILER_STYLE_DARK).toContain("maptiler.com");
-  });
-
-  it("light and dark styles are different URLs", () => {
-    expect(MAPTILER_STYLE_LIGHT).not.toBe(MAPTILER_STYLE_DARK);
   });
 });
 
@@ -483,37 +465,6 @@ describe("map overlay sources (satellite, model fields, timeline)", () => {
     expect(
       readStoredMapLayer(storage, mapChipsFor({ modelLayers: true })),
     ).toBe(MODEL_CHIPS[0].id);
-  });
-});
-
-// Last in the file on purpose: vi.resetModules() hands later dynamic imports a
-// fresh module instance, which would break the identity checks above.
-describe("MapTiler key and style ids (#266)", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it("trims a key that ends in a newline (the deployed value does)", async () => {
-    vi.resetModules();
-    vi.stubEnv("NEXT_PUBLIC_MAPTILER_API_KEY", " abc123\n");
-    const m = await import("./map-layers");
-    expect(m.MAPTILER_KEY).toBe("abc123");
-    expect(m.MAPTILER_STYLE_LIGHT).toMatch(/\?key=abc123$/);
-    expect(m.MAPTILER_STYLE_DARK).toMatch(/\?key=abc123$/);
-  });
-
-  it("builds both style URLs from the shared ids", async () => {
-    vi.resetModules();
-    vi.stubEnv("NEXT_PUBLIC_MAPTILER_API_KEY", "k");
-    const m = await import("./map-layers");
-    expect(m.maptilerStyleId(false)).toBe(m.MAPTILER_STYLE_ID_LIGHT);
-    expect(m.maptilerStyleId(true)).toBe(m.MAPTILER_STYLE_ID_DARK);
-    expect(m.MAPTILER_STYLE_LIGHT).toContain(
-      `/maps/${m.MAPTILER_STYLE_ID_LIGHT}/`,
-    );
-    expect(m.MAPTILER_STYLE_DARK).toContain(
-      `/maps/${m.MAPTILER_STYLE_ID_DARK}/`,
-    );
   });
 });
 

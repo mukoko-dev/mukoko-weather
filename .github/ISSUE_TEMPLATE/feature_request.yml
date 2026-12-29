@@ -61,7 +61,7 @@ body:
         - Explore page (/explore)
         - History page (/history)
         - Status page (/status)
-        - My Weather modal
+        - Profile and Settings pages
         - Embed widget
         - New standalone page
         - API endpoint

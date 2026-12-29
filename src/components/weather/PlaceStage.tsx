@@ -42,6 +42,7 @@ import {
   warmPass,
   warmTargets,
 } from "@/lib/place-warm";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** The longest to wait for an idle moment before warming the next places. */
 const WARM_IDLE_TIMEOUT_MS = 1500;
@@ -268,6 +269,7 @@ export function PlaceView({
   /** Extra UI that belongs to the page (the home page's location card). */
   children?: ReactNode;
 }) {
+  const tr = useTranslate();
   const { state, retry } = stage;
   // Read in the browser from AuthKit's provider, not handed down by a server
   // render that had to wait for the session (issue #452).
@@ -321,8 +323,9 @@ export function PlaceView({
           {/* The page's heading is server-rendered for crawlers and screen
               readers; the dashboard renders its own once it mounts. */}
           <h1 className="sr-only">
-            {seed.location.name} Weather Forecast — Current Conditions and 7-Day
-            Outlook
+            {tr(
+              `${seed.location.name} Weather Forecast — Current Conditions and 7-Day Outlook`,
+            )}
           </h1>
           <LocationSkeleton slug={seed.location.slug} />
         </>

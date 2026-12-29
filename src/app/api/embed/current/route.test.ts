@@ -149,6 +149,10 @@ describe("route structure", () => {
     expect(source).toContain('"Access-Control-Allow-Origin": "*"');
   });
 
+  it("lets browsers cache the preflight (the news site sent 233,739 in a week)", () => {
+    expect(source).toContain('"Access-Control-Max-Age": "86400"');
+  });
+
   it("derives location from Vercel IP-geo headers when unparameterised", () => {
     expect(source).toContain("x-vercel-ip-latitude");
     expect(source).toContain("x-vercel-ip-longitude");

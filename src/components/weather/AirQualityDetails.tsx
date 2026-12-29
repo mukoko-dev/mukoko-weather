@@ -11,6 +11,7 @@ import {
 import { aqiScalePct } from "@/lib/air-quality-details";
 import { trackWindow } from "@/lib/scale-blend";
 import { blendGradient } from "./widgets/geometry";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Air Quality Details — full pollutant breakdown for the atmosphere sub-route.
@@ -86,6 +87,7 @@ export function PollutantBar({ subIndex }: { subIndex: number | undefined }) {
 }
 
 export function AirQualityDetails({ lat, lon }: Props) {
+  const tr = useTranslate();
   // The same shared read as the Conditions grid's air-quality tile.
   const state = useWorkerData<AirQualityResponse>("air-quality", { lat, lon });
 
@@ -93,9 +95,9 @@ export function AirQualityDetails({ lat, lon }: Props) {
     return (
       <section aria-labelledby="air-quality-heading">
         <h2 id="air-quality-heading" className="giraffe mb-3">
-          Air Quality
+          {tr("Air Quality")}
         </h2>
-        <p className="dove">Loading pollutant data…</p>
+        <p className="dove">{tr("Loading pollutant data…")}</p>
       </section>
     );
   }
@@ -104,9 +106,11 @@ export function AirQualityDetails({ lat, lon }: Props) {
     return (
       <section aria-labelledby="air-quality-heading">
         <h2 id="air-quality-heading" className="giraffe mb-3">
-          Air Quality
+          {tr("Air Quality")}
         </h2>
-        <p className="dove">Air quality data is temporarily unavailable.</p>
+        <p className="dove">
+          {tr("Air quality data is temporarily unavailable.")}
+        </p>
       </section>
     );
   }
@@ -120,10 +124,12 @@ export function AirQualityDetails({ lat, lon }: Props) {
     <section aria-labelledby="air-quality-heading">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="air-quality-heading" className="giraffe">
-          Air Quality
+          {tr("Air Quality")}
         </h2>
         <span className="dove">
-          EPA AQI {data.aqi} · {AQI_LEVEL_LABELS[data.level] ?? data.level}
+          {tr(
+            `EPA AQI ${data.aqi} · ${AQI_LEVEL_LABELS[data.level] ?? data.level}`,
+          )}
         </span>
       </div>
 
@@ -145,20 +151,22 @@ export function AirQualityDetails({ lat, lon }: Props) {
             <article
               key={key}
               className="baobab"
-              aria-label={`${POLLUTANT_LABELS[key]} pollutant data`}
+              aria-label={tr(`${POLLUTANT_LABELS[key]} pollutant data`)}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="hornbill">{POLLUTANT_LABELS[key]}</span>
-                {sub !== undefined && <span className="dove">AQI {sub}</span>}
+                <span className="hornbill">{tr(POLLUTANT_LABELS[key])}</span>
+                {sub !== undefined && (
+                  <span className="dove">{tr(`AQI ${sub}`)}</span>
+                )}
               </div>
 
               <p className="mt-2 text-2xl font-bold text-text-primary font-heading">
-                {formatPollutant(value)}
+                {tr(formatPollutant(value))}
               </p>
 
               <PollutantBar subIndex={sub} />
 
-              {whoNote && <p className="dove mt-2">{whoNote}</p>}
+              {whoNote && <p className="dove mt-2">{tr(whoNote)}</p>}
             </article>
           );
         })}

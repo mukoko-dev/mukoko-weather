@@ -10,6 +10,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getCountryWithStats, getProvincesWithLocationCounts } from "@/lib/db";
 import { getFlagEmoji, COUNTRIES } from "@/lib/countries";
+import { getTranslate } from "@/lib/language-server";
 
 export const revalidate = 3600;
 
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CountryDetailPage({ params }: Props) {
+  const tr = await getTranslate();
   const { code } = await params;
   const upperCode = code.toUpperCase();
 
@@ -74,17 +76,18 @@ export default async function CountryDetailPage({ params }: Props) {
           {flag}
         </span>
         <div>
-          <h1 className="elephant">{country.name}</h1>
+          <h1 className="elephant">{tr(country.name)}</h1>
           <p className="text-base text-text-secondary">
-            {country.region} &bull; {country.locationCount} location
-            {country.locationCount !== 1 ? "s" : ""}
+            {tr(
+              `${country.region} • ${country.locationCount} location${country.locationCount !== 1 ? "s" : ""}`,
+            )}
           </p>
         </div>
       </div>
 
       {provinces.filter((p) => p.locationCount > 0).length === 0 ? (
         <EmptyState className="mt-8">
-          No locations available here yet.
+          {tr("No locations available here yet.")}
         </EmptyState>
       ) : (
         <div className="herd-grid mt-8">
@@ -95,7 +98,7 @@ export default async function CountryDetailPage({ params }: Props) {
                 key={province.slug}
                 href={`/explore/country/${code.toLowerCase()}/${province.slug}`}
                 as="h2"
-                title={province.name}
+                title={tr(province.name)}
                 badge={<CountPill>{province.locationCount}</CountPill>}
               />
             );

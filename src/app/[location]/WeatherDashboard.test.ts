@@ -27,17 +27,39 @@ describe("WeatherDashboard — section ordering (Google Weather pattern)", () =>
     expect(source).not.toContain("<SunTimes");
   });
 
-  it("links the hourly scroll preview to the full /forecast sub-route", () => {
-    expect(source).toContain("Full forecast →");
+  it("links the hourly strip to the full /forecast sub-route", () => {
+    expect(source).toContain("24-hour forecast →");
     expect(source).toContain("`/${location.slug}/forecast`");
   });
 
-  it("renders the activity invitation before AISummary", () => {
-    const activityPos = source.indexOf('case "activityInvite"');
-    const aiPos = source.indexOf('label="ai-summary"');
-    expect(activityPos).toBeGreaterThan(-1);
-    expect(aiPos).toBeGreaterThan(-1);
-    expect(activityPos).toBeLessThan(aiPos);
+  it("draws the Next 7 days card right after the hourly strip, through the error boundary", () => {
+    const hourly = source.indexOf('case "hourlyScroll"');
+    const week = source.indexOf('case "weekAhead"');
+    const current = source.indexOf('case "current"');
+    expect(week).toBeGreaterThan(hourly);
+    expect(week).toBeLessThan(source.indexOf('case "communityLane"'));
+    expect(current).toBeGreaterThan(-1);
+    expect(source).toMatch(
+      /<ChartErrorBoundary name="next 7 days">\s*<WeekAheadCard\s+daily=\{weather\.daily\}\s+slug=\{location\.slug\}/,
+    );
+  });
+
+  it("has no activity-invitation section: the hero card's row is the page's one invitation", () => {
+    expect(source).not.toContain('case "activityInvite"');
+    expect(source).not.toContain("<ActivityInvite");
+  });
+
+  it("names the hourly strip for what it is, 'Next 24 hours', so 'Conditions' is the tiles' name alone", () => {
+    expect(source).toContain('title: "Next 24 hours"');
+    expect(source).not.toMatch(
+      /headingId: "hourly-scroll-heading",\s*title: "Conditions"/,
+    );
+  });
+
+  it("draws the Community lane only once activities are picked", () => {
+    expect(source).toMatch(
+      /case "communityLane":[\s\S]*?selectedActivities\.length === 0 \? null/,
+    );
   });
 
   it("renders AtmosphericSummary eagerly after CurrentConditions (not lazy)", () => {
@@ -117,11 +139,9 @@ describe("WeatherDashboard — activity advice sheet", () => {
     expect(source).not.toMatch(/<ActivityInsights\b/);
   });
 
-  it("shows only the small invitation, and only while nothing is selected", () => {
-    expect(source).toContain('case "activityInvite"');
-    expect(source).toMatch(
-      /selectedActivities\.length === 0 \? \([\s\S]*?<ActivityInvite \/>/,
-    );
+  it("does not mount the small invitation as a section (ActivityInsights keeps it for the sheet)", () => {
+    expect(source).not.toContain('case "activityInvite"');
+    expect(source).not.toContain("<ActivityInvite");
   });
 
   it("imports the sheet lazily and renders it only after a first open", () => {
@@ -163,7 +183,7 @@ describe("WeatherDashboard — error isolation", () => {
 
 describe("WeatherDashboard — accessibility", () => {
   it("main element has aria-label describing the dashboard", () => {
-    expect(source).toContain("aria-label={`Weather dashboard for");
+    expect(source).toContain("aria-label={tr(`Weather dashboard for");
   });
 
   it("main element has id for skip navigation", () => {
@@ -176,7 +196,7 @@ describe("WeatherDashboard — accessibility", () => {
   });
 
   it("breadcrumb nav has aria-label", () => {
-    expect(source).toContain('aria-label="Breadcrumb"');
+    expect(source).toContain('aria-label={tr("Breadcrumb")}');
   });
 
   it("breadcrumb separators are aria-hidden", () => {
@@ -248,7 +268,7 @@ describe("WeatherDashboard — weather scene caching", () => {
 
 describe("WeatherDashboard — layout control placement (bottom of page)", () => {
   const customiseIdx = () =>
-    source.indexOf('aria-label="Customise section layout"');
+    source.indexOf('aria-label={tr("Customise section layout")}');
 
   it("renders the Customise layout button after the sortable sections grid", () => {
     const gridEnd = source.indexOf("</DndContext>");
@@ -278,11 +298,12 @@ describe("WeatherDashboard — layout control placement (bottom of page)", () =>
     expect(firstOpen).toBeGreaterThan(source.indexOf("</DndContext>"));
   });
 
-  it("renders the season pill as the Conditions card footer, not in the hero or above the grid", () => {
-    const hourlyIdx = source.indexOf("<HourlyScrollCards");
-    const footerIdx = source.indexOf("footer={<SeasonBadge");
-    expect(footerIdx).toBeGreaterThan(hourlyIdx);
-    expect(footerIdx).toBeLessThan(source.indexOf("<CurrentConditions"));
+  it("renders the season pill with the place's facts in the About card, not under the hourly strip, in the hero or above the grid", () => {
+    const aboutIdx = source.indexOf("tr(`About ${location.name}`)");
+    const badgeIdx = source.indexOf("<SeasonBadge season={season}");
+    expect(aboutIdx).toBeGreaterThan(-1);
+    expect(badgeIdx).toBeGreaterThan(aboutIdx);
+    expect(source).not.toContain("footer={<SeasonBadge");
     expect(source).not.toMatch(/<div className="mb-3">\s*<SeasonBadge/);
   });
 
@@ -460,13 +481,29 @@ describe("WeatherDashboard — nothing above the hero (owner, 2026-11-23)", () =
     expect(sources).not.toContain("currentSource=");
   });
 
-  it("puts the Singapore data notice in the alert banners, not on a line of its own (owner, 2026-11-23)", () => {
-    const notices = source.slice(source.indexOf("const notices ="));
-    expect(notices).toContain("<DataSourceBanner");
-    expect(source).toContain("weather.current_overlay?.source && (");
+  it("gives the Singapore data notice a banner, not a line of its own (owner, 2026-11-23), under the hero's data card", () => {
+    const [notices, dataNotice] = source
+      .slice(source.indexOf("const notices ="))
+      .split("const dataNotice =");
+    expect(notices).not.toContain("<DataSourceBanner");
+    expect(dataNotice).toContain("<DataSourceBanner");
+    expect(source).toContain("dataNotice={dataNotice}");
     expect(source).toContain("source={weather.current_overlay.source}");
     // No bare ForecastCredit for the observations anywhere in the dashboard.
     expect(source).not.toContain("currentSource={");
+  });
+
+  it("does not list the country in About when it is the place's own name", () => {
+    expect(source).toContain(
+      "{countryName && countryName !== location.name && (\n                        <InfoRow",
+    );
+  });
+
+  it("names a place that is its own country once in the breadcrumb", () => {
+    expect(source).toContain(
+      "{countryName && countryName !== location.name && (",
+    );
+    expect(source).toContain("countryName !== location.name && (");
   });
 
   it("draws the breadcrumb as one line that truncates the places in the middle first", () => {

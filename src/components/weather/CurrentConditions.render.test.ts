@@ -127,6 +127,19 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(render()).not.toContain("row-start-3");
   });
 
+  it("does not print the same name twice for a place that is its own country", () => {
+    expect(render({}, { countryName: "Harare" })).not.toContain("row-start-3");
+  });
+
+  it("draws the data source notice under the data card, at every width", () => {
+    const html = render({}, { dataNotice: createElement("p", null, "NEA") });
+    expect(html).toContain('<div class="mt-4 empty:hidden"><p>NEA</p></div>');
+    expect(html.indexOf("<p>NEA</p>")).toBeGreaterThan(
+      html.indexOf("data-hero-card"),
+    );
+    expect(render()).not.toContain("mt-4 empty:hidden");
+  });
+
   it("shows the temperature as one Display-size, weight-400 numeral with the degree sign", () => {
     const html = render();
     expect(html).toContain("28 degrees Celsius");
@@ -147,34 +160,24 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(night).not.toBe(day);
   });
 
-  it("shows H:/L:/Feels as three wrapping parts", () => {
+  it("shows H:/L: as two wrapping parts, and no Feels (the Conditions tile has it)", () => {
     const html = render();
-    expect(html).toContain(
-      "<span>H:28°</span><span>L:13°</span><span>Feels 27°</span>",
-    );
+    expect(html).toContain("<span>H:28°</span><span>L:13°</span>");
+    expect(html).not.toContain("Feels");
     expect(html).toContain("flex-wrap");
   });
 
-  it("omits H/L when missing and Feels when missing, each on its own, never NaN or zero", () => {
+  it("omits H/L when missing, never NaN or zero", () => {
     const noDaily = render({}, { daily: undefined });
     expect(noDaily).not.toMatch(/H:/);
-    expect(noDaily).toContain("<span>Feels 27°</span>");
     expect(noDaily).not.toContain("NaN");
-    const noFeels = render({ apparent_temperature: Number.NaN });
-    expect(noFeels).toContain("<span>H:28°</span><span>L:13°</span>");
-    expect(noFeels).not.toContain("Feels 27");
-    expect(noFeels).not.toContain("NaN");
-    const neither = render(
-      { apparent_temperature: Number.NaN },
-      { daily: undefined },
-    );
-    expect(neither).not.toContain("tabular-nums text-[var(--sky-fg-dim)]");
+    // With no high and low there is no detail line at all.
+    expect(noDaily).not.toContain("tabular-nums text-[var(--sky-fg-dim)]");
   });
 
   it("prints a cold day with its minus signs", () => {
     const html = render({ temperature_2m: -3.2, apparent_temperature: -7.6 });
     expect(html).toContain('<span aria-hidden="true">-3°</span>');
-    expect(html).toContain("Feels -8°");
     expect(html).not.toContain("NaN");
   });
 
@@ -184,32 +187,6 @@ describe("CurrentConditions render — the sky hero", () => {
       "min-h-[calc(2*var(--text-body)*var(--text-body-leading))]",
     );
     expect(render()).not.toContain("min-h-[calc(2*");
-  });
-
-  it("draws the mukoko mark alone in the top row on phones: no breadcrumb, no words, before the place's name", () => {
-    const html = render(
-      {},
-      {
-        breadcrumb: createElement(
-          "nav",
-          { "aria-label": "Breadcrumb" },
-          "Home / Harare",
-        ),
-      },
-    );
-    const sky = skyOf(html);
-    const mark = sky.indexOf(
-      'aria-label="mukoko weather — return to home page"',
-    );
-    expect(mark).toBeGreaterThan(-1);
-    expect(mark).toBeLessThan(sky.indexOf('id="current-conditions-heading"'));
-    // A row for phones only (the site header carries the mark from `sm`), as
-    // tall as the group's controls; the trail is not in it.
-    expect(sky).toContain("sm:hidden");
-    expect(sky).not.toContain("Home / Harare");
-    // The group floats at the top right, mounted once by the layout: the row
-    // no longer reserves room beside it, because nothing is drawn beside it.
-    expect(html).not.toContain("pr-[var(--hadeda-reserve)]");
   });
 
   it("puts the breadcrumb under the data card, after the sky", () => {
@@ -298,73 +275,63 @@ describe("CurrentConditions render — the sky hero", () => {
     expect(html).toContain("uppercase");
   });
 
-  it("opens the data card under the sky: a labelled section with the first-paint strip, readings and the activities row last", () => {
+  it("opens the data card under the sky: a labelled section with the curve's reserved box and the activities row last", () => {
     const html = render({}, { hourly, utcOffsetSeconds: 7200 });
     const card = cardOf(html);
     expect(card).toContain('aria-labelledby="hero-card-heading"');
     expect(card).toContain(
-      '<h3 id="hero-card-heading" class="sr-only">Next hours and readings for Harare</h3>',
+      '<h3 id="hero-card-heading" class="sr-only">Temperature over the next 24 hours in Harare</h3>',
     );
-    // Before the clock: "Now" with the numeral's temperature, the other four
-    // hours hold their width, hidden.
-    expect(card).toContain(">Now<");
-    expect(card.match(/<li\b/g)).toHaveLength(5);
-    expect(card.match(/<li aria-hidden="true"/g)).toHaveLength(4);
-    // Feels / Wind / UV.
-    expect(card).toContain("<dt");
-    expect(card).toContain(">Feels<");
-    expect(card).toContain(">Wind<");
-    expect(card).toContain(">UV<");
-    expect(card).toContain(">High<");
+    // Before the clock the curve holds its height, hidden, so the card does
+    // not grow when it is drawn.
+    const box = card.search(/<svg[^>]*aria-hidden="true"/);
+    expect(box).toBeGreaterThan(-1);
+    // The hour strip and the Feels / Wind / UV readings are not here: the
+    // Conditions cards under the hero own them.
+    expect(card).not.toContain("<ol");
+    expect(card).not.toMatch(/<li[\s>]/);
+    expect(card).not.toContain("<dl");
     // The activities row is the last thing in the card.
     const row = card.indexOf("Add your activities");
-    expect(row).toBeGreaterThan(card.indexOf(">UV<"));
+    expect(row).toBeGreaterThan(box);
     expect(card.slice(row)).not.toMatch(/<(li|dl|dt|dd|ol|svg)\b/);
   });
 
-  it("draws the activities invitation as a full-width button of at least the touch floor, with an arrow", () => {
+  it("draws the activities invitation as a full-width link to the Activities tab, at least the touch floor, with an arrow", () => {
     const card = cardOf(render());
-    const button = card.match(/<button[^>]*>/)?.[0] ?? "";
-    expect(button).toContain('type="button"');
-    expect(button).toContain("w-full");
-    expect(button).toContain("min-h-[var(--touch-target-min)]");
+    const link = card.match(/<a [^>]*activities[^>]*>/)?.[0] ?? "";
+    expect(link).toContain('href="/profile?tab=activities"');
+    expect(link).toContain("w-full");
+    expect(link).toContain("min-h-[var(--touch-target-min)]");
     expect(card).toContain("<span>Add your activities</span>");
     expect(card).toContain('<span aria-hidden="true">→</span>');
   });
 
-  it("without an hourly forecast the hours and the curve are absent, not empty boxes, and the rest stays", () => {
+  it("without an hourly forecast the curve is absent, not an empty box, and the row stays", () => {
     const html = render();
     const card = cardOf(html);
     expect(card).not.toContain("<ol");
-    expect(card).not.toContain("<li");
+    expect(card).not.toMatch(/<li[\s>]/);
     expect(card).not.toMatch(/<svg[^>]*viewBox/);
-    expect(card).toContain(">Feels<");
     expect(card).toContain("Add your activities");
     expect(html).not.toContain("NaN");
     expect(html).not.toContain("undefined");
   });
 
-  it("leaves a reading out when the payload lacks it, and the whole row when it lacks all three", () => {
-    const some = cardOf(render({ wind_speed_10m: Number.NaN }));
-    expect(some).toContain(">Feels<");
-    expect(some).not.toContain(">Wind<");
-    const none = cardOf(
-      render({
-        apparent_temperature: Number.NaN,
-        wind_speed_10m: Number.NaN,
-        uv_index: Number.NaN,
-      }),
-    );
-    expect(none).not.toContain("<dl");
-    expect(none).not.toContain("NaN");
+  it("does not print Feels, Wind or UV, however complete the payload: the Conditions tiles own them", () => {
+    const card = cardOf(render());
+    for (const word of [">Feels<", ">Wind<", ">UV<", "Feels "]) {
+      expect(card).not.toContain(word);
+    }
+    expect(card).not.toContain("<dl");
+    expect(card).not.toContain("NaN");
   });
 
   it("is a surface made from the Mzizi tokens: card surface, line, radius, tabular figures, the floor's gaps", () => {
     const card = cardOf(render());
     expect(card).toContain("acacia");
-    expect(card).toContain("tabular-nums");
-    expect(card).toContain("rounded-[var(--radius-input)]");
-    expect(card).toContain("gap-[var(--gap-floor)]");
+    expect(card).toContain("pb-[var(--gap-floor)]");
+    expect(card).toContain("min-h-[var(--touch-target-min)]");
     expect(card).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|style=/);
   });
 });

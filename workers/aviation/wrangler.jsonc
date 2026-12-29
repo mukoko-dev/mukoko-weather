@@ -23,6 +23,9 @@
     "redact_query_string": true,
     "logs": { "enabled": true, "invocation_logs": true },
     "traces": { "enabled": true },
+    // Workers Issues: groups exceptions, failed invocations, 5xx responses
+    // and console.error calls. Must stay here or the next deploy turns it off.
+    "issues": { "enabled": true },
   },
   // No Secrets Store binding yet: Cloudflare refuses a deploy whose binding
   // names a store secret that does not exist (error 10182), and the CheckWX

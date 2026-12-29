@@ -59,9 +59,10 @@ export interface PlatformPersonDoc {
   emailVerified: boolean;
   phoneNumberVerified: boolean;
   isActive: boolean;
-  givenName?: string;
-  familyName?: string;
-  picture?: string;
+  givenName?: string | null;
+  familyName?: string | null;
+  name?: string | null;
+  picture?: string | null;
   locale?: string;
   zoneinfo?: string;
   bundu?: Record<string, unknown>;
@@ -118,6 +119,46 @@ export async function requireUser(returnTo?: string): Promise<WorkOSUser> {
 // ---------------------------------------------------------------------------
 // identity.persons upsert
 // ---------------------------------------------------------------------------
+
+/** Profile fields WorkOS may fill but never replaces: the person owns them. */
+type FillOnlyField = "name" | "givenName" | "familyName" | "picture";
+
+/** The non-blank profile values WorkOS actually supplied. */
+function suppliedProfile(
+  user: WorkOSUser,
+): Partial<Record<FillOnlyField, string>> {
+  const values: Record<FillOnlyField, string | null | undefined> = {
+    name: [user.firstName, user.lastName].filter(Boolean).join(" "),
+    givenName: user.firstName,
+    familyName: user.lastName,
+    picture: user.profilePictureUrl,
+  };
+  return Object.fromEntries(
+    Object.entries(values).flatMap(([field, value]) =>
+      value?.trim() ? [[field, value.trim()]] : [],
+    ),
+  );
+}
+
+/**
+ * What a sign-in may add to a person's profile: only what is still empty. The
+ * name and picture belong to the person, who may have changed them in any
+ * Mukoko app since WorkOS last heard. The name counts as one thing, so a
+ * surname from WorkOS is never put beside a single name chosen since.
+ */
+function profileGaps(
+  existing: PlatformPersonDoc,
+  supplied: Partial<Record<FillOnlyField, string>>,
+): Partial<Record<FillOnlyField, string>> {
+  const named = Boolean(
+    existing.name || existing.givenName || existing.familyName,
+  );
+  return Object.fromEntries(
+    Object.entries(supplied).filter(([field]) =>
+      field === "picture" ? !existing.picture : !named,
+    ),
+  );
+}
 
 /**
  * Upsert a platform `identity.persons` document for the given WorkOS user.
@@ -194,11 +235,7 @@ export async function upsertPlatformPerson(
     updatedAt: now,
   };
   if (workosUser.email) mutableFields.email = workosUser.email;
-  if (workosUser.firstName) mutableFields.givenName = workosUser.firstName;
-  if (workosUser.lastName) mutableFields.familyName = workosUser.lastName;
-  if (workosUser.profilePictureUrl) {
-    mutableFields.picture = workosUser.profilePictureUrl;
-  }
+  const supplied = suppliedProfile(workosUser);
 
   let person: PlatformPersonDoc;
   let created: boolean;
@@ -208,7 +245,20 @@ export async function upsertPlatformPerson(
     await persons.updateOne({ _id: existing._id } as Record<string, unknown>, {
       $set: mutableFields,
     });
-    person = { ...existing, ...mutableFields } as PlatformPersonDoc;
+    const gaps = profileGaps(existing, supplied);
+    if (Object.keys(gaps).length > 0) {
+      // Still empty in the filter too, so an edit saved in between wins.
+      await persons.updateOne(
+        {
+          _id: existing._id,
+          ...Object.fromEntries(
+            Object.keys(gaps).map((field) => [field, { $in: [null, ""] }]),
+          ),
+        } as Record<string, unknown>,
+        { $set: gaps },
+      );
+    }
+    person = { ...existing, ...mutableFields, ...gaps } as PlatformPersonDoc;
     created = false;
   } else {
     // ── Insert path ─────────────────────────────────────────────────────
@@ -218,6 +268,7 @@ export async function upsertPlatformPerson(
     // phoneNumberVerified (defaults to false) and the OIDC fields ourselves.
     const stamped = stampPlatformFields({
       ...mutableFields,
+      ...supplied,
       phoneNumberVerified: false,
     });
     await persons.insertOne(stamped as unknown as Record<string, unknown>);

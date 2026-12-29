@@ -201,7 +201,7 @@ describe("watchAlerts: event driven, never polling", () => {
     start();
     await vi.advanceTimersByTimeAsync(0);
     useAppStore.setState({ theme: "dark" });
-    useAppStore.setState({ myWeatherOpen: true });
+    useAppStore.setState({ reportModalOpen: true });
     await flush();
     expect(h.loads).toHaveLength(1);
 

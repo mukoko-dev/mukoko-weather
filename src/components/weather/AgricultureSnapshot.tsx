@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppStore } from "@/lib/store";
+import { profileHref } from "@/lib/identity-links";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatGrid } from "./StatGrid";
 import { CropIcon, SparklesIcon } from "@/lib/weather-icons";
@@ -33,6 +34,7 @@ import {
 } from "@/lib/agriculture-client";
 import type { AISummaryUser } from "./AISummary";
 import { AgricultureSnapshotSkeleton } from "./SectionSkeleton";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Agriculture snapshot card (location page).
@@ -69,8 +71,8 @@ export function AgricultureSnapshot({
   user,
   variant = "card",
 }: Props) {
+  const tr = useTranslate();
   const selected = useAppStore((s) => s.selectedActivities);
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
   const crops = useMemo(() => farmingActivities(selected), [selected]);
   const pathname = usePathname() ?? `/${location.slug}`;
   const url = agricultureUrl(location, crops);
@@ -150,22 +152,22 @@ export function AgricultureSnapshot({
             <span aria-hidden="true" className="text-mineral-malachite">
               <CropIcon size={14} />
             </span>
-            Agriculture
+            {tr("Agriculture")}
           </p>
           <h2 id="agri-snapshot-heading" className="giraffe">
-            {data.headline}
+            {tr(data.headline)}
           </h2>
         </div>
         <span
           className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${verdictTone.soft} ${verdictTone.text}`}
         >
-          {STATUS_LABELS[verdict]}
-          <span className="sr-only"> overall for field work today</span>
+          {tr(STATUS_LABELS[verdict])}
+          <span className="sr-only">{tr(" overall for field work today")}</span>
         </span>
       </header>
 
       <ul
-        aria-label="Farm work windows"
+        aria-label={tr("Farm work windows")}
         className="grid grid-cols-2 gap-2 sm:grid-cols-4"
       >
         {WINDOW_ORDER.map((key) => {
@@ -178,11 +180,11 @@ export function AgricultureSnapshot({
                   aria-hidden="true"
                   className={`h-2 w-2 shrink-0 rounded-full ${tone.dot}`}
                 />
-                {WINDOW_TITLES[key]}
-                <span className="sr-only">: {STATUS_LABELS[w.status]}</span>
+                {tr(WINDOW_TITLES[key])}
+                <span className="sr-only">: {tr(STATUS_LABELS[w.status])}</span>
               </p>
               <p className="mt-1 text-base font-medium text-text-primary">
-                {w.label}
+                {tr(w.label)}
               </p>
             </li>
           );
@@ -234,7 +236,7 @@ export function AgricultureSnapshot({
         <ul className="space-y-1">
           {risks.map((r) => (
             <li key={r.detail} className={`gazelle ${riskClass(r.level)}`}>
-              {r.detail}
+              {tr(r.detail)}
             </li>
           ))}
         </ul>
@@ -247,14 +249,14 @@ export function AgricultureSnapshot({
           </span>
           {signedIn && crops.length === 0 ? (
             <p className="dove">
-              <button
-                type="button"
-                onClick={() => openMyWeather("activities")}
+              <Link
+                href={profileHref("activities")}
+                prefetch={false}
                 className="sunbird dik-dik"
               >
-                Pick your crops
-              </button>{" "}
-              for Shamwari&apos;s farm advice for {location.name}.
+                {tr("Pick your crops")}
+              </Link>
+              {tr(` for Shamwari's farm advice for ${location.name}.`)}
             </p>
           ) : signedIn ? (
             <div role="status" aria-live="polite" className="min-w-0 flex-1">
@@ -263,20 +265,22 @@ export function AgricultureSnapshot({
               ) : !aiNow ? (
                 <>
                   <Skeleton className="mt-1 h-4 w-3/4 rounded-full bg-text-tertiary/20" />
-                  <span className="sr-only">Loading Shamwari farm advice</span>
+                  <span className="sr-only">
+                    {tr("Loading Shamwari farm advice")}
+                  </span>
                 </>
               ) : (
                 <p className="dove">
-                  Shamwari&apos;s farm advice is unavailable right now.
+                  {tr("Shamwari's farm advice is unavailable right now.")}
                 </p>
               )}
             </div>
           ) : (
             <p className="dove">
               <Link href={signInHref} prefetch={false} className="sunbird">
-                Sign in
-              </Link>{" "}
-              for Shamwari&apos;s farm advice for {location.name}.
+                {tr("Sign in")}
+              </Link>
+              {tr(` for Shamwari's farm advice for ${location.name}.`)}
             </p>
           )}
         </div>
@@ -287,7 +291,7 @@ export function AgricultureSnapshot({
           href={`/${location.slug}/agriculture`}
           className="sunbird inline-flex min-h-[var(--touch-target-min)] items-center"
         >
-          Full agriculture insights →
+          {tr("Full agriculture insights →")}
         </Link>
       )}
     </section>

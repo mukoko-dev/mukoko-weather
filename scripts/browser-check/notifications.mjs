@@ -554,7 +554,7 @@ async function checkViewport(browser, viewport) {
   await quiet.close();
 }
 
-/** The phone menu's row and the My Weather entry open the centre (phone only). */
+/** The phone menu's row and Settings' own tab (phone only). */
 async function checkPhoneEntries(browser) {
   const viewport = VIEWPORTS[0];
   const tag = "[393x852 menu]";
@@ -593,15 +593,14 @@ async function checkPhoneEntries(browser) {
     focus,
   );
 
-  // My Weather, Settings tab.
-  await page.click(ACCOUNT_TRIGGER);
-  await page.getByRole("button", { name: "My Weather" }).click();
-  await page.getByRole("tab", { name: "Settings" }).click();
-  await page.getByRole("button", { name: "Notification settings" }).click();
+  // Settings, Notifications tab: a page, not a dialog.
+  await page.goto(`${BASE}/settings?tab=notifications`, {
+    waitUntil: "domcontentloaded",
+  });
   await page.waitForSelector("#alert-kind-frost", { timeout: 10000 });
   note(
-    `${tag} My Weather > Settings > Notification settings opens the settings (one dialog at a time)`,
-    (await page.locator('[role="dialog"]').count()) === 1,
+    `${tag} Settings > Notifications shows the settings on the page, with no dialog`,
+    (await page.locator('[role="dialog"]').count()) === 0,
   );
   await context.close();
 }

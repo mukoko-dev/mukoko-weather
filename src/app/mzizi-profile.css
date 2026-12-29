@@ -1,0 +1,838 @@
+/* ════════════════════════════════════════════════════════════════════════════
+ * mzizi-profile.css: the Mzizi look of a person's own Profile and Settings pages.
+ *
+ * It targets the attributes that mzizi-profile-card, mzizi-profile-tabs and
+ * mzizi-profile-parts emit, and reads values only from tokens.css. Load it once
+ * in the app's global stylesheet, beside mzizi-theme.css (the button's look).
+ * Those three components carry no class of their own, so without this sheet
+ * they are plain.
+ *
+ * Tokens an app must define (all are in Mzizi's tokens.css; an app with its own
+ * token file adds the ones it lacks):
+ *   --background --border --border-control --card --destructive
+ *   --font-family-serif --foreground --fs-body --fs-small --heritage-baobab
+ *   --mineral-cobalt-light --mineral-copper-light --mineral-gold-light
+ *   --mineral-malachite-light --mineral-sodalite-light
+ *   --mineral-tanzanite-light --mineral-terracotta-light --muted
+ *   --muted-foreground --primary --primary-foreground --radius-unit --ring
+ *   --space-card-dense --space-control-gap
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Shared ───────────────────────────────────────────────────────────────── */
+
+[data-slot="mzizi-profile-card"],
+[data-slot="mzizi-profile-tabs"],
+[data-slot="welcome-step"] {
+  color: var(--foreground);
+  & svg {
+    flex-shrink: 0;
+  }
+}
+/* In a layer, so that what an app puts inside the tabs keeps the app's own margins and lists. */
+@layer components {
+  :is(
+    [data-slot="mzizi-profile-card"],
+    [data-slot="mzizi-profile-tabs"],
+    [data-slot="welcome-step"]
+  ) {
+    & :is(h1, h2, h3, p, ul) {
+      margin: 0;
+    }
+    & ul {
+      padding: 0;
+      list-style: none;
+    } /* mzizi-spacing-exempt: the rows carry the inset */
+  }
+}
+/* Low specificity, so that a control clipped by its container can draw the ring inside. */
+:is(button, a):where([data-slot^="profile-"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+[data-slot="profile-spoken"],
+[data-slot="theme-choice-option"] > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-slot="profile-hint"],
+[data-slot="profile-card-note"] {
+  color: var(--muted-foreground);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  & strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+}
+
+[data-slot="save-status"] {
+  color: var(--primary);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.5;
+  &:empty {
+    display: none;
+  }
+  &[data-state="failed"] {
+    color: var(--destructive);
+  }
+}
+
+[data-slot="profile-actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-control-gap);
+}
+
+[data-slot="profile-card-text"] > [data-slot="profile-actions"] {
+  justify-content: center;
+  margin-top: 0.5625rem;
+}
+
+[data-slot="profile-loading"],
+[data-slot="profile-failed"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: var(--space-card-dense);
+  font-size: var(--fs-body);
+}
+[data-slot="profile-bone"] {
+  width: 11rem;
+  max-width: 100%;
+  height: 1.3125rem;
+  border-radius: 9999px;
+  background-color: var(--muted);
+  & + & {
+    width: 8rem;
+  }
+}
+[data-slot="profile-empty"] {
+  padding: var(--space-card-dense);
+  color: var(--muted-foreground);
+  font-size: var(--fs-body);
+}
+
+/* A photo, or initials on the product's own colour. */
+[data-slot="profile-photo"] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 7.4375rem;
+  height: 7.4375rem;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-family-serif);
+  font-size: 2.5625rem;
+  font-weight: 700;
+  line-height: 1;
+  & > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & > svg {
+    width: 50%;
+    height: 50%;
+  }
+  &[data-size="sm"] {
+    width: 2.625rem;
+    height: 2.625rem;
+    font-size: var(--fs-small);
+  }
+}
+
+/* ── The top card ─────────────────────────────────────────────────────────── */
+
+[data-slot="mzizi-profile-card"] {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--radius-unit) * 3);
+  background-color: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border);
+
+  & h1 {
+    min-width: 0;
+    font-family: var(--font-family-serif);
+    font-size: 1.5625rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  & [data-slot="profile-loading"],
+  & [data-slot="profile-failed"] {
+    align-items: center;
+    padding: 0;
+  } /* mzizi-spacing-exempt: the card's body carries the inset */
+}
+
+[data-slot="profile-band"] {
+  display: block;
+  width: 100%;
+  height: 6.5625rem;
+  & [data-mineral="cobalt"] {
+    fill: var(--mineral-cobalt-light);
+  }
+  & [data-mineral="tanzanite"] {
+    fill: var(--mineral-tanzanite-light);
+  }
+  & [data-mineral="malachite"] {
+    fill: var(--mineral-malachite-light);
+  }
+  & [data-mineral="gold"] {
+    fill: var(--mineral-gold-light);
+  }
+  & [data-mineral="terracotta"] {
+    fill: var(--mineral-terracotta-light);
+  }
+  & [data-mineral="sodalite"] {
+    fill: var(--mineral-sodalite-light);
+  }
+  & [data-mineral="copper"] {
+    fill: var(--mineral-copper-light);
+  }
+}
+
+[data-slot="profile-card-body"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5625rem;
+  padding: 0 0.875rem 1.0625rem;
+  text-align: center;
+}
+
+[data-slot="profile-card-photo"] {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: -3.75rem;
+  & > [data-slot="profile-photo"] {
+    box-shadow: 0 0 0 5px var(--card);
+  }
+}
+
+[data-slot="profile-card-camera"] {
+  position: absolute;
+  right: -0.5625rem;
+  bottom: -0.3125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.8125rem;
+  height: 2.8125rem;
+  padding: 0; /* mzizi-spacing-exempt: an icon-only control, no text to inset */
+  border: 3px solid var(--card);
+  border-radius: 9999px;
+  background-color: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.5;
+  }
+  & > svg {
+    width: 1.3125rem;
+    height: 1.3125rem;
+  }
+}
+
+[data-slot="profile-card-text"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1875rem;
+  width: 100%;
+  min-width: 0;
+}
+
+[data-slot="profile-card-name"],
+[data-slot="profile-card-detail"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+}
+[data-slot="profile-card-detail"] {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  & svg {
+    display: block;
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+  & > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The pencil hangs off the name, so the name itself stays centred, in room kept on both sides. */
+[data-slot="profile-card-name"]:has(> [data-slot="profile-card-pencil"]) {
+  padding-inline: 2.8125rem;
+}
+[data-slot="profile-card-pencil"] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.8125rem;
+  height: 2.8125rem;
+  margin-right: -2.8125rem;
+  padding: 0; /* mzizi-spacing-exempt: an icon-only control, no text to inset */
+  border: 0;
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  & > svg {
+    width: 1.3125rem;
+    height: 1.3125rem;
+  }
+}
+
+[data-slot="profile-card-form"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5625rem;
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+  text-align: left;
+  & > label {
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+}
+
+/* Its own solid surface: no words sit on the hexagons. */
+[data-slot="profile-card-switch"] {
+  position: absolute;
+  top: 0.6875rem;
+  right: 0.6875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5625rem;
+  min-height: 2.8125rem;
+  padding-inline: 0.875rem;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--background);
+  box-shadow: 0 3px 7px color-mix(in oklab, var(--foreground) 20%, transparent);
+  color: var(--foreground);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration-line: none;
+  cursor: pointer;
+  & > svg {
+    width: 1.3125rem;
+    height: 1.3125rem;
+  }
+}
+
+@media (hover: hover) {
+  [data-slot="profile-card-switch"]:hover,
+  [data-slot="profile-card-camera"]:hover,
+  [data-slot="profile-card-pencil"]:hover,
+  [data-slot="profile-section-back"]:hover,
+  [data-slot="profile-tab"][data-state="inactive"]:hover,
+  a[data-slot="profile-row"]:hover {
+    background-color: var(--muted);
+  }
+}
+
+/* The settings view: the same card, shorter. */
+[data-slot="mzizi-profile-card"][data-view="settings"] {
+  & [data-slot="profile-band"] {
+    height: 3.9375rem;
+  }
+  & [data-slot="profile-card-body"] {
+    flex-direction: row;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    text-align: left;
+  }
+  & [data-slot="profile-card-photo"] {
+    margin-top: -1.3125rem;
+  }
+  & [data-slot="profile-photo"] {
+    width: 4.125rem;
+    height: 4.125rem;
+    font-size: 1.4375rem;
+  }
+  & [data-slot="profile-card-text"] {
+    padding-top: 0.3125rem;
+  }
+  & [data-slot="profile-loading"],
+  & [data-slot="profile-failed"] {
+    align-items: flex-start;
+  }
+  & [data-slot="profile-card-text"] > [data-slot="profile-actions"] {
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 48rem) {
+  [data-slot="profile-band"] {
+    height: 9.375rem;
+  }
+  [data-slot="profile-card-body"] {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.75rem;
+    padding: 0 1.75rem 1.3125rem;
+    text-align: left;
+  }
+  [data-slot="mzizi-profile-card"][data-view="profile"] {
+    & h1 {
+      font-size: 1.8125rem;
+    }
+    & [data-slot="profile-photo"] {
+      width: 8.4375rem;
+      height: 8.4375rem;
+    }
+    & [data-slot="profile-card-text"] {
+      padding-top: 0.5625rem;
+    }
+    & [data-slot="profile-loading"],
+    & [data-slot="profile-failed"] {
+      align-items: flex-start;
+    }
+  }
+  [data-slot="profile-card-name"],
+  [data-slot="profile-card-text"] > [data-slot="profile-actions"],
+  [data-slot="profile-card-detail"] {
+    justify-content: flex-start;
+  }
+  [data-slot="profile-card-pencil"] {
+    margin-right: 0;
+  }
+  [data-slot="profile-card-name"]:has(> [data-slot="profile-card-pencil"]) {
+    padding-inline: 0;
+  } /* mzizi-spacing-exempt: the card's body carries the inset */
+  [data-slot="profile-card-form"] {
+    margin-inline: 0;
+  }
+  [data-slot="mzizi-profile-card"][data-view="settings"] {
+    & [data-slot="profile-band"] {
+      height: 6rem;
+    }
+    & [data-slot="profile-card-body"] {
+      align-items: center;
+      gap: 1.3125rem;
+      padding-bottom: 0.875rem;
+    }
+    & [data-slot="profile-card-photo"] {
+      margin-top: -1.75rem;
+    }
+    & [data-slot="profile-photo"] {
+      width: 5.25rem;
+      height: 5.25rem;
+      font-size: 1.8125rem;
+    }
+  }
+}
+
+/* ── The tab bar and what is under it ─────────────────────────────────────── */
+
+[data-slot="mzizi-profile-tabs"] {
+  min-width: 0;
+}
+
+[data-slot="profile-tab-list"] {
+  display: flex;
+  gap: 0; /* mzizi-spacing-exempt: the tabs share the bar's line, and each carries its own inset */
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+}
+
+[data-slot="profile-tab"] {
+  flex: 1 0 auto;
+  min-height: 3.0625rem;
+  padding-inline: 0.3125rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background-color: transparent;
+  color: var(--foreground);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  cursor: pointer;
+  &[data-state="active"] {
+    border-bottom-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+[data-slot="profile-tab-count"] {
+  margin-left: 0.4375rem;
+  color: var(--muted-foreground);
+}
+
+[data-slot="profile-tab-panel"] {
+  padding-top: 0.875rem;
+  &:focus {
+    outline: none;
+  }
+}
+
+[data-slot="profile-tab-page"],
+[data-slot="profile-section"] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3125rem;
+  font-size: var(--fs-body);
+}
+[data-slot="profile-section"] {
+  gap: 0.4375rem;
+  & > h2 {
+    padding-inline: 0.3125rem;
+    font-family: var(--font-family-serif);
+    font-size: 1.3125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    &:focus {
+      outline: none;
+    }
+  }
+}
+[data-slot="profile-section-description"] {
+  padding-inline: 0.3125rem;
+  margin-bottom: 0.4375rem;
+  color: var(--muted-foreground);
+}
+[data-slot="profile-section-back"] {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.4375rem;
+  min-height: 2.8125rem;
+  padding-inline: 0.3125rem 0.875rem;
+  border: 0;
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--primary);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+  & > svg {
+    width: 1.3125rem;
+    height: 1.3125rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  [data-slot="profile-tab"] {
+    font-size: var(--fs-body);
+  }
+}
+@media (min-width: 48rem) {
+  [data-slot="profile-tab-list"],
+  [data-slot="profile-section"] {
+    max-width: 42rem;
+  }
+}
+@media (min-width: 64rem) {
+  [data-slot="profile-tab-page"][data-columns] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* ── The parts ────────────────────────────────────────────────────────────── */
+
+[data-slot="device-list"],
+[data-slot="organization-list"],
+[data-slot="app-list"] {
+  & > li + li {
+    border-top: 1px solid var(--border);
+  }
+  & + [data-slot="save-status"] {
+    padding: 0.5625rem 0.875rem;
+  }
+}
+
+[data-slot="profile-row"] {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.9375rem;
+  padding: 0.5625rem 0.875rem;
+  color: var(--foreground);
+  text-decoration-line: none;
+  & svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+[data-slot="profile-row-icon"] {
+  flex-shrink: 0;
+  & svg {
+    display: block;
+    width: 1.3125rem;
+    height: 1.3125rem;
+  }
+}
+[data-slot="profile-row-text"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1875rem;
+  min-width: 0;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+[data-slot="theme-choice"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-control-gap);
+  padding: 0.75rem;
+}
+[data-slot="theme-choice-option"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  padding: 0.4375rem;
+  border-radius: calc(var(--radius-unit) * 2);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-size: var(--fs-small);
+  text-align: center;
+  cursor: pointer;
+  &:has(:checked) {
+    box-shadow: inset 0 0 0 2px var(--primary);
+    font-weight: 600;
+  }
+  &:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+/* A picture of the two themes, so the same white and black in both. */
+[data-slot="theme-choice-preview"] {
+  display: flex;
+  overflow: hidden;
+  height: 3rem;
+  border-radius: var(--radius-unit);
+  box-shadow: 0 0 0 1px var(--border);
+  & > * {
+    flex: 1;
+  }
+  & > [data-theme-preview="light"] {
+    background-color: white;
+  }
+  & > [data-theme-preview="dark"] {
+    background-color: black;
+  }
+}
+
+[data-slot="interest-picker"],
+[data-slot="activity-picker"],
+[data-slot="address-form"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+[data-slot="activity-picker"] {
+  gap: 1.3125rem;
+}
+[data-slot="activity-group"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5625rem;
+  & > h3 {
+    font-family: inherit;
+    font-size: var(--fs-body);
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: normal;
+  }
+}
+[data-slot="address-form"] {
+  align-items: stretch;
+  padding: var(--space-card-dense);
+  font-size: var(--fs-body);
+  & > label {
+    font-weight: 600;
+  }
+}
+
+[data-slot="profile-sign-in"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5625rem 0.875rem;
+  font-size: var(--fs-body);
+}
+[data-slot="interest-picker"] > [data-slot="profile-sign-in"] {
+  margin-bottom: 0.5625rem;
+}
+
+[data-slot="profile-chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-control-gap);
+}
+[data-slot="profile-chip"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-height: 2.8125rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--border-control);
+  border-radius: 9999px;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-size: var(--fs-body);
+  cursor: pointer;
+  &[aria-pressed="true"] {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  &:disabled {
+    cursor: default;
+  }
+  & > svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+}
+
+/* The buttons beside the chips are the chips' size and shape, whatever the app's own button looks like. */
+[data-slot="interest-picker"],
+[data-slot="activity-picker"],
+[data-slot="profile-failed"] {
+  & :is(button, a):not([data-slot="profile-chip"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4375rem;
+    height: auto;
+    min-height: 2.8125rem;
+    padding: 0.4375rem 0.875rem;
+    border: 1px solid var(--border-control);
+    border-radius: 9999px;
+    background-color: var(--background);
+    box-shadow: none;
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-decoration-line: none;
+    text-transform: none;
+    & > svg {
+      width: 1.0625rem;
+      height: 1.0625rem;
+    }
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--muted);
+      }
+    }
+  }
+}
+
+[data-slot="app-list-icon"] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: 0.75rem;
+  background-color: var(--primary);
+  color: white;
+  & > svg {
+    width: 1.3125rem;
+    height: 1.3125rem;
+  }
+  &[data-mineral="cobalt"] {
+    background-color: var(--mineral-cobalt-light);
+  }
+  &[data-mineral="tanzanite"] {
+    background-color: var(--mineral-tanzanite-light);
+  }
+  &[data-mineral="malachite"] {
+    background-color: var(--mineral-malachite-light);
+  }
+  &[data-mineral="gold"] {
+    background-color: var(--mineral-gold-light);
+  }
+  &[data-mineral="terracotta"] {
+    background-color: var(--mineral-terracotta-light);
+  }
+  &[data-mineral="sodalite"] {
+    background-color: var(--mineral-sodalite-light);
+  }
+  &[data-mineral="copper"] {
+    background-color: var(--mineral-copper-light);
+  }
+  &[data-mineral="baobab"] {
+    background-color: var(--heritage-baobab);
+  }
+}
+
+[data-slot="welcome-step"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3125rem;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 1.3125rem;
+  border-radius: calc(var(--radius-unit) * 3);
+  background-color: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-size: var(--fs-body);
+  & h1 {
+    font-family: var(--font-family-serif);
+    font-size: 1.5625rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  & > [type="submit"] {
+    width: 100%;
+  }
+}
+[data-slot="welcome-step-intro"] {
+  text-align: center;
+  & > p {
+    margin-top: 0.4375rem;
+    color: var(--muted-foreground);
+  }
+}
+[data-slot="welcome-step-field"] {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0.4375rem;
+  & > label {
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,35 @@
+/* The Mzizi pattern tokens that mzizi-profile.css reads and mzizi-tokens.css
+ * does not carry yet. Values from mzizi-registry styles/pattern/tokens.css
+ * (4.56.0): do not edit them here, re-vendor. The `-light` minerals are the
+ * hexagon band, which is the same in light and dark. The serif is this app's
+ * own loaded copy of Noto Serif. */
+:root {
+  --mineral-cobalt-light: #0047ab;
+  --mineral-tanzanite-light: #4b0082;
+  --mineral-malachite-light: #004d40;
+  --mineral-gold-light: #5d4037;
+  --mineral-terracotta-light: #a0522d;
+  --mineral-sodalite-light: #283593;
+  --mineral-copper-light: #bf5a36;
+  --border-control: #787774;
+  --font-family-serif: var(--font-heading);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.875rem;
+  --radius-unit: 7px;
+  --space-card-dense: 0.875rem;
+  --space-control-gap: 0.5625rem;
+}
+.dark,
+[data-theme="dark"] {
+  --border-control: #818180;
+}
+@media (pointer: fine) {
+  :root {
+    --fs-body: 0.9375rem;
+  }
+}
+/* The app gives every button a touch-sized height; Mzizi's switch is drawn
+ * small and the whole row around it is the target. */
+[data-slot="switch"] {
+  min-height: 0;
+}

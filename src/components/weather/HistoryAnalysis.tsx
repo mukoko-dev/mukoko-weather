@@ -9,6 +9,7 @@ import { trackEvent } from "@/lib/analytics";
 import { postWorker, workerErrorMessage } from "@/lib/weather-api";
 import { ShamwariCTA } from "./ShamwariCTA";
 import { LoadingNotice } from "@/components/ui/loading-notice";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -31,6 +32,7 @@ export function HistoryAnalysis({
   days,
   dataPoints,
 }: HistoryAnalysisProps) {
+  const tr = useTranslate();
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,25 +88,27 @@ export function HistoryAnalysis({
           <SparklesIcon size={14} className="text-primary" />
         </div>
         <h2 id="history-analysis-heading" className="giraffe">
-          AI Analysis
+          {tr("AI Analysis")}
         </h2>
       </div>
 
       {!analysis && !loading && !error && (
         <div className="mt-3">
           <p className="text-base text-text-secondary">
-            Let Shamwari analyze {dataPoints} data points for{" "}
-            <strong>{locationName}</strong> over {days} days to identify trends,
-            patterns, and activity recommendations.
+            {tr(`Let Shamwari analyze ${dataPoints} data points for `)}
+            <strong>{locationName}</strong>
+            {tr(
+              ` over ${days} days to identify trends, patterns, and activity recommendations.`,
+            )}
           </p>
           <Button
             onClick={analyze}
             size="sm"
             className="mt-3 min-h-[var(--touch-target-min)]"
-            aria-label="Analyze weather history with AI"
+            aria-label={tr("Analyze weather history with AI")}
           >
             <SparklesIcon size={14} className="mr-1.5" />
-            Analyze with Shamwari
+            {tr("Analyze with Shamwari")}
           </Button>
         </div>
       )}
@@ -112,21 +116,21 @@ export function HistoryAnalysis({
       {loading && (
         <LoadingNotice
           className="mt-3"
-          label={`Analyzing ${days}-day history...`}
+          label={tr(`Analyzing ${days}-day history...`)}
           textClassName="text-base text-text-secondary"
         />
       )}
 
       {error && (
         <div className="mt-3">
-          <p className="text-base text-destructive">{error}</p>
+          <p className="text-base text-destructive">{tr(error)}</p>
           <Button
             onClick={analyze}
             size="sm"
             variant="outline"
             className="mt-2 min-h-[var(--touch-target-min)]"
           >
-            Try again
+            {tr("Try again")}
           </Button>
         </div>
       )}
@@ -142,11 +146,11 @@ export function HistoryAnalysis({
               variant="outline"
               className="min-h-[var(--touch-target-min)] text-base"
             >
-              Re-analyze
+              {tr("Re-analyze")}
             </Button>
             <ShamwariCTA
               context={shamwariContext}
-              label="Discuss in Shamwari"
+              label={tr("Discuss in Shamwari")}
               variant="primary"
             />
           </div>

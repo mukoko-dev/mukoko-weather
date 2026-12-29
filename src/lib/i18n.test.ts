@@ -62,11 +62,12 @@ describe("DEFAULT_LOCALE and SUPPORTED_LOCALES", () => {
     expect(DEFAULT_LOCALE).toBe("en");
   });
 
-  it("supports en, sn, and nd locales", () => {
+  it("supports en, zh, sn and nd", () => {
     expect(SUPPORTED_LOCALES).toContain("en");
+    expect(SUPPORTED_LOCALES).toContain("zh");
     expect(SUPPORTED_LOCALES).toContain("sn");
     expect(SUPPORTED_LOCALES).toContain("nd");
-    expect(SUPPORTED_LOCALES).toHaveLength(3);
+    expect(SUPPORTED_LOCALES).toHaveLength(4);
   });
 });
 

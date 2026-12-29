@@ -20,7 +20,6 @@ export type ErrorSource =
   | "ai-api"
   | "history-api"
   | "geo-api"
-  | "db-init-api"
   | "mongodb"
   | "tomorrow-io"
   | "open-meteo"

@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface SectionHeaderAction {
   label: string;
@@ -28,6 +29,7 @@ function SectionHeader({
   action,
   ...props
 }: SectionHeaderProps) {
+  const tr = useTranslate();
   return (
     <div
       data-slot="section-header"
@@ -38,7 +40,7 @@ function SectionHeader({
       {...props}
     >
       <Tag id={headingId} className="giraffe">
-        {title}
+        {tr(title)}
       </Tag>
       {action &&
         (action.href ? (
@@ -47,9 +49,10 @@ function SectionHeader({
           <Link
             href={action.href}
             prefetch={false}
+            onClick={action.onClick}
             className="dikdik min-h-[var(--touch-target-min)]"
           >
-            {action.label}
+            {tr(action.label)}
           </Link>
         ) : (
           <button
@@ -57,7 +60,7 @@ function SectionHeader({
             type="button"
             className="dikdik min-h-[var(--touch-target-min)]"
           >
-            {action.label}
+            {tr(action.label)}
           </button>
         ))}
     </div>

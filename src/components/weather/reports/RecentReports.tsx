@@ -13,6 +13,7 @@ import { loadReports, reportsUpvoteUrl } from "@/lib/reports-api";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { Button } from "@/components/ui/button";
 import { formatRelative } from "@/lib/i18n";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -44,6 +45,7 @@ const SEVERITY_CLASSES: Record<string, string> = {
 // ---------------------------------------------------------------------------
 
 export function RecentReports({ locationSlug }: { locationSlug: string }) {
+  const tr = useTranslate();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const openReportModal = useAppStore((s) => s.openReportModal);
@@ -103,10 +105,10 @@ export function RecentReports({ locationSlug }: { locationSlug: string }) {
             (community) mineral, slightly raised; never a one-side stripe. */}
         <div className="acacia border-mineral-copper/40 shadow-md">
           <h2 id="community-reports-heading" className="giraffe">
-            Community Reports
+            {tr("Community Reports")}
           </h2>
           <p className="gazelle mt-1">
-            No reports in the last 24 hours. Be the first!
+            {tr("No reports in the last 24 hours. Be the first!")}
           </p>
           <button
             type="button"
@@ -116,7 +118,7 @@ export function RecentReports({ locationSlug }: { locationSlug: string }) {
             <span aria-hidden="true">
               <MegaphoneIcon size={18} />
             </span>
-            Report Weather
+            {tr("Report Weather")}
           </button>
         </div>
       </section>
@@ -130,7 +132,7 @@ export function RecentReports({ locationSlug }: { locationSlug: string }) {
     >
       <div className="flex items-center justify-between">
         <h2 id="community-reports-heading" className="giraffe">
-          Community Reports
+          {tr("Community Reports")}
           {reports.length > 0 && (
             <span className="ml-2 rounded-full bg-mineral-copper/10 px-2 py-0.5 text-base font-medium text-mineral-copper">
               {reports.length}
@@ -145,14 +147,14 @@ export function RecentReports({ locationSlug }: { locationSlug: string }) {
           <span aria-hidden="true">
             <MegaphoneIcon size={18} />
           </span>
-          Report Weather
+          {tr("Report Weather")}
         </button>
       </div>
 
       {loading && (
         <LoadingNotice
           className="py-4"
-          label="Loading reports..."
+          label={tr("Loading reports...")}
           textClassName="text-base text-text-secondary"
           spinnerClassName="border-mineral-copper"
         />
@@ -180,25 +182,25 @@ export function RecentReports({ locationSlug }: { locationSlug: string }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-base font-medium text-text-primary">
-                      {typeInfo?.label ?? report.reportType}
+                      {tr(typeInfo?.label ?? report.reportType)}
                     </span>
                     <span
                       className={`rounded-[var(--radius-badge)] px-1.5 py-0.5 text-base font-bold uppercase ${SEVERITY_CLASSES[report.severity] || ""}`}
                     >
-                      {report.severity}
+                      {tr(report.severity)}
                     </span>
                     {showsVerified(report.reportType, report.verified) && (
                       <span
                         className="rounded-[var(--radius-badge)] bg-severity-low/10 px-1.5 py-0.5 text-base font-bold text-severity-low"
-                        title="Verified against API data"
+                        title={tr("Verified against API data")}
                       >
-                        Verified
+                        {tr("Verified")}
                       </span>
                     )}
                   </div>
                   {unverified && (
                     <p className="mt-0.5 text-base font-medium text-text-secondary">
-                      {unverified}
+                      {tr(unverified)}
                     </p>
                   )}
                   {report.description && (
@@ -207,7 +209,7 @@ export function RecentReports({ locationSlug }: { locationSlug: string }) {
                     </p>
                   )}
                   <p className="mt-0.5 text-base text-text-tertiary">
-                    {formatRelative(new Date(report.reportedAt))}
+                    {tr(formatRelative(new Date(report.reportedAt)))}
                   </p>
                 </div>
                 <Button
@@ -216,7 +218,7 @@ export function RecentReports({ locationSlug }: { locationSlug: string }) {
                   size="icon-sm"
                   onClick={() => handleUpvote(report.id)}
                   className="w-auto min-w-12 gap-1 px-2 text-text-tertiary hover:bg-mineral-copper/10 hover:text-mineral-copper"
-                  aria-label={`Upvote report (${report.upvotes} votes)`}
+                  aria-label={tr(`Upvote report (${report.upvotes} votes)`)}
                 >
                   <svg
                     width="14"

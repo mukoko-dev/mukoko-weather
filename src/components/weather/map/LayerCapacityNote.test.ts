@@ -90,7 +90,7 @@ describe("LayerCapacityNote: the button", () => {
 
   it("uses Mzizi tokens and the pill control class, not hand-rolled sizes or colours", () => {
     const html = render();
-    // .impala-sm is the outline pill with the 49 px minimum height.
+    // .impala-sm is the outline pill with the 45 px minimum height.
     expect(html).toContain("impala-sm");
     expect(html).toContain("gap-[var(--gap-floor)]");
     expect(html).toContain("text-text-primary");

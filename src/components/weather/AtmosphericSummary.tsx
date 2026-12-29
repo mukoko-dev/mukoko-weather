@@ -22,6 +22,7 @@ import {
   wallClockMs,
 } from "@/lib/location-time";
 import { SectionHeader } from "@/components/ui/section-header";
+import { trackEvent } from "@/lib/analytics";
 import { CardHitArea } from "@/components/ui/card-hit-area";
 import { LazySection } from "./LazySection";
 import { ChartErrorBoundary } from "./ChartErrorBoundary";
@@ -76,6 +77,8 @@ import {
 import { POLLUTANT_LABELS, type AirQualityResponse } from "./AirQualityCard";
 import { AirQualityWideSkeleton } from "./SectionSkeleton";
 import { MetricValue } from "./MetricValue";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
+import { inContext } from "@/lib/translate";
 
 interface Props {
   current: CurrentWeather;
@@ -145,7 +148,16 @@ export function EdgeTile({
   detailLabel?: string;
   onOpenDetail?: () => void;
 }) {
-  const open = metric && onOpen ? () => onOpen(metric) : onOpenDetail;
+  const tr = useTranslate();
+  // Every tile opens through here, so this is the one place a detail view is
+  // counted (the air-quality tile has no MetricKind, hence its own name).
+  const opener = metric && onOpen ? () => onOpen(metric) : onOpenDetail;
+  const open = opener
+    ? () => {
+        trackEvent("metric_detail_opened", { metric: metric ?? "air_quality" });
+        opener();
+      }
+    : undefined;
   const label = metric ? `${METRIC_TITLES[metric]} details` : detailLabel;
   const interactive = Boolean(open && label);
   return (
@@ -158,7 +170,7 @@ export function EdgeTile({
       )}
     >
       {children}
-      {open && label && <CardHitArea onClick={open} aria-label={label} />}
+      {open && label && <CardHitArea onClick={open} aria-label={tr(label)} />}
     </div>
   );
 }
@@ -358,6 +370,7 @@ function AirQualityWide({
   slug?: string;
   now: Date;
 }) {
+  const tr = useTranslate();
   const state = useAirQuality(lat, lon);
   const [open, setOpen] = useState(false);
   // Mounted from the first open on (see the lazy declarations above).
@@ -373,9 +386,9 @@ function AirQualityWide({
         className="acacia mb-[var(--space-stack)] flex min-w-0 flex-col gap-2"
       >
         <h3 id="air-quality-heading" className="hornbill text-sm">
-          Air quality
+          {tr("Air quality")}
         </h3>
-        <p className="dove">Air quality is unavailable right now.</p>
+        <p className="dove">{tr("Air quality is unavailable right now.")}</p>
       </section>
     );
   }
@@ -406,19 +419,19 @@ function AirQualityWide({
             <CloudIcon size={16} />
           </span>
           <h3 id="air-quality-heading" className="hornbill text-sm">
-            Air quality
+            {tr("Air quality")}
           </h3>
         </header>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <MetricValue>{data.aqi}</MetricValue>
-          <p className="giraffe">{AQI_BAND_LABELS[band]}</p>
+          <p className="giraffe">{tr(AQI_BAND_LABELS[band])}</p>
         </div>
         <GradientScale
           positionPct={aqiScalePct(data.aqi)}
           stops="aqi"
-          label={`US AQI ${data.aqi}, ${AQI_BAND_LABELS[band]}`}
+          label={tr(`US AQI ${data.aqi}, ${AQI_BAND_LABELS[band]}`)}
         />
-        <p className="dove leading-snug">{sentenceParts.join(" ")}</p>
+        <p className="dove leading-snug">{tr(sentenceParts.join(" "))}</p>
       </section>
       {detailLoaded && (
         <Suspense fallback={null}>
@@ -444,6 +457,7 @@ export function AtmosphericSummary({
   lon,
   afterAirQuality,
 }: Props) {
+  const tr = useTranslate();
   const pathname = usePathname();
   const locationSlug = pathname?.split("/")[1] || "";
   const data: WeatherData = weather ?? {
@@ -528,7 +542,7 @@ export function AtmosphericSummary({
     >
       <SectionHeader
         headingId="atmospheric-heading"
-        title="Conditions"
+        title={tr("Conditions")}
         action={{ label: "24h trends →", href: `/${locationSlug}/atmosphere` }}
         className="mb-[var(--space-stack)]"
       />
@@ -557,7 +571,7 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-wind"
             icon={<WindIcon size={16} />}
-            label="Wind"
+            label={tr("Wind")}
             sentence={wind.sentence}
           >
             <CompassDial
@@ -572,18 +586,18 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-uv"
             icon={<SunIcon size={16} />}
-            label="UV index"
+            label={tr("UV index")}
             sentence={uv.sentence}
           >
             <div className="flex w-full flex-col gap-2">
               <ScaleReadout
                 value={uv.value}
-                label={uv.label}
+                label={tr(uv.label)}
                 positionPct={uv.positionPct}
                 preset="uv"
               />
               {uv.peakTime && (
-                <p className="dove text-center">Peak {uv.peakTime}</p>
+                <p className="dove text-center">{tr(`Peak ${uv.peakTime}`)}</p>
               )}
             </div>
           </InsightCard>
@@ -593,7 +607,7 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-feels"
             icon={<ThermometerIcon size={16} />}
-            label="Feels like"
+            label={tr("Feels like")}
             sentence={feels.sentence}
           >
             <MetricValue>{feels.value}°</MetricValue>
@@ -608,14 +622,14 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-visibility"
             icon={<EyeIcon size={16} />}
-            label="Visibility"
+            label={tr("Visibility")}
             sentence={visibility.sentence}
           >
             <div className="flex flex-col items-center gap-1">
               <MetricValue>
-                {visibility.km !== null ? `${visibility.km} km` : "—"}
+                {tr(visibility.km !== null ? `${visibility.km} km` : "—")}
               </MetricValue>
-              <p className="dove">{visibility.label}</p>
+              <p className="dove">{tr(visibility.label)}</p>
             </div>
           </InsightCard>
         </EdgeTile>
@@ -629,18 +643,18 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-rain"
             icon={<CloudRainIcon size={16} />}
-            label="Precipitation"
+            label={tr("Precipitation")}
             sentence={rain.sentence}
             size="wide"
           >
             <div className="flex w-full flex-col gap-2">
               <p className="font-heading text-center text-2xl font-semibold leading-none tabular-nums text-text-primary">
-                {rain.next24hMm} mm
+                {tr(`${rain.next24hMm} mm`)}
               </p>
               {rainSeries.length > 0 && (
                 <MiniBars
                   values={rainSeries}
-                  label="Rain next 24 hours"
+                  label={tr("Rain next 24 hours")}
                   highlightIndex={0}
                 />
               )}
@@ -652,12 +666,12 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-humidity"
             icon={<DropletIcon size={16} />}
-            label="Humidity"
+            label={tr("Humidity")}
             sentence={humidity.sentence}
           >
             <div className="flex flex-col items-center gap-1">
               <MetricValue>{humidity.value}%</MetricValue>
-              <p className="dove">Dew point {humidity.dewPoint}°</p>
+              <p className="dove">{tr(`Dew point ${humidity.dewPoint}°`)}</p>
             </div>
           </InsightCard>
         </EdgeTile>
@@ -666,7 +680,7 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-pressure"
             icon={<GaugeIcon size={16} />}
-            label="Pressure"
+            label={tr("Pressure")}
             sentence={pressure.sentence}
           >
             <PressureDial hPa={pressure.hPa} trend={pressure.trend} />
@@ -677,7 +691,7 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-sun"
             icon={<SunriseIcon size={16} />}
-            label="Sun"
+            label={inContext(tr, "Sun", "sky")}
             sentence={sun.sentence}
           >
             <SunArc
@@ -697,7 +711,7 @@ export function AtmosphericSummary({
           <InsightCard
             headingId="insight-moon"
             icon={<MoonIcon size={16} />}
-            label="Moon"
+            label={tr("Moon")}
             sentence={`${moon.name}, ${moonPct}% lit.${moonrise ? ` Moonrise ${moonrise}.` : ""}`}
           >
             <MoonDisc
@@ -718,15 +732,17 @@ export function AtmosphericSummary({
             <InsightCard
               headingId="insight-averages"
               icon={<ThermometerIcon size={16} />}
-              label="Averages"
+              label={tr("Averages")}
               sentence={averages.sentence}
             >
               <div className="flex flex-col items-center gap-1">
                 <MetricValue>{todayHigh}°</MetricValue>
                 <p className="dove">
-                  {normalHigh !== null
-                    ? `Normal high ${Math.round(normalHigh)}°`
-                    : "Today's high"}
+                  {tr(
+                    normalHigh !== null
+                      ? `Normal high ${Math.round(normalHigh)}°`
+                      : "Today's high",
+                  )}
                 </p>
               </div>
             </InsightCard>

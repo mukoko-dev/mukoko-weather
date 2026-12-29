@@ -2,8 +2,8 @@
 // No route and no workers.dev address. Cron Triggers only plan; each plan
 // goes on the `weather-jobs` queue and the consumer below does the work.
 //
-// Vars: WARM_PLACES, RETENTION_DAYS, RAW_RETENTION_DAYS, and for device push
-// (#289, #579) ALERTS_ENABLED, PUSH_PLACES, NYUCHI_API_URL.
+// Vars: WARM_PLACES, RETENTION_DAYS, RAW_RETENTION_DAYS, VERIFY_ENABLED, and
+// for device push (#289, #579) ALERTS_ENABLED, PUSH_PLACES, NYUCHI_API_URL.
 // Secrets (Secrets Store; a binding to a secret that does not exist FAILS THE
 // DEPLOY, error 10182, so a missing one is loud, never skipped):
 //   MUKOKO_WEATHER_ALERT_SENDER_KEY  Nyuchi API internal key, scope
@@ -33,6 +33,9 @@
     "redact_query_string": true,
     "logs": { "enabled": true, "invocation_logs": true },
     "traces": { "enabled": true },
+    // Workers Issues: groups exceptions, failed invocations, 5xx responses
+    // and console.error calls. Must stay here or the next deploy turns it off.
+    "issues": { "enabled": true },
   },
   "triggers": {
     "crons": [
@@ -40,11 +43,16 @@
       "*/15 * * * *",
       // Place history: 23:30 in Harare, one place_daily row per seed place.
       "30 21 * * *",
-      // Maintenance: station_daily rollup, retention to R2, raw cleanup.
+      // Maintenance: station_daily rollup, retention to R2, raw cleanup, and
+      // the METAR pairing of the forecast verification (#634).
       "15 2 * * *",
       // Frost alerts: hourly at :10, one job per PUSH_PLACES place. Plans
       // nothing while ALERTS_ENABLED is not "true".
       "10 * * * *",
+      // Forecast verification (#634): the forecast for 18 airports at the 00Z
+      // and 12Z slots. 36 forecast calls a day. Plans nothing while
+      // VERIFY_ENABLED is not "true".
+      "5 0,12 * * *",
     ],
   },
   "vars": {
@@ -61,6 +69,9 @@
     // "PUSH_PLACES": "harare,bulawayo",
     // The Nyuchi API the alert tick reads targets from and logs deliveries to.
     "NYUCHI_API_URL": "https://api.nyuchi.com",
+    // Forecast verification (#634). Off until the owner has applied D1
+    // migration 0004_forecast_verification.sql; then set to "true".
+    "VERIFY_ENABLED": "false",
   },
   "services": [
     { "binding": "FORECAST", "service": "mukoko-weather-forecast" },

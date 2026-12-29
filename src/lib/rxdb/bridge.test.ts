@@ -122,6 +122,19 @@ describe("bridge — getDeviceId", () => {
     expect(id1).toBe(id2);
   });
 
+  it("knows when this session generated the id, and when it only read one", async () => {
+    const { getDeviceId, deviceIdWasMintedThisSession, _resetBridge } =
+      await import("./bridge");
+    _resetBridge();
+    expect(deviceIdWasMintedThisSession()).toBe(false);
+    getDeviceId(); // nothing in storage: minted now
+    expect(deviceIdWasMintedThisSession()).toBe(true);
+
+    _resetBridge();
+    getDeviceId(); // now in storage: read, not minted
+    expect(deviceIdWasMintedThisSession()).toBe(false);
+  });
+
   it("reads existing ID from localStorage", async () => {
     localStorageMock.setItem("mukoko-device-id", "existing-id");
     const { getDeviceId, _resetBridge } = await import("./bridge");

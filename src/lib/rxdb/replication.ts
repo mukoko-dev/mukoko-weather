@@ -18,10 +18,11 @@ import {
 } from "./collections";
 import { fetchWorker } from "../weather-api";
 import { migrateSlugPrefs } from "../slug-migration";
-import { getDeviceId } from "./bridge";
+import { deviceIdWasMintedThisSession, getDeviceId } from "./bridge";
 import { isPersonSyncActive } from "../person-preferences-state";
 import {
   createDeviceProfileClient,
+  PREFS_PULL_BATCH_SIZE,
   type DevicePrefsBody,
 } from "./device-profile";
 import type { PreferencesDocType } from "./schemas";
@@ -67,6 +68,7 @@ async function startPrefsReplication(): Promise<void> {
   // (a 404), backs off on failure and never loops on a 404 (device-profile.ts).
   const profile = createDeviceProfileClient({
     deviceId,
+    isNewDevice: deviceIdWasMintedThisSession(),
     localPrefs: async () => {
       const local = await col.findOne(deviceId).exec();
       return local ? toPrefsBody(local) : null;
@@ -150,7 +152,9 @@ async function startPrefsReplication(): Promise<void> {
           return { documents: [], checkpoint: null };
         }
       },
-      batchSize: 1,
+      // More than the one document the handler returns, so a round ends after
+      // one read instead of repeating (see PREFS_PULL_BATCH_SIZE).
+      batchSize: PREFS_PULL_BATCH_SIZE,
       // Polling-only replication — no real-time stream. RxDB requires the
       // stream$ property to exist; EMPTY (completes immediately) satisfies
       // the Observable contract without the unsafe `as never` cast.
