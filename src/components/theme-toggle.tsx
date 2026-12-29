@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Monitor, Moon, Sun } from "@/lib/icons";
 import { useAppStore } from "@/lib/store";
 import type { ThemePreference } from "@/lib/theme";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 const NEXT: Record<
   ThemePreference,
@@ -24,6 +25,7 @@ const NEXT: Record<
 
 /** The light and dark button at the foot of Mzizi's sidebar. */
 export function ThemeToggle() {
+  const tr = useTranslate();
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
   const { theme: next, icon: Icon, label } = NEXT[theme];
@@ -32,8 +34,8 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(next)}
-      aria-label={label}
-      title={label}
+      aria-label={tr(label)}
+      title={tr(label)}
     >
       <Icon size={20} />
     </Button>

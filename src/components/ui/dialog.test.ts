@@ -63,7 +63,7 @@ describe("a visible Close at the top of every modal", () => {
 
   it("the control is a labelled Radix Close with the round bordered look", () => {
     expect(bar).toContain("<DialogPrimitive.Close");
-    expect(bar).toContain('aria-label="Close"');
+    expect(bar).toContain('aria-label={tr("Close")}');
     expect(bar).toContain('data-slot="dialog-close"');
     expect(bar).toContain('data-sheet-close=""');
     // .duiker is the 45px round control; the hairline is the float border.
@@ -322,16 +322,16 @@ describe("the modals themselves", () => {
       // Two controls called "Close" in one dialog read as a duplicate to a
       // screen reader; the foot one says what it closes. Its visible label
       // "Close" is inside the name (WCAG 2.5.3, label in name).
-      expect(src, file).toContain('aria-label="Close sheet"');
+      expect(src, file).toContain('aria-label={tr("Close sheet")}');
       expect(src, file).toMatch(
-        /aria-label="Close sheet"[\s\S]*?>\s*Close\s*</,
+        /aria-label=\{tr\("Close sheet"\)\}[\s\S]*?>\s*\{tr\("Close"\)\}\s*</,
       );
     }
   });
 
   it("the install prompt is a sheet on a phone, its name is in the bar, focus goes to Install", () => {
     const src = read("src/components/weather/PWAInstallPrompt.tsx");
-    expect(src).toContain('heading="Install mukoko weather"');
+    expect(src).toContain('heading={tr("Install mukoko weather")}');
     expect(src).toContain('className="sm:max-w-sm"');
     expect(src).not.toContain("rounded-[var(--radius-card)] p-6");
     // One title: the bar's. No second one in the body.

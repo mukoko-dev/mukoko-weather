@@ -9,6 +9,7 @@ import {
   profileRows,
   type ProfileRow,
 } from "@/lib/place-knowledge";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   slug: string;
@@ -33,6 +34,7 @@ export function PlaceKnowledgeRows({
   country,
   labelledBy,
 }: Props) {
+  const tr = useTranslate();
   const [rows, setRows] = useState<ProfileRow[]>(() =>
     profileRows(peekPlaceProfile(slug) ?? null),
   );
@@ -61,7 +63,7 @@ export function PlaceKnowledgeRows({
       data-slot="place-knowledge"
     >
       {rows.map((row) => (
-        <InfoRow key={row.label} label={row.label} value={row.value} />
+        <InfoRow key={row.label} label={tr(row.label)} value={row.value} />
       ))}
     </dl>
   );

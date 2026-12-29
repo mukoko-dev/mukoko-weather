@@ -187,8 +187,8 @@ describe("ids and vocabulary", () => {
       );
       expect(settings).toContain('from "@/lib/forecast-model-options"');
       expect(settings).toContain("const models = modelOptions();");
-      expect(settings).toContain(
-        "models.map((m) => ({ value: m.value, label: m.label }))",
+      expect(settings).toMatch(
+        /models\.map\(\(m\) => \(\{\s*value: m\.value,\s*label: tr\(m\.label\),\s*\}\)\)/,
       );
 
       const always = OPEN_METEO_MODEL_OPTIONS.map((o) => o.value as string);

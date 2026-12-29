@@ -3,6 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { ReactNode } from "react";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   id: string;
@@ -28,6 +29,7 @@ export function DraggableSection({
   pinned = false,
   children,
 }: Props) {
+  const tr = useTranslate();
   const {
     attributes,
     listeners,
@@ -61,7 +63,7 @@ export function DraggableSection({
         <button
           {...attributes}
           {...listeners}
-          aria-label="Drag to reorder section"
+          aria-label={tr("Drag to reorder section")}
           className="absolute left-1 top-2 z-10 flex h-8 min-h-0 w-8 cursor-grab touch-none items-center justify-center rounded-full border border-primary/25 bg-surface-card text-text-secondary shadow-sm transition-colors hover:border-primary/40 hover:text-text-primary focus-visible:outline-2 focus-visible:outline-primary active:cursor-grabbing"
         >
           <svg

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Inline error notice for a failed section: a `role="alert"` region with the
@@ -29,6 +30,7 @@ export function InlineError({
   variant?: "severe" | "warning" | "frost";
   className?: string;
 }) {
+  const tr = useTranslate();
   if (tone === "quiet") {
     return (
       <div
@@ -38,10 +40,10 @@ export function InlineError({
           className,
         )}
       >
-        <p>{message}</p>
+        <p>{tr(message)}</p>
         {onRetry && (
           <button type="button" onClick={onRetry} className="dikdik mt-2">
-            {retryLabel}
+            {tr(retryLabel)}
           </button>
         )}
       </div>
@@ -51,10 +53,10 @@ export function InlineError({
   return (
     <Alert variant={variant} className={cn(className)}>
       <AlertDescription className="mt-0 flex flex-wrap items-center justify-between gap-3">
-        <span>{message}</span>
+        <span>{tr(message)}</span>
         {onRetry && (
           <button type="button" onClick={onRetry} className="impala-sm">
-            {retryLabel}
+            {tr(retryLabel)}
           </button>
         )}
       </AlertDescription>

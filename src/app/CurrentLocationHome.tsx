@@ -37,6 +37,7 @@ import {
   LAST_HOME_PLACE_KEY,
   readLastLocationFromCookieString,
 } from "@/lib/last-location";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The place `/` starts on — the server seeds this from the lastLocation
@@ -98,6 +99,7 @@ const PROMPT_COPY: Record<Exclude<PromptMessage, null>, string> = {
  *   browsed locations; they are untouched by this flow.
  */
 export function CurrentLocationHome({ initial }: Props) {
+  const tr = useTranslate();
   // The signed-in person, read in the browser from AuthKit's provider; the
   // server render does not wait for the session (issue #452).
   const user = useAiUser();
@@ -383,7 +385,7 @@ export function CurrentLocationHome({ initial }: Props) {
           <LocationPromptCard
             placeName={shownSeed.location.name}
             busy={gpsState === "detecting"}
-            message={message ? PROMPT_COPY[message] : null}
+            message={tr(message ? PROMPT_COPY[message] : null)}
             onUseLocation={handleGps}
             onDismiss={dismissCard}
           />

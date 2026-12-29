@@ -24,6 +24,7 @@ import {
 } from "@/lib/location-pager";
 import { trackPlaceChange, usePagerSequence } from "@/lib/use-location-pager";
 import { handlePlaceLinkClick, isPlainLeftClick } from "@/lib/place-bus";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The places lane in the middle of the phone bottom bar (option B, owner
@@ -113,6 +114,7 @@ export function PlaceLaneView({
   activeIndex,
   onChipClick,
 }: PlaceLaneViewProps) {
+  const tr = useTranslate();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const activeRef = useRef<HTMLLIElement>(null);
@@ -181,18 +183,18 @@ export function PlaceLaneView({
   return (
     <div
       role="group"
-      aria-label="Places"
+      aria-label={tr("Places")}
       className="relative flex h-full min-w-0 flex-1 items-center gap-2"
     >
       {home && (
         <Link
           href={home.href}
           prefetch={false}
-          aria-label={MY_LOCATION_NAME}
+          aria-label={tr(MY_LOCATION_NAME)}
           aria-current={
             chips.indexOf(home) === activeIndex ? "page" : undefined
           }
-          title={MY_LOCATION_NAME}
+          title={tr(MY_LOCATION_NAME)}
           onClick={(event) => onChipClick(event, home)}
           className={`lark press-scale shrink-0 ${
             showHomeLabel ? "" : "min-w-[var(--touch-target-min)]"
@@ -204,7 +206,7 @@ export function PlaceLaneView({
               chips.indexOf(home) === activeIndex ? "fill-current" : ""
             }
           />
-          {showHomeLabel && <span className="truncate">{home.name}</span>}
+          {showHomeLabel && <span className="truncate">{tr(home.name)}</span>}
         </Link>
       )}
       {places.length > 0 && (
@@ -219,7 +221,7 @@ export function PlaceLaneView({
               before it) as an item of this list. */}
           <ul
             ref={listRef}
-            aria-label="Saved places and suggestions"
+            aria-label={tr("Saved places and suggestions")}
             // mzizi-spacing-exempt: a 4px side gutter that keeps a chip's border and focus ring off the clip edge, not a text inset (each .lark chip has the 14px floor); p-0 only resets the list
             className="relative m-0 flex h-full w-max list-none items-center gap-2 overflow-clip p-0 px-1"
           >
@@ -235,11 +237,11 @@ export function PlaceLaneView({
                     href={chip.href}
                     prefetch={false}
                     aria-current={isActive ? "page" : undefined}
-                    title={chip.name}
+                    title={tr(chip.name)}
                     onClick={(event) => onChipClick(event, chip)}
                     className="lark press-scale"
                   >
-                    <span className="truncate">{chip.name}</span>
+                    <span className="truncate">{tr(chip.name)}</span>
                   </Link>
                 </li>
               );

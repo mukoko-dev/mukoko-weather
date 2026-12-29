@@ -8,6 +8,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface DetailSheetProps {
   /** Closed sheets render nothing. */
@@ -50,10 +51,11 @@ export function DetailSheet({
   returnFocusTo,
   children,
 }: DetailSheetProps) {
+  const tr = useTranslate();
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent
-        heading={title}
+        heading={tr(title)}
         headingClassName="hornbill text-sm"
         aria-describedby={description ? DESCRIPTION_ID : undefined}
         className="pb-6"
@@ -83,9 +85,9 @@ export function DetailSheet({
             <Button
               variant="outline"
               className="w-full"
-              aria-label="Close sheet"
+              aria-label={tr("Close sheet")}
             >
-              Close
+              {tr("Close")}
             </Button>
           </DialogClose>
         </div>

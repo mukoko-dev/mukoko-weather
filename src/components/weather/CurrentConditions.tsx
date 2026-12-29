@@ -28,6 +28,7 @@ import {
 } from "@/lib/hero";
 import { HeroDataCard, type HeroActivityLine } from "./HeroDataCard";
 import { HERO_SUMMARY_CLASS } from "./hero-card-classes";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   current: CurrentWeather;
@@ -92,6 +93,7 @@ function HomeGlyph() {
 }
 
 function EyebrowBadge({ badge }: { badge: HeroBadge }) {
+  const tr = useTranslate();
   return (
     <span className="inline-flex items-center gap-1">
       {badge === "current" ? (
@@ -99,7 +101,7 @@ function EyebrowBadge({ badge }: { badge: HeroBadge }) {
       ) : (
         <HomeGlyph />
       )}
-      {heroBadgeLabel(badge)}
+      {tr(heroBadgeLabel(badge))}
     </span>
   );
 }
@@ -118,6 +120,7 @@ export function CurrentConditions({
   dataNotice,
   breadcrumb,
 }: Props) {
+  const tr = useTranslate();
   const info = weatherCodeToInfo(current.weather_code);
   const isDay = current.is_day === 1;
   const family = skyFamily(current.weather_code, isDay);
@@ -255,17 +258,17 @@ export function CurrentConditions({
                       <EyebrowBadge badge={badge} />
                     </span>
                   ))
-                : localTime}
+                : tr(localTime)}
             </p>
             <h2
               id="current-conditions-heading"
               className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold break-words hyphens-auto max-sm:text-[length:var(--text-h3)] max-sm:leading-[var(--text-h3-leading)]"
             >
-              {locationName}
+              {tr(locationName)}
             </h2>
             {countryName && countryName !== locationName && (
               <p className="col-start-1 row-start-3 text-[length:var(--text-body-sm)] leading-[var(--text-body-sm-leading)] text-[var(--sky-fg-dim)]">
-                {countryName}
+                {tr(countryName)}
               </p>
             )}
             <span
@@ -280,18 +283,20 @@ export function CurrentConditions({
             </span>
           </div>
           <p className="mt-3 max-w-full font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal tracking-tight tabular-nums max-sm:text-[length:var(--text-display-sm)] max-sm:leading-[var(--text-display-sm-leading)]">
-            <span className="sr-only">{temperature} degrees Celsius</span>
+            <span className="sr-only">
+              {tr(`${temperature} degrees Celsius`)}
+            </span>
             <span aria-hidden="true">{temperature}°</span>
           </p>
           {/* One line on a phone (it wraps when it has to), two from `sm`. */}
           <div className={HERO_SUMMARY_CLASS}>
             <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
-              {info.label}
+              {tr(info.label)}
             </p>
             {detailParts.length > 0 && (
               <p className="mt-1 flex flex-wrap gap-x-3 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold tabular-nums text-[var(--sky-fg-dim)]">
                 {detailParts.map((part) => (
-                  <span key={part}>{part}</span>
+                  <span key={part}>{tr(part)}</span>
                 ))}
               </p>
             )}
@@ -304,7 +309,7 @@ export function CurrentConditions({
                   : ""
               }`}
             >
-              {outlook}
+              {tr(outlook)}
             </p>
           )}
         </div>

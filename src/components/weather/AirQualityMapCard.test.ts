@@ -118,7 +118,7 @@ describe("AirQualityMapCard is not a MapLibre map", () => {
 
   it("shows a skeleton with role=status and aria-label=Loading while fetching", () => {
     expect(source).toContain('role="status"');
-    expect(source).toContain('aria-label="Loading"');
+    expect(source).toContain('aria-label={tr("Loading")}');
     expect(source).toContain("chameleon aspect-[8/5] max-h-96");
   });
 

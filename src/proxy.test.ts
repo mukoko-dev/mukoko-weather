@@ -2,7 +2,7 @@
  * Tests for src/proxy.ts — the lastLocation cookie must only ever be set for
  * location slugs, never for the app's own top-level routes (issue #236).
  */
-import { beforeEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { readdirSync } from "fs";
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
@@ -49,6 +49,7 @@ vi.mock("@/lib/places", () => ({
 }));
 
 const { default: proxy } = await import("./proxy");
+const flags = await import("@/lib/feature-flags");
 const { authkit } = await import("@workos-inc/authkit-nextjs");
 const { resetLocationGateCache } = await import("@/lib/location-gate");
 const { resetBareNameCache } = await import("@/lib/bare-name");
@@ -662,7 +663,7 @@ describe("the app shell the service worker may keep (x-mukoko-shell)", () => {
 });
 
 describe("proxy — the AuthKit refresh buffer for the CouchDB sync credential", () => {
-  it("asks AuthKit to keep the access token fresh on /api/couch/session only", async () => {
+  it("asks AuthKit to keep the access token fresh on /api/couch/session", async () => {
     const mocked = vi.mocked(authkit);
     mocked.mockClear();
     await proxy(
@@ -674,6 +675,13 @@ describe("proxy — the AuthKit refresh buffer for the CouchDB sync credential",
     expect(mocked.mock.calls[0][1]).toEqual({
       refreshBufferSeconds: COUCH_ACCESS_TOKEN_REFRESH_BUFFER_SECONDS,
     });
+  });
+
+  it("keeps most of a token's five minutes for the Mukoko account site", async () => {
+    const mocked = vi.mocked(authkit);
+    mocked.mockClear();
+    await proxy(new NextRequest("https://weather.mukoko.com/auth/account"));
+    expect(mocked.mock.calls[0][1]).toEqual({ refreshBufferSeconds: 240 });
   });
 
   it("leaves AuthKit's own buffer alone on every other path", async () => {
@@ -699,5 +707,36 @@ describe("proxy — the AuthKit refresh buffer for the CouchDB sync credential",
     expect(COUCH_ACCESS_TOKEN_REFRESH_BUFFER_SECONDS * 1000).toBeGreaterThan(
       COUCH_MIN_ACCESS_TOKEN_LIFE_MS,
     );
+  });
+});
+
+describe("proxy — opening the app in a language with ?lang= (#694)", () => {
+  const languageCookie = (res: Response) =>
+    res.headers.getSetCookie().find((c) => c.startsWith("mukoko-lang="));
+  const open = (path: string) => {
+    const request = new NextRequest(`https://weather.mukoko.com${path}`);
+    return proxy(request).then((res) => ({ request, res }));
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  it("does nothing while the flag is off", async () => {
+    vi.spyOn(flags, "isFeatureEnabled").mockReturnValue(false);
+    const { request, res } = await open("/?lang=zh");
+    expect(request.headers.get("x-mukoko-lang")).toBeNull();
+    expect(languageCookie(res)).toBeUndefined();
+  });
+
+  it("renders this page in the language, and keeps it for the next ones", async () => {
+    vi.spyOn(flags, "isFeatureEnabled").mockReturnValue(true);
+    const { request, res } = await open("/?lang=zh");
+    expect(request.headers.get("x-mukoko-lang")).toBe("zh");
+    expect(languageCookie(res)).toMatch(/^mukoko-lang=zh;/);
+  });
+
+  it("ignores a language the app does not offer", async () => {
+    vi.spyOn(flags, "isFeatureEnabled").mockReturnValue(true);
+    const { request, res } = await open("/?lang=xx");
+    expect(request.headers.get("x-mukoko-lang")).toBeNull();
+    expect(languageCookie(res)).toBeUndefined();
   });
 });

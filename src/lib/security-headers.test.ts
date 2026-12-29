@@ -75,6 +75,7 @@ describe("security headers (B05)", () => {
       "https://weather-tiles.mukoko.com",
       "https://api.workos.com",
       "https://avatars.githubusercontent.com",
+      "https://profile-images.mukoko.com",
       "https://www.google.com",
     ])
       expect(csp).toContain(host);

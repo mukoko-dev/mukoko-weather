@@ -12,7 +12,7 @@
  */
 
 export const DEFAULT_LOCALE = "en";
-export const SUPPORTED_LOCALES = ["en", "sn", "nd"] as const;
+export const SUPPORTED_LOCALES = ["en", "zh", "sn", "nd"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 // ── Messages ────────────────────────────────────────────────────────────
@@ -136,6 +136,7 @@ export function t(
 // formatting (e.g., DD/MM/YYYY for en-ZW instead of MM/DD/YYYY for en-US).
 const LOCALE_MAP: Record<Locale, string> = {
   en: "en-ZW",
+  zh: "zh-Hans-CN",
   sn: "sn-ZW",
   nd: "nd-ZW",
 };

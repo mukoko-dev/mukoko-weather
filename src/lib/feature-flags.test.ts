@@ -81,12 +81,13 @@ describe("feature-flags", () => {
       expect(FLAGS.explore_search).toBe(true);
       expect(FLAGS.history_analysis).toBe(true);
       expect(FLAGS.map_layers).toBe(true);
+      // On since Kweli's languages went live (#694).
+      expect(FLAGS.multi_language).toBe(true);
     });
 
     it("has experimental/future/paused features disabled by default", () => {
       expect(FLAGS.premium_maps).toBe(false);
       expect(FLAGS.vector_search).toBe(false);
-      expect(FLAGS.multi_language).toBe(false);
       // CouchDB sync (#396) ships dark: nothing is requested while it is off.
       expect(FLAGS.couch_sync).toBe(false);
       // Paused, not experimental: a standalone chatbot destination doesn't

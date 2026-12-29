@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import { profileHref } from "@/lib/identity-links";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * A quiet, in-context invitation to pick activities. This replaced the old
@@ -12,17 +13,19 @@ import { profileHref } from "@/lib/identity-links";
  * lives in the Community lane's sheet (ActivitiesDetailSheet).
  */
 export function ActivityInvite() {
+  const tr = useTranslate();
   return (
     <section
       aria-labelledby="activity-insights-empty-heading"
       className="acacia"
     >
       <h2 id="activity-insights-empty-heading" className="giraffe">
-        Advice for what you do
+        {tr("Advice for what you do")}
       </h2>
       <p className="mt-1 gazelle">
-        Farming, football, a braai, the school run — pick a few activities and
-        we&apos;ll tell you how today&apos;s weather affects them.
+        {tr(
+          "Farming, football, a braai, the school run — pick a few activities and we'll tell you how today's weather affects them.",
+        )}
       </p>
       <Link
         href={profileHref("activities")}
@@ -32,7 +35,7 @@ export function ActivityInvite() {
         }
         className="impala-sm mt-3"
       >
-        Choose activities
+        {tr("Choose activities")}
       </Link>
     </section>
   );

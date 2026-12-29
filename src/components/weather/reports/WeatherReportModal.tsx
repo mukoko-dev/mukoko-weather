@@ -21,6 +21,7 @@ import {
 } from "@/lib/reports-api";
 import { postWorker } from "@/lib/weather-api";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 const SEVERITIES = [
   { id: "mild", label: "Mild", description: "Noticeable but not disruptive" },
@@ -63,6 +64,7 @@ async function fetchQuestions(
 // ---------------------------------------------------------------------------
 
 export function WeatherReportModal() {
+  const tr = useTranslate();
   const reportModalOpen = useAppStore((s) => s.reportModalOpen);
   const closeReportModal = useAppStore((s) => s.closeReportModal);
   const selectedLocation = useAppStore((s) => s.selectedLocation);
@@ -178,17 +180,19 @@ export function WeatherReportModal() {
       }}
     >
       <DialogContent
-        heading={step === "confirm" ? "Report Submitted" : "Report Weather"}
+        heading={tr(step === "confirm" ? "Report Submitted" : "Report Weather")}
         className="sm:max-w-md"
       >
         {/* Description (the title is pinned in the top bar) */}
         <DialogHeader className="px-5 py-3">
           <DialogDescription className="mt-0.5 text-base text-text-secondary">
-            {step === "select" && "What are you experiencing right now?"}
-            {step === "clarify" &&
-              typeInfo &&
-              `Tell us more about the ${typeInfo.label.toLowerCase()}`}
-            {step === "confirm" && "Thank you for helping your community!"}
+            {tr(step === "select" && "What are you experiencing right now?")}
+            {tr(
+              step === "clarify" &&
+                typeInfo &&
+                `Tell us more about the ${typeInfo.label.toLowerCase()}`,
+            )}
+            {tr(step === "confirm" && "Thank you for helping your community!")}
           </DialogDescription>
         </DialogHeader>
 
@@ -198,7 +202,7 @@ export function WeatherReportModal() {
             <div
               className="grid grid-cols-2 gap-2"
               role="group"
-              aria-label="Weather condition type"
+              aria-label={tr("Weather condition type")}
             >
               {REPORT_TYPES.map((type) => {
                 const Icon = type.icon;
@@ -212,7 +216,7 @@ export function WeatherReportModal() {
                   >
                     <Icon size={20} className="shrink-0 text-text-secondary" />
                     <span className="text-text-primary font-medium">
-                      {type.label}
+                      {tr(type.label)}
                     </span>
                   </button>
                 );
@@ -229,7 +233,7 @@ export function WeatherReportModal() {
             {typeInfo?.notice && (
               <Alert variant="warning" role="note">
                 <AlertDescription className="mt-0 font-medium">
-                  {typeInfo.notice}
+                  {tr(typeInfo.notice)}
                 </AlertDescription>
               </Alert>
             )}
@@ -237,10 +241,12 @@ export function WeatherReportModal() {
             {/* AI clarification questions */}
             {questions.length > 0 && (
               <div className="rounded-[var(--radius-button)] bg-primary/5 p-3">
-                <p className="hornbill font-medium mb-2">Help us understand</p>
+                <p className="hornbill font-medium mb-2">
+                  {tr("Help us understand")}
+                </p>
                 <ul className="space-y-1 text-base text-text-secondary">
                   {questions.map((q, i) => (
-                    <li key={i}>{q}</li>
+                    <li key={i}>{tr(q)}</li>
                   ))}
                 </ul>
               </div>
@@ -249,12 +255,12 @@ export function WeatherReportModal() {
             {/* Severity selection */}
             <div>
               <p className="text-base font-medium text-text-primary mb-2">
-                Severity
+                {tr("Severity")}
               </p>
               <div
                 className="flex gap-2"
                 role="radiogroup"
-                aria-label="Report severity"
+                aria-label={tr("Report severity")}
               >
                 {SEVERITIES.map((s) => (
                   <button
@@ -269,7 +275,7 @@ export function WeatherReportModal() {
                         : "border-border text-text-secondary hover:border-primary/30"
                     }`}
                   >
-                    {s.label}
+                    {tr(s.label)}
                   </button>
                 ))}
               </div>
@@ -281,14 +287,14 @@ export function WeatherReportModal() {
                 htmlFor="report-description"
                 className="text-base font-medium text-text-primary"
               >
-                Description{" "}
-                <span className="text-text-tertiary">(optional)</span>
+                {tr("Description ")}
+                <span className="text-text-tertiary">{tr("(optional)")}</span>
               </label>
               <textarea
                 id="report-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Add any details about what you're seeing..."
+                placeholder={tr("Add any details about what you're seeing...")}
                 rows={2}
                 maxLength={300}
                 className="crane mt-1 resize-none rounded-[var(--radius-button)]"
@@ -298,7 +304,7 @@ export function WeatherReportModal() {
               </p>
             </div>
 
-            {error && <p className="text-base text-destructive">{error}</p>}
+            {error && <p className="text-base text-destructive">{tr(error)}</p>}
 
             <div className="flex gap-2 pt-1">
               <Button
@@ -308,14 +314,14 @@ export function WeatherReportModal() {
                   setReportType(null);
                 }}
               >
-                Back
+                {tr("Back")}
               </Button>
               <Button
                 onClick={handleSubmit}
                 disabled={loading}
                 className="flex-1"
               >
-                {loading ? "Submitting..." : "Submit Report"}
+                {tr(loading ? "Submitting..." : "Submit Report")}
               </Button>
             </div>
           </div>
@@ -334,21 +340,24 @@ export function WeatherReportModal() {
               )}
             </div>
             <p className="text-base text-text-secondary">
-              Your <strong>{typeInfo?.label}</strong> report has been submitted.
-              Other users in the area will see it.
+              {tr("Your ")}
+              <strong>{tr(typeInfo?.label)}</strong>
+              {tr(
+                " report has been submitted. Other users in the area will see it.",
+              )}
             </p>
             {typeInfo?.sentNote && (
               <p className="text-base text-text-secondary">
-                {typeInfo.sentNote}
+                {tr(typeInfo.sentNote)}
               </p>
             )}
             {typeInfo?.notice && (
               <p className="text-base font-medium text-text-primary">
-                {typeInfo.notice}
+                {tr(typeInfo.notice)}
               </p>
             )}
             <DialogClose asChild>
-              <Button onClick={handleClose}>Done</Button>
+              <Button onClick={handleClose}>{tr("Done")}</Button>
             </DialogClose>
           </div>
         )}

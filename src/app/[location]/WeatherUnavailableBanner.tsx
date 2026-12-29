@@ -3,6 +3,7 @@
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { DismissibleBanner } from "@/components/ui/dismissible-banner";
 import { weatherBanner, type BannerView } from "@/lib/weather-banner";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 const SEASONAL_ESTIMATE = weatherBanner({
   fallback: true,
@@ -31,6 +32,7 @@ export function WeatherUnavailableBanner({
   onRetry,
   className = "mb-6",
 }: Props) {
+  const tr = useTranslate();
   // role="status" overrides Alert's default role="alert" — this banner is
   // informational (not urgent), so polite live region is correct.
   //
@@ -49,12 +51,12 @@ export function WeatherUnavailableBanner({
         aria-live="polite"
         className="border-warmth bg-warmth/10 pr-12"
       >
-        <AlertTitle className="text-warmth">{banner.title}</AlertTitle>
+        <AlertTitle className="text-warmth">{tr(banner.title)}</AlertTitle>
         <AlertDescription>
-          <p className="text-text-secondary">{banner.message}</p>
+          <p className="text-text-secondary">{tr(banner.message)}</p>
           {banner.reason && (
             <p className="mt-1 text-text-secondary" data-banner-reason>
-              {banner.reason}
+              {tr(banner.reason)}
             </p>
           )}
           <button
@@ -64,7 +66,7 @@ export function WeatherUnavailableBanner({
             aria-busy={!banner.canRetry}
             className="dikdik mt-2"
           >
-            Try again
+            {tr("Try again")}
           </button>
         </AlertDescription>
       </Alert>

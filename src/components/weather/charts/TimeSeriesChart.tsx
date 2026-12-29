@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 import { useMemo } from "react";
 import {
   CHART_FONT_PX,
@@ -385,13 +386,14 @@ export function TimeSeriesChart({
     [series, gridColor], // gridColor changes when theme changes, triggering re-resolve
   );
 
+  const tr = useTranslate();
   const config = useMemo(() => {
     const cfg: ChartConfig = {};
     for (const s of series) {
-      cfg[s.key] = { label: s.label, color: s.color };
+      cfg[s.key] = { label: tr(s.label), color: s.color };
     }
     return cfg;
-  }, [series]);
+  }, [series, tr]);
 
   const hasMixedTypes =
     series.some((s) => s.type === "bar") &&
@@ -399,7 +401,7 @@ export function TimeSeriesChart({
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const chartData: ChartData<any> = useMemo(() => {
-    const labels = data.map((d) => d[labelKey]);
+    const labels = data.map((d) => tr(d[labelKey]));
     const datasets = series.map((s, idx) => {
       const color = resolvedSeriesColors[idx];
       const isBar = s.type === "bar";
@@ -408,7 +410,7 @@ export function TimeSeriesChart({
       if (isBar) {
         return {
           type: "bar" as const,
-          label: s.label,
+          label: tr(s.label),
           data: data.map((d) => d[s.key]),
           backgroundColor: s.colorByValue
             ? data.map((d) =>
@@ -426,7 +428,7 @@ export function TimeSeriesChart({
 
       return {
         type: "line" as const,
-        label: s.label,
+        label: tr(s.label),
         data: data.map((d) => d[s.key]),
         borderColor: color,
         backgroundColor: s.fill
@@ -444,7 +446,7 @@ export function TimeSeriesChart({
     });
 
     return { labels, datasets };
-  }, [data, labelKey, series, showDots, resolvedSeriesColors]);
+  }, [data, labelKey, series, showDots, resolvedSeriesColors, tr]);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const chartOptions: ChartOptions<any> = useMemo(() => {
@@ -461,7 +463,7 @@ export function TimeSeriesChart({
             ? {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 callback: (_v: any, i: number) =>
-                  xTickFormat(data[i]?.[labelKey] ?? "", i),
+                  tr(xTickFormat(data[i]?.[labelKey] ?? "", i)),
               }
             : {}),
         },
@@ -506,12 +508,16 @@ export function TimeSeriesChart({
             title: tooltipTitle
               ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 (items: any[]) =>
-                  tooltipTitle(data[items[0]?.dataIndex ?? 0]?.[labelKey] ?? "")
+                  tr(
+                    tooltipTitle(
+                      data[items[0]?.dataIndex ?? 0]?.[labelKey] ?? "",
+                    ),
+                  )
               : undefined,
             label: tooltipLabel
               ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 (ctx: any) =>
-                  tooltipLabel(ctx.dataset.label ?? "", ctx.parsed.y)
+                  tr(tooltipLabel(ctx.dataset.label ?? "", ctx.parsed.y))
               : undefined,
           },
         },
@@ -526,6 +532,7 @@ export function TimeSeriesChart({
     tooltipTitle,
     xTickFormat,
     maxTicksLimit,
+    tr,
   ]);
 
   const chartType = hasMixedTypes ? "bar" : (series[0]?.type ?? "line");

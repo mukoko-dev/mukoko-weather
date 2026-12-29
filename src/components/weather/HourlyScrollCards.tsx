@@ -13,6 +13,7 @@ import {
   locationClockLabel,
   resolveOffsetSeconds,
 } from "@/lib/location-time";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Accessible name for the focusable horizontal scroll region. */
 export const HOURLY_SCROLL_LABEL = "Hourly forecast, scroll horizontally";
@@ -57,6 +58,7 @@ export function HourlyScrollCards({
   footer,
   now,
 }: Props) {
+  const tr = useTranslate();
   // The start of the strip is chosen from the current instant (`new Date()`)
   // read in the LOCATION's offset, which the server can't match at SSR time
   // (it renders minutes earlier, possibly a different hour) — computing it
@@ -80,7 +82,7 @@ export function HourlyScrollCards({
     if (!viewport) return;
     viewport.tabIndex = 0;
     viewport.setAttribute("role", "region");
-    viewport.setAttribute("aria-label", HOURLY_SCROLL_LABEL);
+    viewport.setAttribute("aria-label", tr(HOURLY_SCROLL_LABEL));
     // One event the first time the strip moves under a finger or a key: is the
     // strip used, or only looked at?
     const onScroll = () => trackEvent("hourly_scrolled", {});
@@ -89,7 +91,7 @@ export function HourlyScrollCards({
       passive: true,
     });
     return () => viewport.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [tr]);
 
   return (
     <div
@@ -104,7 +106,7 @@ export function HourlyScrollCards({
       {heading && (
         <SectionHeader
           headingId={heading.headingId}
-          title={heading.title}
+          title={tr(heading.title)}
           action={
             heading.action && {
               ...heading.action,
@@ -118,7 +120,7 @@ export function HourlyScrollCards({
         <div
           className="flex gap-2.5 pb-2 [overscroll-behavior-x:contain]"
           role="list"
-          aria-label="Hourly weather forecast"
+          aria-label={tr("Hourly weather forecast")}
         >
           {hours.map((time, i) => {
             const idx = start + i;
@@ -140,11 +142,11 @@ export function HourlyScrollCards({
               <div
                 key={time}
                 role="listitem"
-                aria-label={`${timeLabel}: ${temp} degrees, ${info.label}`}
+                aria-label={tr(`${timeLabel}: ${temp} degrees, ${info.label}`)}
                 className="flex min-w-[60px] flex-col items-center gap-1.5 rounded-[var(--radius-input)] bg-surface-base px-2.5 py-2 transition-colors hover:bg-surface-elevated"
               >
                 <span className="text-base font-normal text-text-secondary">
-                  {timeLabel}
+                  {tr(timeLabel)}
                 </span>
                 <WeatherIcon
                   icon={isDay ? info.icon : nightIcon(info.icon)}

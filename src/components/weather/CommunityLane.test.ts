@@ -109,7 +109,7 @@ describe("CommunityLane visual rules", () => {
 describe("CommunityLaneSkeleton", () => {
   it("announces itself as a loading status", () => {
     expect(skeleton).toContain('role="status"');
-    expect(skeleton).toContain('aria-label="Loading"');
+    expect(skeleton).toContain('aria-label={tr("Loading")}');
   });
 
   it("exports the skeleton component", () => {

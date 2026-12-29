@@ -36,7 +36,7 @@ describe("ShamwariSignInCTA", () => {
   });
 
   it("labels its section by the title and marks the icon decorative", () => {
-    expect(source).toContain("aria-label={title}");
+    expect(source).toContain("aria-label={tr(title)}");
     expect(source).toContain("<SparklesIcon");
   });
 });

@@ -22,6 +22,7 @@ import {
   type SuggestedPrompt,
 } from "@/lib/suggested-prompts";
 import { locationPath } from "@/lib/slug-migration";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -184,6 +185,7 @@ function getContextualGreeting(ctx: ShamwariContext): string | null {
 // ---------------------------------------------------------------------------
 
 export function ExploreChatbot() {
+  const tr = useTranslate();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -443,12 +445,12 @@ export function ExploreChatbot() {
                   {contextualPrompts.map((prompt) => (
                     <button
                       key={prompt.query}
-                      onClick={() => handleSuggestion(prompt.query)}
+                      onClick={() => handleSuggestion(tr(prompt.query))}
                       className="quail flex items-center text-left"
                       type="button"
                       disabled={loading}
                     >
-                      {prompt.label}
+                      {tr(prompt.label)}
                     </button>
                   ))}
                 </div>
@@ -470,7 +472,7 @@ export function ExploreChatbot() {
             type="button"
             onClick={scrollToBottom}
             className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center justify-center h-11 w-11 rounded-full bg-surface-card border border-border shadow-md text-text-secondary transition-colors hover:bg-surface-base hover:text-text-primary"
-            aria-label="Scroll to bottom"
+            aria-label={tr("Scroll to bottom")}
           >
             <ArrowDown size={16} aria-hidden="true" />
           </button>
@@ -485,8 +487,8 @@ export function ExploreChatbot() {
           onSend={() => sendMessage(input)}
           disabled={loading}
           maxHeight={160}
-          placeholder="Ask about weather, locations, activities..."
-          ariaLabel="Ask Shamwari Explorer"
+          placeholder={tr("Ask about weather, locations, activities...")}
+          ariaLabel={tr("Ask Shamwari Explorer")}
           surface="card"
           textareaRef={inputRef}
         />
@@ -508,29 +510,31 @@ function EmptyState({
   onSuggestionClick: (query: string) => void;
   loading?: boolean;
 }) {
+  const tr = useTranslate();
   return (
     <div className="flex flex-col items-center justify-center py-8">
       <div className="hoopoe-xl">
         <SparklesIcon size={24} className="text-primary" />
       </div>
-      <h2 className="giraffe text-lg mt-4">Shamwari Explorer</h2>
+      <h2 className="giraffe text-lg mt-4">{tr("Shamwari Explorer")}</h2>
       <p className="mt-2 max-w-sm text-center text-base text-text-secondary">
-        Ask me anything about weather, locations, and activities. I can help you
-        plan your day, compare conditions, and get activity-specific advice.
+        {tr(
+          "Ask me anything about weather, locations, and activities. I can help you plan your day, compare conditions, and get activity-specific advice.",
+        )}
       </p>
 
       <div className="mt-6 w-full max-w-md">
-        <p className="hornbill font-medium mb-3">Try asking</p>
+        <p className="hornbill font-medium mb-3">{tr("Try asking")}</p>
         <div className="grid grid-cols-2 gap-2">
           {prompts.map((prompt) => (
             <button
               key={prompt.query}
-              onClick={() => onSuggestionClick(prompt.query)}
+              onClick={() => onSuggestionClick(tr(prompt.query))}
               className="quail flex items-center text-left disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
               disabled={loading}
             >
-              {prompt.label}
+              {tr(prompt.label)}
             </button>
           ))}
         </div>
@@ -544,6 +548,7 @@ function EmptyState({
 // ---------------------------------------------------------------------------
 
 function MessageBubble({ message }: { message: ChatMessage }) {
+  const tr = useTranslate();
   const isUser = message.role === "user";
 
   if (isUser) {
@@ -567,7 +572,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         </div>
         <div className="min-w-0 flex-1">
           <SafeMarkdown
-            content={message.content}
+            content={tr(message.content)}
             className="break-words overflow-hidden prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-pre:overflow-x-auto prose-pre:max-w-full prose-code:break-words"
           />
 
@@ -602,12 +607,13 @@ function MessageBubble({ message }: { message: ChatMessage }) {
 // ---------------------------------------------------------------------------
 
 function TypingIndicator() {
+  const tr = useTranslate();
   return (
     <div className="flex items-start gap-2.5">
       <div className="hoopoe mt-0.5">
         <SparklesIcon size={14} className="text-primary" />
       </div>
-      <TypingDots label="Shamwari Explorer is thinking..." />
+      <TypingDots label={tr("Shamwari Explorer is thinking...")} />
     </div>
   );
 }

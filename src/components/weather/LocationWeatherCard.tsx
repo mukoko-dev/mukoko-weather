@@ -9,6 +9,7 @@ import {
   tempLabel,
   type CardSummary,
 } from "@/lib/location-card";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface LocationCardMenuItem {
   label: string;
@@ -62,6 +63,7 @@ export function LocationWeatherCard({
   removeLabel,
   onRemove,
 }: LocationWeatherCardProps) {
+  const tr = useTranslate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -93,7 +95,7 @@ export function LocationWeatherCard({
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           aria-controls={menuId}
-          aria-label={`More options for ${name}`}
+          aria-label={tr(`More options for ${name}`)}
           onClick={() => setMenuOpen((open) => !open)}
           className="press-scale text-xl leading-none"
         >
@@ -103,7 +105,7 @@ export function LocationWeatherCard({
           <ul
             id={menuId}
             role="menu"
-            aria-label={`Options for ${name}`}
+            aria-label={tr(`Options for ${name}`)}
             className="absolute right-0 top-full z-20 mt-1 min-w-52 rounded-[var(--radius-card)] border border-border bg-surface-card p-1 text-left text-sm shadow-lg"
           >
             {menu!.map((item) => (
@@ -121,7 +123,7 @@ export function LocationWeatherCard({
                       : "text-text-primary"
                   }`}
                 >
-                  {item.label}
+                  {tr(item.label)}
                 </button>
               </li>
             ))}
@@ -135,7 +137,7 @@ export function LocationWeatherCard({
       <button
         type="button"
         onClick={onRemove}
-        aria-label={removeLabel ?? `Remove ${name}`}
+        aria-label={tr(removeLabel ?? `Remove ${name}`)}
         className="press-scale absolute left-5 top-1/2 z-10 flex h-[var(--touch-target-min)] w-[var(--touch-target-min)] -translate-y-1/2 items-center justify-center rounded-full bg-severity-severe text-xl leading-none text-severity-fg"
       >
         <span aria-hidden="true">−</span>
@@ -150,12 +152,12 @@ export function LocationWeatherCard({
       <div className="relative">
         <div
           role="status"
-          aria-label="Loading"
+          aria-label={tr("Loading")}
           aria-busy="true"
           className={`chameleon min-h-44 p-[var(--space-card)] ${leadPad}`}
         >
-          <span className="sr-only">Loading {name} weather</span>
-          <p className="text-xl font-semibold text-text-primary">{name}</p>
+          <span className="sr-only">{tr(`Loading ${name} weather`)}</span>
+          <p className="text-xl font-semibold text-text-primary">{tr(name)}</p>
           <p className="mt-2 h-4 w-24 animate-pulse rounded-[var(--radius-badge)] bg-surface-dim" />
           <p className="mt-10 h-12 w-24 animate-pulse rounded-[var(--radius-badge)] bg-surface-dim" />
           <p className="mt-3 h-4 w-40 animate-pulse rounded-[var(--radius-badge)] bg-surface-dim" />
@@ -170,26 +172,26 @@ export function LocationWeatherCard({
         {editing && onRemove ? (
           <div
             role="group"
-            aria-label={accessibleName}
+            aria-label={tr(accessibleName)}
             className={`acacia block min-h-44 p-[var(--space-card)] text-text-primary ${leadPad}`}
           >
             {removeButton}
-            <p className="pr-12 text-xl font-semibold">{name}</p>
-            <p className="mt-1 oribi">{label}</p>
+            <p className="pr-12 text-xl font-semibold">{tr(name)}</p>
+            <p className="mt-1 oribi">{tr(label)}</p>
             <p className="mt-10 text-base text-text-secondary">
-              Weather unavailable
+              {tr("Weather unavailable")}
             </p>
           </div>
         ) : (
           <Link
             href={href}
-            aria-label={accessibleName}
+            aria-label={tr(accessibleName)}
             className="acacia block min-h-44 p-[var(--space-card)] text-text-primary"
           >
-            <p className="pr-12 text-xl font-semibold">{name}</p>
-            <p className="mt-1 oribi">{label}</p>
+            <p className="pr-12 text-xl font-semibold">{tr(name)}</p>
+            <p className="mt-1 oribi">{tr(label)}</p>
             <p className="mt-10 text-base text-text-secondary">
-              Weather unavailable
+              {tr("Weather unavailable")}
             </p>
           </Link>
         )}
@@ -205,25 +207,26 @@ export function LocationWeatherCard({
     <>
       <div className="flex items-start justify-between gap-3 pr-12">
         <div className="min-w-0">
-          <p className="truncate text-xl font-semibold">{name}</p>
+          <p className="truncate text-xl font-semibold">{tr(name)}</p>
           <p className="oribi">
-            {label}
+            {tr(label)}
             {isHome && (
               <>
                 {" · "}
-                <span aria-hidden="true">⌂</span> Home
+                <span aria-hidden="true">⌂</span>
+                {tr(" Home")}
               </>
             )}
           </p>
         </div>
       </div>
       <p className="mt-3 font-display text-6xl leading-none tabular-nums">
-        {tempLabel(summary.temperature)}
+        {tr(tempLabel(summary.temperature))}
       </p>
       <div className="mt-3 flex items-end justify-between gap-3">
-        <p className="text-base">{summary.condition}</p>
+        <p className="text-base">{tr(summary.condition)}</p>
         <p className="text-sm tabular-nums text-text-secondary">
-          {highLowLabel(summary.high, summary.low)}
+          {tr(highLowLabel(summary.high, summary.low))}
         </p>
       </div>
     </>
@@ -232,7 +235,7 @@ export function LocationWeatherCard({
   if (editing && onRemove) {
     return (
       <div className="relative">
-        <div role="group" aria-label={accessibleName} className={tileClass}>
+        <div role="group" aria-label={tr(accessibleName)} className={tileClass}>
           {removeButton}
           {body}
         </div>
@@ -242,7 +245,7 @@ export function LocationWeatherCard({
 
   return (
     <div className="relative">
-      <Link href={href} aria-label={accessibleName} className={tileClass}>
+      <Link href={href} aria-label={tr(accessibleName)} className={tileClass}>
         {body}
       </Link>
       {menuButton}

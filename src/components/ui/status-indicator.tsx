@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // Status types
@@ -39,6 +40,7 @@ function StatusDot({
   ...props
 }: React.ComponentProps<"span"> &
   VariantProps<typeof statusDotVariants> & { status: ServiceStatus }) {
+  const tr = useTranslate();
   const label =
     status === "operational"
       ? "Operational"
@@ -49,7 +51,7 @@ function StatusDot({
   return (
     <span
       data-slot="status-dot"
-      aria-label={label}
+      aria-label={tr(label)}
       className={cn(statusDotVariants({ status, size }), className)}
       {...props}
     />
@@ -72,6 +74,7 @@ function StatusBadge({
   status,
   ...props
 }: React.ComponentProps<"span"> & { status: ServiceStatus }) {
+  const tr = useTranslate();
   return (
     <span
       data-slot="status-badge"
@@ -82,7 +85,7 @@ function StatusBadge({
       )}
       {...props}
     >
-      {status}
+      {tr(status)}
     </span>
   );
 }

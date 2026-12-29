@@ -18,8 +18,10 @@ import { MapPin, Plus } from "@/lib/icons";
 import { displayNameFromSlug } from "@/lib/current-slug";
 import { locationPath } from "@/lib/slug-migration";
 import { MAX_SAVED_LOCATIONS, useAppStore } from "@/lib/store";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export function PlacesTab() {
+  const tr = useTranslate();
   const saved = useAppStore((s) => s.savedLocations);
   const names = useAppStore((s) => s.locationNames);
   const labels = useAppStore((s) => s.locationLabels);
@@ -31,8 +33,10 @@ export function PlacesTab() {
   return (
     <>
       <SettingsSection
-        title="Saved places"
-        description={`${saved.length} of ${MAX_SAVED_LOCATIONS} places saved`}
+        title={tr("Saved places")}
+        description={tr(
+          `${saved.length} of ${MAX_SAVED_LOCATIONS} places saved`,
+        )}
         quiet
         rows
       >
@@ -57,36 +61,36 @@ export function PlacesTab() {
               key={slug}
               label={
                 <a href={locationPath(slug)} className="sunbird dik-dik">
-                  {label || name}
+                  {tr(label || name)}
                 </a>
               }
-              description={lines.filter(Boolean).join(" · ") || undefined}
+              description={tr(lines.filter(Boolean).join(" · ") || undefined)}
             >
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                aria-label={`Name ${name}`}
+                aria-label={tr(`Name ${name}`)}
                 onClick={() => setEditing(slug)}
               >
-                {label ? "Rename" : "Name it"}
+                {tr(label ? "Rename" : "Name it")}
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                aria-label={`Remove ${label || name}`}
+                aria-label={tr(`Remove ${label || name}`)}
                 onClick={() => remove(slug)}
               >
-                Remove
+                {tr("Remove")}
               </Button>
             </SettingsRow>
           );
         })}
         <SettingsLinkRow
           icon={saved.length ? <Plus /> : <MapPin />}
-          label={saved.length ? "Add a place" : "Save your first place"}
-          value="Search for it, or see the weather at all your places"
+          label={tr(saved.length ? "Add a place" : "Save your first place")}
+          value={tr("Search for it, or see the weather at all your places")}
           href="/locations"
         />
       </SettingsSection>
@@ -104,6 +108,7 @@ function PlaceName({
   value: string;
   onDone: (next?: string) => void;
 }) {
+  const tr = useTranslate();
   const [draft, setDraft] = useState(value);
   return (
     <form
@@ -116,18 +121,18 @@ function PlaceName({
     >
       <Input
         autoFocus
-        aria-label={`Your name for ${place}`}
-        placeholder={place}
+        aria-label={tr(`Your name for ${place}`)}
+        placeholder={tr(place)}
         value={draft}
         maxLength={40}
         onChange={(event) => setDraft(event.target.value)}
         className="min-w-0 flex-1 basis-48"
       />
       <Button type="submit" size="sm">
-        Save
+        {tr("Save")}
       </Button>
       <Button type="button" variant="ghost" size="sm" onClick={() => onDone()}>
-        Cancel
+        {tr("Cancel")}
       </Button>
     </form>
   );

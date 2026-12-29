@@ -9,6 +9,7 @@ import {
   ForecastModel,
   type ModelForecast,
 } from "@/lib/weather";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Windy-style multi-model comparison chart.
@@ -96,6 +97,7 @@ export function ModelComparisonChart({
   time,
   aspect = "aspect-[16/7]",
 }: ModelComparisonChartProps) {
+  const tr = useTranslate();
   const { rows, series } = useMemo(
     () => prepareModelComparisonData(models, time),
     [models, time],
@@ -107,13 +109,14 @@ export function ModelComparisonChart({
     <section aria-labelledby="model-comparison-heading" className="baobab">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="model-comparison-heading" className="giraffe">
-          Model comparison
+          {tr("Model comparison")}
         </h2>
-        <span className="dove">Hourly temperature °C</span>
+        <span className="dove">{tr("Hourly temperature °C")}</span>
       </div>
       <p className="dove mb-3">
-        How the major forecast models ({series.map((s) => s.label).join(", ")})
-        agree or diverge on the next 24 hours.
+        {tr(
+          `How the major forecast models (${series.map((s) => s.label).join(", ")}) agree or diverge on the next 24 hours.`,
+        )}
       </p>
       <TimeSeriesChart
         data={rows}
@@ -128,7 +131,7 @@ export function ModelComparisonChart({
       {/* Legend — mineral swatch per model */}
       <ul
         className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5"
-        aria-label="Forecast models"
+        aria-label={tr("Forecast models")}
       >
         {series.map((s) => (
           <li
@@ -139,7 +142,7 @@ export function ModelComparisonChart({
               className={`inline-block h-2.5 w-2.5 rounded-full ${MODEL_SWATCH_CLASS[s.key] ?? FALLBACK_SWATCH}`}
               aria-hidden="true"
             />
-            {s.label}
+            {tr(s.label)}
           </li>
         ))}
       </ul>

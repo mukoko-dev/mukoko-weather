@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, type ReactNode } from "react";
+import { Tr } from "@/components/i18n/LanguageProvider";
 import { reportErrorToAnalytics } from "@/lib/observability";
 
 interface Props {
@@ -45,7 +46,9 @@ export class NotificationsBoundary extends Component<Props, State> {
         className="absolute right-0 top-full z-40 mt-2 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-[var(--gap-floor)] rounded-[var(--radius-card)] border border-border bg-surface-card p-[var(--inset-floor)] text-left shadow-lg"
       >
         <p className="gazelle">
-          Notifications could not load. Check your connection, then try again.
+          <Tr>
+            Notifications could not load. Check your connection, then try again.
+          </Tr>
         </p>
         <div>
           <button
@@ -53,7 +56,7 @@ export class NotificationsBoundary extends Component<Props, State> {
             onClick={this.props.onClose}
             className="impala-sm"
           >
-            Close
+            <Tr>Close</Tr>
           </button>
         </div>
       </div>

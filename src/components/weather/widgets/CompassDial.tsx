@@ -1,5 +1,6 @@
 import * as React from "react";
 import { compassPoint, compassTicks, windAriaLabel } from "./geometry";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface CompassDialProps {
   /** Bearing the wind blows FROM, degrees (0 = north, meteorological convention). */
@@ -44,6 +45,7 @@ export function CompassDial({
   unit = "km/h",
   gust,
 }: CompassDialProps) {
+  const tr = useTranslate();
   const ticks = compassTicks(CENTER, CENTER, RING, 10, 30);
   const dir = ((directionDeg % 360) + 360) % 360;
 
@@ -54,7 +56,7 @@ export function CompassDial({
           viewBox="-12 -12 124 124"
           className="h-auto w-full text-primary"
           role="img"
-          aria-label={windAriaLabel(dir, speed, unit, gust)}
+          aria-label={tr(windAriaLabel(dir, speed, unit, gust))}
           data-compass-point={compassPoint(dir)}
         >
           {ticks.map((t, i) => (
@@ -103,7 +105,7 @@ export function CompassDial({
             aria-hidden="true"
             className={`absolute -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-text-secondary ${c.place}`}
           >
-            {c.label}
+            {tr(c.label)}
           </span>
         ))}
       </div>
@@ -111,8 +113,8 @@ export function CompassDial({
         <span className="font-bold tabular-nums text-text-primary">
           {speed}
         </span>{" "}
-        {unit}
-        {gust != null ? ` · gusts ${gust}` : ""}
+        {tr(unit)}
+        {tr(gust != null ? ` · gusts ${gust}` : "")}
       </p>
     </div>
   );

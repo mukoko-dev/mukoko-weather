@@ -15,8 +15,8 @@ describe("MapTimeline — controls", () => {
   it("has play/pause, earlier and later controls with accessible names", () => {
     expect(source).toContain("Play forecast timeline");
     expect(source).toContain("Pause forecast timeline");
-    expect(source).toContain('aria-label="Earlier time"');
-    expect(source).toContain('aria-label="Later time"');
+    expect(source).toContain('aria-label={tr("Earlier time")}');
+    expect(source).toContain('aria-label={tr("Later time")}');
   });
 
   it("disables stepping past either end", () => {
@@ -37,8 +37,8 @@ describe("MapTimeline — controls", () => {
 describe("MapTimeline — scrubber", () => {
   it("is a native range input: keyboard operable with aria-valuetext", () => {
     expect(source).toContain('type="range"');
-    expect(source).toContain("aria-label={inputLabel}");
-    expect(source).toContain("aria-valuetext={valueText}");
+    expect(source).toContain("aria-label={tr(inputLabel)}");
+    expect(source).toContain("aria-valuetext={tr(valueText)}");
     expect(source).toContain('className="springhare"');
     expect(css).toContain(".springhare::-webkit-slider-thumb");
     expect(css).toContain(".springhare::-moz-range-thumb");

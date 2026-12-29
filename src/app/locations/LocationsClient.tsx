@@ -34,6 +34,7 @@ import { LocationsMenu } from "./LocationsMenu";
 import { LocationsSearch } from "./LocationsSearch";
 import { fetchWorker } from "@/lib/weather-api";
 import { storageKeySlug } from "@/lib/slug-migration";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   /** `lastLocation` cookie read on the server, if it names a real location. */
@@ -195,6 +196,7 @@ function useMinuteClock(): number {
  * limit, one skeleton per card, and is cached per slug for 10 minutes.
  */
 export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
+  const tr = useTranslate();
   const selectedLocation = useAppStore((s) => s.selectedLocation);
   const savedLocations = useAppStore((s) => s.savedLocations);
   const homeLocation = useAppStore((s) => s.homeLocation);
@@ -303,7 +305,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
       <LocationWeatherCard
         href={cardHref({ slug, isCurrent })}
         name={name}
-        label={label}
+        label={tr(label)}
         isHome={isHome}
         status={status}
         summary={summary}
@@ -312,6 +314,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
           summary,
           isCurrent,
           isHome,
+          tr,
         })}
         menu={editing ? undefined : menu}
         editing={editing}
@@ -335,7 +338,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
     <>
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-display text-4xl font-semibold text-text-primary sm:text-5xl">
-          Weather
+          {tr("Weather")}
         </h1>
         <LocationsMenu
           editing={editing}
@@ -344,7 +347,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
       </div>
 
       {currentEntry && (
-        <section aria-label="My location" className="mt-6">
+        <section aria-label={tr("My location")} className="mt-6">
           <ul>
             <li>{renderCard(currentEntry.slug, "current")}</li>
           </ul>
@@ -357,7 +360,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
             id="your-places-heading"
             className="font-heading text-lg font-semibold text-text-primary"
           >
-            Your places
+            {tr("Your places")}
           </h2>
           {editing && (
             <button
@@ -365,13 +368,16 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
               onClick={() => setEditing(false)}
               className="impala-sm"
             >
-              Done
+              {tr("Done")}
             </button>
           )}
         </div>
 
         {savedEntries.length > 0 && (
-          <ul aria-label="Saved places" className="mt-3 flex flex-col gap-4">
+          <ul
+            aria-label={tr("Saved places")}
+            className="mt-3 flex flex-col gap-4"
+          >
             {savedEntries.map((entry) => (
               <li key={entry.slug}>{renderCard(entry.slug, "saved")}</li>
             ))}
@@ -380,7 +386,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
 
         {presets.length > 0 && (
           <ul
-            aria-label="Suggested places"
+            aria-label={tr("Suggested places")}
             className="mt-3 flex flex-col gap-4"
           >
             {presets.map((slug) => (
@@ -391,7 +397,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
 
         {!hasPlaces && (
           <p className="mt-4 text-center text-text-secondary">
-            Search to add places
+            {tr("Search to add places")}
           </p>
         )}
 
@@ -401,7 +407,7 @@ export function LocationsClient({ initialCurrentSlug, ipAnchor }: Props) {
             onClick={restorePresetLocations}
             className="impala mt-4 w-full"
           >
-            Restore suggested places
+            {tr("Restore suggested places")}
           </button>
         )}
       </section>

@@ -5,7 +5,7 @@ const labels = (slug: string | null, flag: boolean) =>
   sidebarSections(slug, () => flag).map((s) => s.items.map((i) => i.label));
 
 describe("the sidebar", () => {
-  it("holds what the header and the bottom bar don't, then Help and Privacy", () => {
+  it("holds what the header and the bottom bar don't, then the other Mukoko apps, Help and Privacy", () => {
     expect(labels("harare", true)).toEqual([
       [
         "Farming",
@@ -14,6 +14,13 @@ describe("the sidebar", () => {
         "Countries",
         "Aviation",
         "Ask Shamwari",
+      ],
+      [
+        "Mukoko News",
+        "Mukoko Events",
+        "Mukoko Kweli",
+        "Mukoko Lingo",
+        "BushTrade",
       ],
       ["Help", "Privacy"],
     ]);

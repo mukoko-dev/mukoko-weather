@@ -84,6 +84,8 @@ describe("AgricultureSnapshot", () => {
 
   it("has an accessible, aspect-matched skeleton", () => {
     expect(skeletons).toContain("export function AgricultureSnapshotSkeleton");
-    expect(skeletons).toContain('aria-label="Loading agriculture snapshot"');
+    expect(skeletons).toContain(
+      'aria-label={tr("Loading agriculture snapshot")}',
+    );
   });
 });

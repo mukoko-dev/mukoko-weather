@@ -15,8 +15,10 @@ describe("Breadcrumb structure", () => {
     expect(source).toContain("export function Breadcrumb");
   });
 
-  it("uses a nav with aria-label=Breadcrumb", () => {
-    expect(source).toContain('aria-label="Breadcrumb"');
+  it("uses a nav labelled Breadcrumb, in the reader's language", () => {
+    expect(source).toContain("<TrailNav");
+    const nav = readFileSync(resolve(__dirname, "TrailNav.tsx"), "utf-8");
+    expect(nav).toContain('<nav aria-label={useTranslate()("Breadcrumb")}');
   });
 
   it("marks the current page with aria-current and no link", () => {
@@ -37,7 +39,7 @@ describe("Breadcrumb structure", () => {
 
   it("accepts a className for the container", () => {
     expect(source).toContain("className?: string");
-    expect(source).toMatch(/<nav[\s\S]*?className=\{cn\(/);
+    expect(source).toMatch(/<TrailNav[\s\S]*?className=\{cn\(/);
   });
 
   it("hides separators from assistive tech", () => {
@@ -108,7 +110,7 @@ describe("Breadcrumb overlay variant", () => {
   });
 
   it("is a labelled nav with aria-current on the current page", () => {
-    expect(overlay).toContain('aria-label="Breadcrumb"');
+    expect(overlay).toContain("<TrailNav");
     expect(overlay).toContain('aria-current={isCurrent ? "page" : undefined}');
   });
 });

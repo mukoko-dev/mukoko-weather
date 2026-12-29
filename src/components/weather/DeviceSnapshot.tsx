@@ -15,6 +15,7 @@ import { UpdatedAgo } from "@/components/weather/UpdatedAgo";
 import { LocationSkeleton } from "@/components/weather/LocationSkeleton";
 import { FrostAlertBanner } from "@/app/[location]/FrostAlertBanner";
 import { SECTION_STACK_CLASS } from "@/lib/dashboard-layout";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * A place's weather painted from the device — the above-the-fold part of the
@@ -28,6 +29,7 @@ export function DeviceSnapshot({
   view: DeviceView;
   showHeader?: boolean;
 }) {
+  const tr = useTranslate();
   const { location, weather, season, frostAlert } = view.payload;
   return (
     <>
@@ -41,11 +43,13 @@ export function DeviceSnapshot({
         <main
           id="main-content"
           className="mx-auto max-w-7xl overflow-x-hidden px-4 pt-[var(--space-section)] pb-[var(--mobile-nav-clearance)] sm:px-6 sm:pb-6 md:px-8"
-          aria-label={`Weather dashboard for ${location.name} (saved on this device)`}
+          aria-label={tr(
+            `Weather dashboard for ${location.name} (saved on this device)`,
+          )}
           data-device-snapshot={location.slug}
         >
           <h1 className="sr-only">
-            {location.name} weather, saved on this device
+            {tr(`${location.name} weather, saved on this device`)}
           </h1>
           <div className="kestrel-ink">
             <UpdatedAgo
@@ -87,7 +91,7 @@ export function DeviceSnapshot({
                   id="device-daily-heading"
                   className="giraffe mb-[var(--space-stack)]"
                 >
-                  Next days
+                  {tr("Next days")}
                 </h2>
                 <DailyForecast daily={weather.daily} />
               </section>

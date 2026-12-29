@@ -3,6 +3,7 @@
 import { CitySuggestions } from "@/components/layout/CitySuggestions";
 import { NotFoundView } from "@/components/layout/NotFoundView";
 import { LOCATIONS } from "@/lib/locations";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Twenty shipped cities, from the prebuilt catalogue (no lookup). */
 const SUGGESTED_CITIES = LOCATIONS.filter((l) => l.tags.includes("city")).slice(
@@ -18,12 +19,13 @@ const SUGGESTED_CITIES = LOCATIONS.filter((l) => l.tags.includes("city")).slice(
  * shell was already sent), so it says `noindex` itself.
  */
 export function PlaceNotFound() {
+  const tr = useTranslate();
   return (
     <>
       <meta name="robots" content="noindex" />
       <NotFoundView
-        title="Location not found"
-        message="We don't have weather data for that location yet."
+        title={tr("Location not found")}
+        message={tr("We don't have weather data for that location yet.")}
         actions={[
           { href: "/explore", label: "Browse locations", primary: true },
         ]}

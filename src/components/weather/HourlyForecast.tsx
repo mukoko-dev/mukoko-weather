@@ -1,5 +1,6 @@
 import type { HourlyWeather } from "@/lib/weather";
 import { HourlyChart } from "./HourlyChart";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   hourly: HourlyWeather;
@@ -8,11 +9,12 @@ interface Props {
 }
 
 export function HourlyForecast({ hourly, utcOffsetSeconds }: Props) {
+  const tr = useTranslate();
   return (
     <section aria-labelledby="hourly-forecast-heading">
       <div className="baobab overflow-hidden">
         <h2 id="hourly-forecast-heading" className="giraffe">
-          24-Hour Forecast
+          {tr("24-Hour Forecast")}
         </h2>
         <HourlyChart hourly={hourly} utcOffsetSeconds={utcOffsetSeconds} />
       </div>

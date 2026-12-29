@@ -10,6 +10,7 @@ import { HumidityCloudChart } from "@/components/weather/charts/HumidityCloudCha
 import { WindSpeedChart } from "@/components/weather/charts/WindSpeedChart";
 import { PressureChart } from "@/components/weather/charts/PressureChart";
 import { UVIndexChart } from "@/components/weather/charts/UVIndexChart";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   hourly: HourlyWeather;
@@ -54,6 +55,7 @@ export function prepareAtmosphericData(
 }
 
 export function AtmosphericDetails({ hourly, utcOffsetSeconds }: Props) {
+  const tr = useTranslate();
   const data = prepareAtmosphericData(hourly, utcOffsetSeconds);
   if (data.length < 2) return null;
 
@@ -64,37 +66,37 @@ export function AtmosphericDetails({ hourly, utcOffsetSeconds }: Props) {
           id="atmospheric-details-heading"
           className="text-lg font-semibold text-text-primary font-heading"
         >
-          Atmospheric Details
+          {tr("Atmospheric Details")}
         </h2>
         <p className="mt-1 text-base text-text-tertiary">
-          24-hour hourly trends
+          {tr("24-hour hourly trends")}
         </p>
 
         <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           <div>
             <h3 className="mb-2 text-base font-medium text-text-secondary">
-              Humidity & Cloud Cover
+              {tr("Humidity & Cloud Cover")}
             </h3>
             <HumidityCloudChart data={data} labelKey="label" />
           </div>
 
           <div>
             <h3 className="mb-2 text-base font-medium text-text-secondary">
-              Wind Speed & Gusts
+              {tr("Wind Speed & Gusts")}
             </h3>
             <WindSpeedChart data={data} labelKey="label" />
           </div>
 
           <div>
             <h3 className="mb-2 text-base font-medium text-text-secondary">
-              Barometric Pressure
+              {tr("Barometric Pressure")}
             </h3>
             <PressureChart data={data} labelKey="label" />
           </div>
 
           <div>
             <h3 className="mb-2 text-base font-medium text-text-secondary">
-              UV Index
+              {tr("UV Index")}
             </h3>
             <UVIndexChart data={data} labelKey="label" />
           </div>

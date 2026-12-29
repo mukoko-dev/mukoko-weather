@@ -227,7 +227,7 @@ describe("MobileNav — the Mzizi registry bottom nav", () => {
   });
 
   it("is phone-only and keeps its landmark label", () => {
-    expect(nav).toContain('label="Mobile navigation"');
+    expect(nav).toContain('label={tr("Mobile navigation")}');
     expect(nav).toContain('className="sm:hidden"');
     expect(bottomNav).toContain("aria-label={label}");
   });
