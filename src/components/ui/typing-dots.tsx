@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/components/i18n/LanguageProvider";
+
 /**
  * Three bouncing dots signalling that an AI reply is in flight.
  * Bounce is gated behind `motion-safe:` so reduced-motion users see static dots.
@@ -23,11 +25,12 @@ export function TypingDots({
   size = "md",
   className,
 }: TypingDotsProps) {
+  const tr = useTranslate();
   const dotSize = size === "sm" ? "h-1.5 w-1.5" : "h-2 w-2";
   return (
     <div
       role="status"
-      aria-label={label}
+      aria-label={tr(label)}
       className={`flex items-center gap-1 py-2 ${className ?? ""}`.trim()}
     >
       {DOT_DELAYS.map((delay, i) => (

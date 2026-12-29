@@ -9,6 +9,7 @@ import {
   HERO_ROW_CLASS,
   HERO_SUMMARY_CLASS,
 } from "@/components/weather/hero-card-classes";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * A typical outlook, laid out invisibly to give the placeholder its real
@@ -49,6 +50,7 @@ const OUTLOOK_BARS_CLASS =
  * only: no wordmark, no sentence, no spinner.
  */
 export function HeroSkeleton() {
+  const tr = useTranslate();
   useRegisterSkyHero(null);
   return (
     <div
@@ -91,7 +93,7 @@ export function HeroSkeleton() {
               the real width as the sentence does; one quiet bar per wrapped
               line is drawn over it by a repeating mask of one line height. */}
           <p className="relative mt-3 max-w-[40ch] text-pretty text-[length:var(--text-body)] leading-[var(--text-body-leading)]">
-            <span className="invisible">{TYPICAL_OUTLOOK}</span>
+            <span className="invisible">{tr(TYPICAL_OUTLOOK)}</span>
             <Shimmer className={OUTLOOK_BARS_CLASS} />
           </p>
         </div>

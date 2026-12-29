@@ -5,6 +5,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { EnsoOutlookSkeleton } from "@/components/weather/SectionSkeleton";
 import { ensoImpact, type EnsoPhase } from "@/lib/enso";
 import { useWorkerData } from "@/lib/use-worker-data";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * El Niño / La Niña seasonal outlook card.
@@ -83,6 +84,7 @@ type EnsoState =
   | { status: "unavailable" };
 
 export function EnsoOutlook({ lat, lon, countryCode }: Props) {
+  const tr = useTranslate();
   const headingId = useId();
   // The ENSO phase is global (not per place): one shared read of `/v1/enso`.
   const fetched = useWorkerData<EnsoOutlookResponse>("enso", {});
@@ -119,28 +121,31 @@ export function EnsoOutlook({ lat, lon, countryCode }: Props) {
 
   return (
     <section aria-labelledby={headingId} className="baobab">
-      <SectionHeader title="El Niño / La Niña outlook" headingId={headingId} />
+      <SectionHeader
+        title={tr("El Niño / La Niña outlook")}
+        headingId={headingId}
+      />
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span
           className={`rounded-[var(--radius-badge)] px-3 py-1 text-sm font-medium ${ENSO_PHASE_CLASS[data.phase]}`}
         >
-          {data.phase}
+          {tr(data.phase)}
         </span>
         {data.strength && (
           <span className="rounded-[var(--radius-badge)] border border-border px-3 py-1 text-sm text-text-secondary">
-            {ENSO_STRENGTH_LABEL[data.strength]}
+            {tr(ENSO_STRENGTH_LABEL[data.strength])}
           </span>
         )}
       </div>
 
       <p className="dove mt-3">
-        ONI {formatOni(data.oni)} for {data.season} {data.year}
+        {tr(`ONI ${formatOni(data.oni)} for ${data.season} ${data.year}`)}
       </p>
 
       {data.series.length > 0 && (
         <ul
-          aria-label="Recent seasons"
+          aria-label={tr("Recent seasons")}
           className="mt-3 flex flex-wrap gap-2 text-sm text-text-tertiary"
         >
           {data.series.map((s) => (
@@ -148,7 +153,7 @@ export function EnsoOutlook({ lat, lon, countryCode }: Props) {
               key={`${s.season}-${s.year}`}
               className="rounded-[var(--radius-input)] bg-surface-base px-2.5 py-1"
             >
-              {s.season} {s.year} {formatOni(s.oni)}
+              {tr(s.season)} {s.year} {tr(formatOni(s.oni))}
             </li>
           ))}
         </ul>
@@ -156,12 +161,14 @@ export function EnsoOutlook({ lat, lon, countryCode }: Props) {
 
       <ul className="gazelle mt-4 list-disc space-y-2 pl-5">
         {impact.map((line) => (
-          <li key={line}>{line}</li>
+          <li key={line}>{tr(line)}</li>
         ))}
       </ul>
 
       <p className="dove mt-4">
-        Seasonal outlook, not a forecast for today. Source: {data.source}.
+        {tr(
+          `Seasonal outlook, not a forecast for today. Source: ${data.source}.`,
+        )}
       </p>
     </section>
   );

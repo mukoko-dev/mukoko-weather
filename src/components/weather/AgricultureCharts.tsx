@@ -13,6 +13,7 @@ import {
   hasSeries,
   type AgriDay,
 } from "@/lib/agriculture";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The agriculture page's chart stack (16-day forecast; GDD over the past
@@ -33,6 +34,7 @@ interface ChartBlock {
 }
 
 export function AgricultureCharts({ daily }: Props) {
+  const tr = useTranslate();
   const rows = useMemo(() => forecastChartRows(daily), [daily]);
   const gdd = useMemo(() => gddRows(daily), [daily]);
 
@@ -85,20 +87,21 @@ export function AgricultureCharts({ daily }: Props) {
             className="acacia space-y-3"
           >
             <h2 id={b.id} className="giraffe">
-              {b.title}
+              {tr(b.title)}
             </h2>
-            <p className="dove">{b.note}</p>
+            <p className="dove">{tr(b.note)}</p>
             {b.render()}
           </section>
         ))}
       {hasSeries(gdd, ["gddMaize"]) && (
         <section aria-labelledby="agri-gdd" className="acacia space-y-3">
           <h2 id="agri-gdd" className="giraffe">
-            Growing degree days to date
+            {tr("Growing degree days to date")}
           </h2>
           <p className="dove">
-            Running total since 30 days ago (base 10 °C, cap 30 °C), through the
-            forecast.
+            {tr(
+              "Running total since 30 days ago (base 10 °C, cap 30 °C), through the forecast.",
+            )}
           </p>
           <GDDChart data={gdd} seriesKeys={["gddMaize"]} maxTicksLimit={8} />
         </section>

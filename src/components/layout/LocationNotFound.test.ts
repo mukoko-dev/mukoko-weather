@@ -17,6 +17,11 @@ const mockLocations = vi.fn();
 vi.mock("@/lib/db", () => ({
   getLocationsForContext: () => mockLocations(),
 }));
+// The reader's language comes from the request, and there is none here.
+vi.mock("@/lib/language-server", async () => {
+  const { english } = await import("@/lib/translate");
+  return { getTranslate: async () => english };
+});
 vi.mock("next/link", () => ({
   default: ({
     href,

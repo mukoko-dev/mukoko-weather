@@ -82,7 +82,9 @@ describe("summarizeCloudCover", () => {
 
 describe("AviationWeather — station chip row layout stability", () => {
   const src = readFileSync(resolve(__dirname, "AviationWeather.tsx"), "utf-8");
-  const pickerStart = src.indexOf('aria-label="Nearby aviation stations"');
+  const pickerStart = src.indexOf(
+    'aria-label={tr("Nearby aviation stations")}',
+  );
   const pickerOpen = src.lastIndexOf("<div", pickerStart);
   const pickerClass = src.slice(pickerOpen, pickerStart);
 

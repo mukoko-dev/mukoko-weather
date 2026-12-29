@@ -27,6 +27,7 @@ import {
   type HazeResponse,
 } from "@/lib/haze";
 import { StatGrid } from "./StatGrid";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Location-aware haze panel (smoke, dust, urban smog, seasons, official PSI).
@@ -52,6 +53,7 @@ const ICON_COMPONENTS: Record<HazeIconKey, IconComponent> = {
 };
 
 export function HazePanel({ lat, lon }: Props) {
+  const tr = useTranslate();
   // Shared read: one `/v1/haze` per 0.05 degree cell, however often this
   // section is mounted and unmounted by LazySection.
   const state = useWorkerData<HazeResponse>("haze", { lat, lon });
@@ -60,10 +62,10 @@ export function HazePanel({ lat, lon }: Props) {
     return (
       <div
         role="status"
-        aria-label="Loading"
+        aria-label={tr("Loading")}
         className="chameleon min-h-32 w-full"
       >
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{tr("Loading")}</span>
       </div>
     );
   }
@@ -89,9 +91,9 @@ export function HazePanel({ lat, lon }: Props) {
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="dove uppercase tracking-wider">Haze</p>
+          <p className="dove uppercase tracking-wider">{tr("Haze")}</p>
           <h2 id="haze-panel-heading" className="giraffe">
-            {data.headline}
+            {tr(data.headline)}
           </h2>
         </div>
         <span
@@ -104,8 +106,10 @@ export function HazePanel({ lat, lon }: Props) {
           <span aria-hidden="true">
             <TypeIcon size={14} />
           </span>
-          {HAZE_TYPE_LABELS[data.type]}
-          <span className="sr-only">, {HAZE_LEVEL_LABELS[level]} level</span>
+          {tr(HAZE_TYPE_LABELS[data.type])}
+          <span className="sr-only">
+            {tr(`, ${HAZE_LEVEL_LABELS[level]} level`)}
+          </span>
         </span>
       </header>
 
@@ -136,28 +140,28 @@ export function HazePanel({ lat, lon }: Props) {
         ]}
       />
 
-      {peak && <p className="gazelle">Worst around {peak}</p>}
+      {peak && <p className="gazelle">{tr(`Worst around ${peak}`)}</p>}
 
       {data.season && (
         <p className="dove">
-          {data.season.name} · {formatMonthSpan(data.season.typicalMonths)}
-          {data.season.active ? "" : " (out of season now)"}
+          {data.season.name} · {tr(formatMonthSpan(data.season.typicalMonths))}
+          {tr(data.season.active ? "" : " (out of season now)")}
         </p>
       )}
 
       {data.official && (
-        <p className="dove">{formatOfficialLine(data.official)}</p>
+        <p className="dove">{tr(formatOfficialLine(data.official))}</p>
       )}
 
       {data.advice.length > 0 && (
         <ul className="gazelle list-disc space-y-1 pl-5">
           {data.advice.slice(0, 3).map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item}>{tr(item)}</li>
           ))}
         </ul>
       )}
 
-      <p className="dove">{data.attribution}</p>
+      <p className="dove">{tr(data.attribution)}</p>
     </section>
   );
 }

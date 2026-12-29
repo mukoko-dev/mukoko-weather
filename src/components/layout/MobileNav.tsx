@@ -11,6 +11,7 @@ import {
 import { NavigationIcon } from "@/lib/weather-icons";
 import { MziziHarness } from "@/lib/harness";
 import { MY_LOCATION_HREF } from "@/lib/location-pager";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface MobileNavProps {
   pathname: string;
@@ -52,11 +53,12 @@ export function mobileNavItems(
  * bar can always get back to the current-location page.
  */
 function LaneFallback() {
+  const tr = useTranslate();
   return (
     <Link
       href={MY_LOCATION_HREF}
       prefetch={false}
-      aria-label="My Location"
+      aria-label={tr("My Location")}
       className="lark press-scale min-w-[var(--touch-target-min)]"
     >
       <NavigationIcon size={18} />
@@ -90,10 +92,17 @@ export function MobileNav({
   mapHref,
   hasMapLocation,
 }: MobileNavProps) {
-  const { leading } = mobileNavItems(mapHref, hasMapLocation);
+  const tr = useTranslate();
+  const leading = mobileNavItems(mapHref, hasMapLocation).leading.map(
+    (item) => ({
+      ...item,
+      label: tr(item.label),
+      ariaLabel: tr(item.ariaLabel),
+    }),
+  );
   return (
     <MziziBottomNav
-      label="Mobile navigation"
+      label={tr("Mobile navigation")}
       className="sm:hidden"
       // No pinned item is ever "current": the lane marks its own chip, and the
       // Map item must not light up on Explore, where it points at /explore.

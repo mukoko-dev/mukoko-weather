@@ -14,6 +14,7 @@ import { FrostAlertBanner } from "../FrostAlertBanner";
 import { WeatherUnavailableBanner } from "../WeatherUnavailableBanner";
 import type { Season } from "@/lib/weather";
 import type { WeatherLocation } from "@/lib/locations";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 const HourlyForecast = lazy(() =>
   import("@/components/weather/HourlyForecast").then((m) => ({
@@ -43,6 +44,7 @@ interface Props {
  * stored on the device (`usePageWeather`). Render with `key={location.slug}`.
  */
 export function ForecastDashboard({ location: seedLocation, season }: Props) {
+  const tr = useTranslate();
   const { state, view, retry } = usePageWeather({
     location: seedLocation,
     season,
@@ -55,7 +57,7 @@ export function ForecastDashboard({ location: seedLocation, season }: Props) {
   return (
     <PageShell
       width="wide"
-      label={`Weather forecast for ${location.name}`}
+      label={tr(`Weather forecast for ${location.name}`)}
       className="overflow-x-clip"
       breadcrumb={[
         { label: "Home", href: "/" },
@@ -64,7 +66,7 @@ export function ForecastDashboard({ location: seedLocation, season }: Props) {
       ]}
     >
       <SubRouteHeader
-        title={`${location.name} Forecast`}
+        title={tr(`${location.name} Forecast`)}
         location={location}
         season={season}
       />

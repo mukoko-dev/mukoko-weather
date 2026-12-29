@@ -27,6 +27,7 @@ import { useSkyHero } from "@/lib/sky-hero";
 import { useAppStore } from "@/lib/store";
 import { useAlertBadge } from "@/lib/use-alerts";
 import { isValidImageUrl, type PublicUser } from "@/lib/user-display";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // Code-split: neither is in a page's first JavaScript.
 const WeatherReportModal = lazy(() =>
@@ -55,6 +56,7 @@ export function Header() {
  * scrolled (the `mzizi-header` rules in globals.css).
  */
 export function SiteHeader() {
+  const tr = useTranslate();
   const selectedLocation = useAppStore((s) => s.selectedLocation);
   const savedLocations = useAppStore((s) => s.savedLocations);
   const reportModalOpen = useAppStore((s) => s.reportModalOpen);
@@ -71,7 +73,10 @@ export function SiteHeader() {
   const full = showsQuickActions(pathname);
   const mapSlug = currentLocationSlug(pathname, selectedLocation);
   const mapHref = weatherMapHref(mapSlug);
-  const sections = headerSections(mapHref);
+  const sections = headerSections(mapHref).map((s) => ({
+    ...s,
+    label: tr(s.label),
+  }));
 
   return (
     <>
@@ -81,7 +86,7 @@ export function SiteHeader() {
           <MziziHeader
             appName="Mukoko Weather"
             brand="mukoko"
-            navLabel="Main navigation"
+            navLabel={tr("Main navigation")}
             navItems={full ? sections : []}
             activeHref={
               sections.find((s) => isDestinationActive(pathname, s.href))
@@ -94,12 +99,12 @@ export function SiteHeader() {
                 ? {
                     search: {
                       href: LOCATIONS_HREF,
-                      label: SEARCH_LABEL,
+                      label: tr(SEARCH_LABEL),
                       active: pathname === LOCATIONS_HREF,
                     },
                     action: {
                       icon: Share2,
-                      label: share.label,
+                      label: tr(share.label),
                       onClick: share.share,
                     },
                     profile: {
@@ -121,7 +126,7 @@ export function SiteHeader() {
         </div>
       </SidebarProvider>
       <ShareNote
-        note={share.note}
+        note={tr(share.note)}
         className="fixed right-4 top-[calc(63px+env(safe-area-inset-top,0px))] z-40 md:right-7 md:top-[calc(70px+env(safe-area-inset-top,0px))]"
       />
       <NotificationsMount />

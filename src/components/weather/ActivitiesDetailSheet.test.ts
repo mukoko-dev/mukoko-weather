@@ -29,7 +29,7 @@ describe("ActivitiesDetailSheet structure", () => {
     expect(sheet).toContain('"use client"');
     expect(sheet).toContain("export function ActivitiesDetailSheet(");
     expect(sheet).toContain("<DetailSheet");
-    expect(sheet).toContain('title="My activities"');
+    expect(sheet).toContain('title={tr("My activities")}');
   });
 
   it("shows the per-activity cards and the Edit action, isolated", () => {
@@ -63,7 +63,7 @@ describe("DetailSheet (one scaffold for both sheets)", () => {
   it("is built on the shared Dialog: pinned title bar, description, Close", () => {
     expect(detailSheet).toContain('from "@/components/ui/dialog"');
     // The title sits in the shared top bar beside the Close control.
-    expect(detailSheet).toContain("heading={title}");
+    expect(detailSheet).toContain("heading={tr(title)}");
     expect(detailSheet).toContain("<DialogDescription");
     expect(detailSheet).toContain("Close");
   });

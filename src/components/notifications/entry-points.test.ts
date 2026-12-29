@@ -27,7 +27,7 @@ describe("entry points", () => {
 
   it("the profile has a Notifications row that opens the same centre", () => {
     const src = read("components/identity/ProfileView.tsx");
-    expect(src).toContain('label="Notifications"');
+    expect(src).toContain('label={tr("Notifications")}');
     expect(src).toContain("onClick={() => openNotifications()}");
   });
 

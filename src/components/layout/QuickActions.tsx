@@ -7,6 +7,7 @@ import { Search, User } from "@/lib/icons";
 import { profileHref } from "@/lib/identity-links";
 import { LOCATIONS_HREF } from "@/lib/locations-href";
 import { useSkyHero } from "@/lib/sky-hero";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export const QUICK_ACTIONS_LABEL = "Quick actions";
 
@@ -16,19 +17,20 @@ export const QUICK_ACTIONS_LABEL = "Quick actions";
  * page has them in Mzizi's header (SiteHeader).
  */
 export function QuickActions() {
+  const tr = useTranslate();
   const place = useSkyHero()?.place ?? null;
   return (
     <div
       role="toolbar"
-      aria-label={QUICK_ACTIONS_LABEL}
+      aria-label={tr(QUICK_ACTIONS_LABEL)}
       data-quick-actions
       className="hadeda"
     >
       <Link
         href={LOCATIONS_HREF}
         prefetch={false}
-        aria-label={SEARCH_LABEL}
-        title={SEARCH_LABEL}
+        aria-label={tr(SEARCH_LABEL)}
+        title={tr(SEARCH_LABEL)}
         className="bee"
       >
         <Search size={21} />
@@ -37,8 +39,8 @@ export function QuickActions() {
       <Link
         href={profileHref()}
         prefetch={false}
-        aria-label="Profile"
-        title="Profile"
+        aria-label={tr("Profile")}
+        title={tr("Profile")}
         className="bee"
       >
         <User size={21} />

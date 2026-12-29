@@ -8,6 +8,7 @@ import {
   type BannerMemory,
 } from "@/lib/banner-dismissal";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   /**
@@ -43,6 +44,7 @@ export function DismissibleBanner({
   className,
   children,
 }: Props) {
+  const tr = useTranslate();
   const isClosed = useSyncExternalStore(
     subscribeToBanners,
     () => isBannerClosed(id, remember),
@@ -60,7 +62,7 @@ export function DismissibleBanner({
       {children}
       <button
         type="button"
-        aria-label={closeLabel}
+        aria-label={tr(closeLabel)}
         onClick={() => closeBanner(id, remember)}
         className="absolute top-0 right-0 inline-flex min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] items-center justify-center rounded-full text-text-secondary transition-colors hover:text-text-primary"
       >

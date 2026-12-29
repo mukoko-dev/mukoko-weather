@@ -23,7 +23,7 @@ describe("ExploreSearch — instant quick matches", () => {
 
   it("shows quick results as plain location links, independent of the AI search results", () => {
     expect(source).toContain("quickResults");
-    expect(source).toContain('aria-label="Quick location matches"');
+    expect(source).toContain('aria-label={tr("Quick location matches")}');
   });
 
   it("shows a no-results message instead of nothing when a query returns no matches", () => {
@@ -75,7 +75,7 @@ describe("search flow", () => {
   });
 
   it("input has aria-label", () => {
-    expect(source).toContain('aria-label="Search locations"');
+    expect(source).toContain('aria-label={tr("Search locations")}');
   });
 
   it("disables input while loading", () => {
@@ -103,7 +103,7 @@ describe("results rendering", () => {
   });
 
   it("shows AI summary", () => {
-    expect(source).toContain("{summary}");
+    expect(source).toContain("{tr(summary)}");
   });
 
   it("uses MapPinIcon for location cards", () => {

@@ -5,6 +5,7 @@ import * as React from "react";
 import { Switch } from "@/components/ui/switch";
 import { Check, ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /* ═══════════════════════════════════════════════════════════════
    MZIZI SETTINGS LAYOUT: the parts of a settings screen.
@@ -69,6 +70,7 @@ function SettingsNav({
   /** On a phone: one row that scrolls sideways, or the full list. From the md breakpoint it is always a list. */
   phoneLayout?: "row" | "list";
 }) {
+  const tr = useTranslate();
   const ref = React.useRef<HTMLElement>(null);
   const shown = React.useRef<Element | null>(null);
 
@@ -91,7 +93,7 @@ function SettingsNav({
     <nav
       ref={ref}
       data-slot="settings-nav"
-      aria-label={label}
+      aria-label={tr(label)}
       data-phone-layout={phoneLayout}
       className={cn(
         // The padding keeps the focus ring inside the box that scrolls.
@@ -111,6 +113,7 @@ function SettingsNavGroup({
   children,
   ...props
 }: React.ComponentProps<"div"> & { label: string }) {
+  const tr = useTranslate();
   const id = React.useId();
   return (
     <div
@@ -128,7 +131,7 @@ function SettingsNavGroup({
         data-slot="settings-nav-group-label"
         className="px-3 py-1 text-sm font-medium text-muted-foreground group-data-[phone-layout=row]/settings-nav:max-md:sr-only"
       >
-        {label}
+        {tr(label)}
       </p>
       {children}
     </div>
@@ -185,6 +188,7 @@ function SettingsSection({
   /** The children are SettingsRow or SettingsSwitchRow: draw them edge to edge, with a line between. */
   rows?: boolean;
 }) {
+  const tr = useTranslate();
   const id = React.useId();
   // An app leaves out the rows it has no use for: with none left, there is no empty card.
   if (React.Children.toArray(children).length === 0) return null;
@@ -209,7 +213,7 @@ function SettingsSection({
             hideTitle && "sr-only",
           )}
         >
-          {title}
+          {tr(title)}
         </h2>
         {description && (
           <p className={cn("text-sm text-muted-foreground", quiet && "px-1")}>
@@ -452,11 +456,12 @@ function SettingsChoice({
   onValueChange?: (value: string) => void;
   disabled?: boolean;
 }) {
+  const tr = useTranslate();
   const name = React.useId();
   return (
     <div
       role="radiogroup"
-      aria-label={label}
+      aria-label={tr(label)}
       data-slot="settings-choice"
       className={cn("divide-y divide-border", className)}
       {...props}

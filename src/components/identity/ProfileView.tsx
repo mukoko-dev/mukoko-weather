@@ -38,6 +38,7 @@ import {
 import { IdentityPage, type IdentityPerson } from "./IdentityPage";
 import { PlacesTab } from "./PlacesTab";
 import { useTabAddress } from "./use-tab-address";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** What a membership lets a person do, in one line. */
 export function allowsLine(
@@ -63,6 +64,7 @@ export function ProfileView({
   person: IdentityPerson | null;
   organizations: ProfileOrganization[];
 }) {
+  const tr = useTranslate();
   const { tab, section, openTab, openSection, closeSection } =
     useTabAddress(PROFILE_TABS);
   const apps = tab === "you" && section === "apps";
@@ -83,21 +85,22 @@ export function ProfileView({
         apps
           ? {
               id: "apps",
-              title: "Bundu apps",
-              description: "One account works in all of them.",
+              title: tr("Bundu apps"),
+              description: tr("One account works in all of them."),
               onBack: closeSection,
             }
           : address
             ? {
                 id: address,
-                ...ADDRESS_SECTIONS[address],
+                title: tr(ADDRESS_SECTIONS[address].title),
+                description: tr(ADDRESS_SECTIONS[address].description),
                 onBack: closeSection,
               }
             : undefined
       }
     >
       {apps ? (
-        <SettingsSection title="Bundu apps" hideTitle rows>
+        <SettingsSection title={tr("Bundu apps")} hideTitle rows>
           <AppList apps={bunduAppsFor()} currentApp="weather" />
         </SettingsSection>
       ) : address ? (
@@ -134,20 +137,21 @@ function YouTab({
   organizations: ProfileOrganization[];
   onOpenApps: () => void;
 }) {
+  const tr = useTranslate();
   const openNotifications = useAppStore((s) => s.openNotifications);
   const alerts = useAlertBadge();
   return (
     <>
-      <SettingsSection title="Your account" quiet rows>
+      <SettingsSection title={tr("Your account")} quiet rows>
         <AddressRows addresses={addresses} onOpen={onOpenAddress} />
         <SettingsLinkRow
           icon={<Bell />}
-          label="Notifications"
-          value={
+          label={tr("Notifications")}
+          value={tr(
             alerts > 0
               ? `${alerts} ${alerts === 1 ? "alert" : "alerts"} for your places`
-              : "Alerts for your places"
-          }
+              : "Alerts for your places",
+          )}
           highlight={alerts > 0}
           aria-haspopup="dialog"
           data-notifications-trigger
@@ -155,15 +159,15 @@ function YouTab({
         />
         <SettingsLinkRow
           icon={<LayoutGrid />}
-          label="Bundu apps"
-          value="News, Weather and Events"
+          label={tr("Bundu apps")}
+          value={tr("News, Weather and Events")}
           data-section="apps"
           onClick={onOpenApps}
         />
       </SettingsSection>
       {/* An empty list can also mean that it was not read, so nothing is said. */}
       {organizations.length > 0 && (
-        <SettingsSection title="Your organizations" quiet rows>
+        <SettingsSection title={tr("Your organizations")} quiet rows>
           <OrganizationList
             organizations={organizations.map((o) => ({
               id: o.entityId,

@@ -107,7 +107,7 @@ describe("LazySection — default fallback is the shared SectionSkeleton", () =>
 
   it("SectionSkeleton carries role=status and an aria-label for loading state", () => {
     expect(skeletonSource).toContain('role="status"');
-    expect(skeletonSource).toContain('aria-label="Loading section"');
+    expect(skeletonSource).toContain('aria-label={tr("Loading section")}');
   });
 
   it("SectionSkeleton uses the chameleon skeleton surface (pulses via globals.css)", () => {

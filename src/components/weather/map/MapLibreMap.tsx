@@ -52,6 +52,7 @@ import {
   type FieldRaster,
   type Rgb,
 } from "@/lib/field-raster";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** The base style as this map uses it: our credits, and the world overview. */
 function baseStyle(
@@ -554,6 +555,7 @@ export function MapLibreMap({
   fieldOverlay = null,
   className = "h-full w-full",
 }: MapLibreMapProps) {
+  const tr = useTranslate();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreGLMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -977,11 +979,12 @@ export function MapLibreMap({
           className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-[var(--gap-floor)] bg-surface-base p-6 text-center"
         >
           <p className="text-sm font-semibold text-text-primary">
-            Base map unavailable
+            {tr("Base map unavailable")}
           </p>
           <p className="max-w-xs text-sm text-text-tertiary">
-            The base map could not be loaded. This is usually a temporary issue
-            — please try again later.
+            {tr(
+              "The base map could not be loaded. This is usually a temporary issue — please try again later.",
+            )}
           </p>
         </div>
       )}
@@ -990,7 +993,7 @@ export function MapLibreMap({
           role="status"
           className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-[var(--radius-button)] border border-severity-high/30 bg-surface-card/95 px-[var(--inset-floor)] py-1.5 text-sm font-medium text-severity-high shadow-lg backdrop-blur-sm"
         >
-          Weather layer unavailable — please try again later
+          {tr("Weather layer unavailable — please try again later")}
         </div>
       )}
     </div>

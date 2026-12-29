@@ -34,7 +34,7 @@ describe("WeatherLayerPanel — labelled chips", () => {
   it("renders chip labels from MAP_CHIPS (or the chips it is given); icons are decorative, never icon-only", () => {
     expect(panelSource).toContain("chips = MAP_CHIPS");
     expect(panelSource).toContain("chips.map");
-    expect(panelSource).toContain("{chip.label}");
+    expect(panelSource).toContain("{tr(chip.label)}");
     expect(panelSource).toContain(
       '<LayerIcon id={chip.id} className="h-4 w-4" />',
     );
@@ -146,8 +146,8 @@ describe("WeatherLayerPanel — model picker", () => {
     expect(panelSource).toContain(
       "if (!models || models.length === 0 || !onModelChange) return chipRow;",
     );
-    expect(panelSource).toContain('aria-label="Forecast model"');
-    expect(panelSource).toContain("{model.label}");
+    expect(panelSource).toContain('aria-label={tr("Forecast model")}');
+    expect(panelSource).toContain("{tr(model.label)}");
   });
 
   it("reuses the chip control class for model chips (text only, no restyle)", () => {

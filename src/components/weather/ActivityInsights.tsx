@@ -16,6 +16,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { ActivityCard } from "./ActivityCard";
 import { ActivityInvite } from "./ActivityInvite";
 import type { SuitabilityRuleDoc } from "@/lib/db";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // Re-export for backward compatibility (tests import from this path)
 export { evaluateSuitability } from "@/lib/suitability";
@@ -113,6 +114,7 @@ export function ActivityInsights({
   /** Full weather payload — powers each card's 24h feasibility trend + tips. */
   weather?: WeatherData;
 }) {
+  const tr = useTranslate();
   const selectedActivities = useAppStore((s) => s.selectedActivities);
   const router = useRouter();
 
@@ -174,7 +176,7 @@ export function ActivityInsights({
       <section aria-labelledby="activity-insights-heading">
         <SectionHeader
           headingId="activity-insights-heading"
-          title={heading}
+          title={tr(heading)}
           action={{ label: "Edit", onClick: edit }}
           className="mb-[var(--space-stack)]"
         />
@@ -196,11 +198,11 @@ export function ActivityInsights({
 
   // Fallback: show selected activities as badges when insights data isn't available
   return (
-    <section aria-label="Selected activities">
+    <section aria-label={tr("Selected activities")}>
       <div className="pangolin">
         <SectionHeader
           headingId="activity-fallback-heading"
-          title="Your Activities"
+          title={tr("Your Activities")}
           as="h3"
           action={{ label: "Edit", onClick: edit }}
           className="mb-[var(--space-stack)]"
@@ -213,14 +215,15 @@ export function ActivityInsights({
                 key={activity.id}
                 className={`inline-flex items-center gap-1.5 rounded-[var(--radius-badge)] px-3 py-1.5 text-base font-medium ${style.badge}`}
               >
-                {activity.label}
+                {tr(activity.label)}
               </span>
             );
           })}
         </div>
         <p className="mt-3 text-base text-text-tertiary">
-          Detailed activity insights appear when extended weather data is
-          available.
+          {tr(
+            "Detailed activity insights appear when extended weather data is available.",
+          )}
         </p>
       </div>
     </section>

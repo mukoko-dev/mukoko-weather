@@ -5,6 +5,7 @@ import type { WeatherLocation } from "@/lib/locations";
 import { attributionForLayer } from "@/lib/map-sources";
 import { MapCredits } from "./MapCredits";
 import { StaticMapImage, useStaticTileMap } from "./StaticTileMap";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Same framing as the old interactive preview. */
 const PREVIEW_ZOOM = 10;
@@ -21,6 +22,7 @@ interface MapPreviewProps {
  * map-sources.ts (`attributionForLayer(null)`: the base map's providers).
  */
 export function MapPreview({ location }: MapPreviewProps) {
+  const tr = useTranslate();
   const {
     picture: map,
     image,
@@ -37,20 +39,20 @@ export function MapPreview({ location }: MapPreviewProps) {
       <div className="baobab p-0 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 px-[var(--space-card)] pt-[var(--space-card)] pb-2">
           <h2 id="map-preview-heading" className="giraffe">
-            Weather Map
+            {tr("Weather Map")}
           </h2>
           <Link
             href={`/${location.slug}/map`}
             className="dikdik min-h-[var(--touch-target-min)]"
           >
-            Explore map &rarr;
+            {tr("Explore map →")}
           </Link>
         </div>
 
         <Link
           href={`/${location.slug}/map`}
           className="relative z-0 block w-full aspect-[8/5] max-h-96 bg-surface-base lg:aspect-[4/3] focus-visible:outline-2 focus-visible:outline-primary"
-          aria-label={`Open weather map for ${location.name}`}
+          aria-label={tr(`Open weather map for ${location.name}`)}
         >
           {!image && !failed && (
             <span className="chameleon absolute inset-0" aria-hidden="true" />
@@ -74,7 +76,7 @@ export function MapPreview({ location }: MapPreviewProps) {
             </svg>
           ) : (
             <span className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-text-tertiary">
-              Open the weather map
+              {tr("Open the weather map")}
             </span>
           )}
           {/* Gradient overlay — tap-to-expand affordance */}

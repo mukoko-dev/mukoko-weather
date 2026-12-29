@@ -23,6 +23,7 @@ import {
   type SettingsTabId,
 } from "@/lib/identity-links";
 import { isValidImageUrl } from "@/lib/user-display";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface IdentityPerson {
   name: string;
@@ -50,6 +51,7 @@ export function IdentityPage({
   columns?: boolean;
   children: ReactNode;
 }) {
+  const tr = useTranslate();
   const onClick = useInAppLinks();
   // The page was drawn with the old name; show what was just saved.
   const [savedName, setSavedName] = useState<string>();
@@ -64,6 +66,7 @@ export function IdentityPage({
     <div onClick={onClick} className="flex min-w-0 flex-col gap-2">
       <MziziProfileCard
         view={view}
+        title={tr("Settings")}
         name={person ? (savedName ?? person.name) : undefined}
         photo={
           person && isValidImageUrl(person.pictureUrl)
@@ -80,17 +83,22 @@ export function IdentityPage({
                     ? profileHref(activeTab as ProfileTabId)
                     : settingsHref(activeTab as SettingsTabId),
                 ),
+                text: tr(
+                  view === "profile"
+                    ? "Sign in to see your profile in every app"
+                    : "You are not signed in",
+                ),
               }
         }
         switchHref={view === "profile" ? settingsHref() : profileHref()}
         onNameSave={person ? saveName : undefined}
-        nameSavedText="Saved. Every Mukoko app shows this name."
+        nameSavedText={tr("Saved. Every Mukoko app shows this name.")}
       />
       <MziziProfileTabs
-        tabs={[...tabs]}
+        tabs={tabs.map((t) => ({ ...t, label: tr(t.label) }))}
         activeTab={activeTab}
         onTabChange={onTabChange}
-        label={view === "profile" ? "Profile" : "Settings"}
+        label={tr(view === "profile" ? "Profile" : "Settings")}
         section={section}
         columns={columns}
       >

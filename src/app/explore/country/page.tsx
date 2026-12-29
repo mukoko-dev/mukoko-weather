@@ -9,6 +9,7 @@ import { getFlagEmoji } from "@/lib/countries";
 import { logError } from "@/lib/observability";
 import type { CountryDoc } from "@/lib/db";
 import { SITE_URL } from "@/lib/site";
+import { getTranslate } from "@/lib/language-server";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ExploreCountryPage() {
+  const tr = await getTranslate();
   let countries: CountryDoc[] = [];
 
   try {
@@ -70,7 +72,7 @@ export default async function ExploreCountryPage() {
       )}
     >
       <PageHeader
-        title="Browse by Country"
+        title={tr("Browse by Country")}
         intro={
           countries.length > 0
             ? `${countries.length} countries worldwide`
@@ -88,7 +90,7 @@ export default async function ExploreCountryPage() {
             id={`region-${region.replace(/\s+/g, "-").toLowerCase()}`}
             className="eland mb-4 border-b border-border-subtle pb-2"
           >
-            {region}
+            {tr(region)}
           </h2>
           <div className="herd-grid">
             {byRegion[region].map((country) => (
@@ -100,7 +102,7 @@ export default async function ExploreCountryPage() {
                     <span className="text-2xl" aria-hidden="true">
                       {getFlagEmoji(country.code)}
                     </span>
-                    {country.name}
+                    {tr(country.name)}
                   </span>
                 }
               />

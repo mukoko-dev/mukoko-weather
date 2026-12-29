@@ -4,15 +4,19 @@ import {
   RouteErrorBoundary,
   type RouteErrorProps,
 } from "@/components/layout/RouteErrorBoundary";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export default function CountryDetailError(props: RouteErrorProps) {
+  const tr = useTranslate();
   return (
     <RouteErrorBoundary
       {...props}
-      title="Could not load country"
-      message="There was a problem loading this country’s data. This is usually a temporary issue."
+      title={tr("Could not load country")}
+      message={tr(
+        "There was a problem loading this country’s data. This is usually a temporary issue.",
+      )}
       source="explore-country-detail"
-      label="Country detail error"
+      label={tr("Country detail error")}
       retryTracking={false}
       homeHref="/explore/country"
       homeLabel="Browse all countries"
