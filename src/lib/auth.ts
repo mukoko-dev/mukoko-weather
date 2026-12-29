@@ -26,6 +26,7 @@ import {
   stampPlatformFields,
 } from "./db";
 import { logError, logWarn } from "./observability";
+import { followJoins, joinedTo, type PersonsReader } from "./own-person";
 
 export { getSignInUrl, signOut };
 
@@ -66,6 +67,8 @@ export interface PlatformPersonDoc {
   locale?: string;
   zoneinfo?: string;
   bundu?: Record<string, unknown>;
+  /** Set when this account was joined to another one, which stands for it. */
+  mergedIntoPersonId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -168,6 +171,9 @@ function profileGaps(
  *   2. If none, look up by `email` (legacy hand-seeded records).
  *   3. Otherwise insert a fresh person and stamp `_id` (UUID, also OIDC sub).
  *
+ * An account the person joined to another one stays joined: signing in with its
+ * address opens the other one and changes nothing on either record.
+ *
  * Side effects on every call:
  *   - Upsert a `credentials` doc with `provider: "workos",
  *     credentialType: "oauth_token"` (dedup on `(personId, provider, type)`).
@@ -225,6 +231,14 @@ export async function upsertPlatformPerson(
         "Multiple persons docs share the same workosUserId — investigate manually",
       meta: { workosUserId: workosUser.id, count: dupCount },
     });
+  }
+
+  // A joined account is never switched back on, and the one it was joined to
+  // keeps its own address. The join already moved its credentials.
+  if (existing && joinedTo(existing)) {
+    const person = await openJoinedPerson(existing, workosUser.id);
+    await logSignIn(person._id, "signin");
+    return { person, created: false };
   }
 
   // ── Step 2: build the OIDC-compliant fields we're about to write ───────
@@ -288,19 +302,49 @@ export async function upsertPlatformPerson(
   );
 
   // ── Step 4: activityLog (fire-and-forget) ──────────────────────────────
-  await writeActivityLogEntry(person._id, created ? "signup" : "signin").catch(
-    (err) =>
-      logError({
-        source: "mongodb",
-        severity: "low",
-        message: "Failed to append activityLog entry",
-        error: err,
-        meta: { personId: person._id },
-      }),
-  );
+  await logSignIn(person._id, created ? "signup" : "signin");
 
   return { person, created };
 }
+
+/** The person a joined account stands for, or that account when none is found. */
+async function openJoinedPerson(
+  joined: PlatformPersonDoc,
+  workosUserId: string,
+): Promise<PlatformPersonDoc> {
+  const persons = personsCollection();
+  if (joined.workosUserId !== workosUserId) {
+    // Found by its address: link it, so the next lookup by id finds it too.
+    await persons.updateOne({ _id: joined._id } as Record<string, unknown>, {
+      $set: { workosUserId, updatedAt: new Date() },
+    });
+  }
+  const standing = await followJoins(
+    persons as unknown as PersonsReader,
+    joined as unknown as Record<string, unknown>,
+  );
+  if (!standing) {
+    logWarn({
+      source: "mongodb",
+      message: "A joined account leads to no person record",
+      meta: { personId: joined._id },
+    });
+    return joined;
+  }
+  return standing as unknown as PlatformPersonDoc;
+}
+
+/** Best-effort: a sign-in never fails because its log entry did. */
+const logSignIn = (personId: string, eventType: "signup" | "signin") =>
+  writeActivityLogEntry(personId, eventType).catch((err) =>
+    logError({
+      source: "mongodb",
+      severity: "low",
+      message: "Failed to append activityLog entry",
+      error: err,
+      meta: { personId },
+    }),
+  );
 
 /**
  * Insert or refresh a `credentials` doc for the WorkOS OAuth token.

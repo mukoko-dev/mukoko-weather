@@ -30,6 +30,7 @@ import {
   entityMembershipsCollection,
 } from "./db";
 import { upsertPlatformPerson, type WorkOSUser } from "./auth";
+import { followJoins, type PersonsReader } from "./own-person";
 
 /** Live key prefix. All minted keys start with this. */
 export const KEY_PREFIX = "mk_live_";
@@ -195,14 +196,17 @@ export function toPublic(doc: PlatformApiKeyDoc): DeveloperApiKeyPublic {
 /**
  * Resolve the `identity.persons._id` for a signed-in WorkOS user.
  * The WorkOS session gives `user.id` (= `workosUserId`), but the platform
- * keys must be owned by the canonical person id. Look it up; if the person
+ * keys must be owned by the canonical person id: for an account joined to
+ * another one, that other one. Look it up; if the person
  * record doesn't exist yet, create it via `upsertPlatformPerson`.
  */
 export async function resolveOwnerPersonId(user: WorkOSUser): Promise<string> {
-  const existing = (await personsCollection().findOne({
-    workosUserId: user.id,
-  })) as { _id: string } | null;
-  if (existing?._id) return existing._id;
+  const persons = personsCollection() as unknown as PersonsReader;
+  const existing = await persons.findOne({ workosUserId: user.id });
+  if (existing?._id) {
+    const standing = (await followJoins(persons, existing)) ?? existing;
+    return standing._id as string;
+  }
 
   const { person } = await upsertPlatformPerson(user);
   return person._id;

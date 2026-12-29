@@ -53,8 +53,25 @@ describe("getMyProfile", () => {
     await getMyProfile(user);
     expect(personsFindOne.mock.calls[0][0]).toEqual({
       workosUserId: "user_01",
-      isActive: { $ne: false },
     });
+  });
+
+  it("is the profile of the account a joined one was joined to", async () => {
+    personsFindOne
+      .mockResolvedValueOnce({
+        _id: "p2",
+        isActive: false,
+        givenName: "Old",
+        mergedIntoPersonId: "p1",
+      })
+      .mockResolvedValueOnce({ _id: "p1", givenName: "Mai" });
+    const p = await getMyProfile(user);
+    expect([p.personId, p.givenName]).toEqual(["p1", "Mai"]);
+  });
+
+  it("is the session's own claims for a closed account", async () => {
+    personsFindOne.mockResolvedValue({ _id: "p1", isActive: false });
+    expect((await getMyProfile(user)).personId).toBeNull();
   });
 
   it("prefers identity.persons fields over the session claims", async () => {
@@ -186,6 +203,27 @@ describe("getMyOrganizations", () => {
 });
 
 describe("updateMyName", () => {
+  beforeEach(() => personsFindOne.mockResolvedValue({ _id: "p1" }));
+
+  it("changes the account a joined one was joined to", async () => {
+    personsFindOne
+      .mockReset()
+      .mockResolvedValueOnce({ _id: "p2", mergedIntoPersonId: "p1" })
+      .mockResolvedValueOnce({ _id: "p1" });
+    personsUpdateOne.mockResolvedValue({ matchedCount: 1 });
+    expect(await updateMyName("user_02", "Mai", "Moyo")).toBe(true);
+    expect(personsUpdateOne.mock.calls[0][0]).toEqual({
+      _id: "p1",
+      isActive: { $ne: false },
+    });
+  });
+
+  it("writes nothing for a person with no active record", async () => {
+    personsFindOne.mockResolvedValue({ _id: "p1", isActive: false });
+    expect(await updateMyName("user_01", "Mai", "Moyo")).toBe(false);
+    expect(personsUpdateOne).not.toHaveBeenCalled();
+  });
+
   it("updates only the caller's record, allowlisted fields, no upsert", async () => {
     personsUpdateOne.mockResolvedValue({ matchedCount: 1 });
     expect(await updateMyName("user_01", "Bryan", "Fawcett")).toBe(true);

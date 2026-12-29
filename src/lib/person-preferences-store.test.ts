@@ -230,7 +230,13 @@ describe("read", () => {
     const spy = vi.spyOn(col, "findOne");
     await storeOver(col).read(ME);
     expect(spy.mock.calls[0][1]).toEqual({
-      projection: { activities: 1, savedPlaces: 1, updatedAt: 1 },
+      projection: {
+        activities: 1,
+        savedPlaces: 1,
+        updatedAt: 1,
+        isActive: 1,
+        mergedIntoPersonId: 1,
+      },
     });
   });
 });
