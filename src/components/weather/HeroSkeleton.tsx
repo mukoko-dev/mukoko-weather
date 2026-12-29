@@ -1,21 +1,15 @@
 "use client";
 
-import { useRef } from "react";
 import { Shimmer } from "@/components/ui/shimmer";
 import { useRegisterSkyHero } from "@/lib/sky-hero";
-import { HERO_STRIP_HOURS } from "@/lib/hero-card";
 import {
-  HERO_CAPTION,
   HERO_CARD_CLASS,
   HERO_CURVE_CLASS,
   HERO_CURVE_HEIGHT_CLASS,
-  HERO_FIGURE,
-  HERO_READINGS_CLASS,
-  HERO_READING_CLASS,
   HERO_ROW_CLASS,
-  HERO_STRIP_CELL_CLASS,
-  HERO_STRIP_CLASS,
+  HERO_SUMMARY_CLASS,
 } from "@/components/weather/hero-card-classes";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * A typical outlook, laid out invisibly to give the placeholder its real
@@ -40,30 +34,24 @@ const OUTLOOK_BARS_CLASS =
  * When the location hero changes shape (CurrentConditions, HeroDataCard),
  * change this file only; LocationSkeleton just renders `<HeroSkeleton />`.
  *
- * It is the hero's box, row for row. The open sky: the 49px top row on a
- * phone (a disc where the mukoko mark is; the Quick actions group is the
- * layout's, already on screen and live while the place loads, so there is
- * nothing to stand in for), then the stack (`pt-4 pb-[26px]`): the identity grid (eyebrow
+ * It is the hero's box, row for row. The open sky: the stack (`pt-4 pb-[26px]`): the identity grid (eyebrow
  * line, name and country at the left, the 56px glyph in its own column), the
- * numeral (Display), the condition (H5), the H/L/Feels line (Body Large) and
- * the outlook (Body, two lines). Then the data card under it: the five-hour
- * strip, the curve's box, the three readings and the activities row, from the
- * same class strings as the live card (hero-card-classes.ts), and the
- * breadcrumb's row under it. Every sky row
+ * numeral (Display), the condition (H5), the H/L line (Body Large) and the
+ * outlook (Body, two lines). Then the data card under it: the curve's box and
+ * the activities row, from the same class strings as the live card
+ * (hero-card-classes.ts), and the breadcrumb's row under it. Every sky row
  * carries the REAL `--text-*` size and leading around an `em`-sized bar, so
  * each row is exactly as tall as the text it stands in for and the hero does
  * not change size when the content arrives. The sky has no card or plate:
  * calm bars straight on the page sky (the same `.kestrel` gradient the page
  * paints); only the data card is a surface, as it is when loaded. It carries
- * `data-sky-hero`, so the phone header is hidden exactly as the real hero
- * hides it and loading does not jump to loaded. It also registers itself as
- * the sky hero (without a place), so the Quick actions group is already clear
- * over it and does not change look when the real hero replaces it. Quiet bars
+ * `data-sky-hero`, so the header is already clear over it and does not change
+ * look when the real hero replaces it. Quiet bars
  * only: no wordmark, no sentence, no spinner.
  */
 export function HeroSkeleton() {
-  const contentRef = useRef<HTMLParagraphElement>(null);
-  useRegisterSkyHero(contentRef, null);
+  const tr = useTranslate();
+  useRegisterSkyHero(null);
   return (
     <div
       aria-hidden="true"
@@ -75,21 +63,12 @@ export function HeroSkeleton() {
         data-skeleton="hero"
         className="relative text-[var(--sky-fg)]"
       >
-        {/* The top row, phones only (as the live one): a quiet disc where the
-            mukoko mark is, in the same 49px row. Nothing for the alerts: none
-            is known yet, and none is drawn without one. */}
-        <div className="flex min-h-[var(--touch-target-min)] items-center justify-between gap-3 pt-1 sm:hidden">
-          <Shimmer className="size-8 rounded-full" />
-        </div>
         <div className="pt-4 pb-[26px]">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 min-[360px]:gap-x-3">
-            <p
-              ref={contentRef}
-              className="col-start-1 row-start-1 min-h-[calc(var(--text-caption)*var(--text-caption-leading))] text-[length:var(--text-caption)] leading-[var(--text-caption-leading)]"
-            >
+            <p className="col-start-1 row-start-1 min-h-[calc(var(--text-caption)*var(--text-caption-leading))] text-[length:var(--text-caption)] leading-[var(--text-caption-leading)]">
               <Shimmer className="h-[0.7em] w-24" />
             </p>
-            <p className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold max-[359px]:text-[length:var(--text-h3)] max-[359px]:leading-[var(--text-h3-leading)]">
+            <p className="col-start-1 row-start-2 font-heading text-[length:var(--text-h2)] leading-[var(--text-h2-leading)] font-semibold max-sm:text-[length:var(--text-h3)] max-sm:leading-[var(--text-h3-leading)]">
               <Shimmer className="h-[0.7em] w-44" />
             </p>
             <p className="col-start-1 row-start-3 text-[length:var(--text-body-sm)] leading-[var(--text-body-sm-leading)]">
@@ -99,54 +78,32 @@ export function HeroSkeleton() {
               <Shimmer className="block size-full rounded-full" />
             </span>
           </div>
-          <p className="mt-3 font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal">
+          <p className="mt-3 font-sans text-[length:var(--text-display)] leading-[var(--text-display-leading)] font-normal max-sm:text-[length:var(--text-display-sm)] max-sm:leading-[var(--text-display-sm-leading)]">
             <Shimmer className="h-[0.7em] w-[1.6em]" />
           </p>
-          <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
-            <Shimmer className="h-[0.7em] w-28" />
-          </p>
-          <p className="mt-1 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold">
-            <Shimmer className="h-[0.7em] w-48" />
-          </p>
+          <div className={HERO_SUMMARY_CLASS}>
+            <p className="mt-1 text-[length:var(--text-h5)] leading-[var(--text-h5-leading)] font-semibold">
+              <Shimmer className="h-[0.7em] w-28" />
+            </p>
+            <p className="mt-1 text-[length:var(--text-body-lg)] leading-[var(--text-body-lg-leading)] font-semibold">
+              <Shimmer className="h-[0.7em] w-28 sm:w-48" />
+            </p>
+          </div>
           {/* The outlook: a typical sentence laid out invisibly, so it wraps at
               the real width as the sentence does; one quiet bar per wrapped
               line is drawn over it by a repeating mask of one line height. */}
           <p className="relative mt-3 max-w-[40ch] text-pretty text-[length:var(--text-body)] leading-[var(--text-body-leading)]">
-            <span className="invisible">{TYPICAL_OUTLOOK}</span>
+            <span className="invisible">{tr(TYPICAL_OUTLOOK)}</span>
             <Shimmer className={OUTLOOK_BARS_CLASS} />
           </p>
         </div>
       </section>
       {/* The data card: the live card's surface and rows, with bars. */}
       <div data-skeleton="hero-card" className={HERO_CARD_CLASS}>
-        <ol className={HERO_STRIP_CLASS}>
-          {Array.from({ length: HERO_STRIP_HOURS }, (_, i) => (
-            <li key={i} className={HERO_STRIP_CELL_CLASS}>
-              <span className={`block ${HERO_CAPTION}`}>
-                <Shimmer className="mx-auto h-[0.7em] w-9" />
-              </span>
-              <span className={`block ${HERO_FIGURE}`}>
-                <Shimmer className="mx-auto h-[0.7em] w-8" />
-              </span>
-            </li>
-          ))}
-        </ol>
         <div
           className={`${HERO_CURVE_CLASS} ${HERO_CURVE_HEIGHT_CLASS} relative`}
         >
           <Shimmer className="absolute inset-x-0 top-[30%] bottom-[28%] rounded-[var(--radius-input)]" />
-        </div>
-        <div className={HERO_READINGS_CLASS}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className={HERO_READING_CLASS}>
-              <p className={HERO_CAPTION}>
-                <Shimmer className="h-[0.7em] w-10" />
-              </p>
-              <p className={HERO_FIGURE}>
-                <Shimmer className="h-[0.7em] w-12" />
-              </p>
-            </div>
-          ))}
         </div>
         <div className={HERO_ROW_CLASS}>
           <Shimmer className="h-[0.7em] w-40" />

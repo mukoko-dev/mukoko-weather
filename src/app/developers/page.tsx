@@ -231,9 +231,10 @@ curl "https://weather-api.mukoko.com/v1/search?q=nairobi"`}
           <h2 className="eagle">Air quality</h2>
           <p className="mt-2 text-base text-text-secondary">
             <code className="termite">GET /v1/air-quality?lat=&amp;lon=</code> —
-            the EPA-standard Air Quality Index (0–500) plus a seven-pollutant
-            breakdown (PM2.5, PM10, O₃, NO₂, SO₂, CO, NH₃), and whether the air
-            is <code className="termite">better</code>,{" "}
+            the US EPA Air Quality Index (0–500) for this hour, with particles
+            averaged over the last 24 hours as the EPA does, plus current
+            amounts of seven pollutants (PM2.5, PM10, O₃, NO₂, SO₂, CO, NH₃),
+            and whether the air is <code className="termite">better</code>,{" "}
             <code className="termite">worse</code> or{" "}
             <code className="termite">similar</code> than at this hour yesterday
             (<code className="termite">trend</code>).

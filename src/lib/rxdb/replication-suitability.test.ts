@@ -5,7 +5,10 @@ vi.mock("./collections", () => ({
   preferencesCollection: vi.fn(),
   suitabilityRulesCollection: vi.fn(async () => ({ upsert })),
 }));
-vi.mock("./bridge", () => ({ getDeviceId: () => "id" }));
+vi.mock("./bridge", () => ({
+  getDeviceId: () => "id",
+  deviceIdWasMintedThisSession: () => false,
+}));
 
 import { refreshSuitabilityRules } from "./replication";
 import { DEFAULT_WEATHER_API_URL } from "../weather-api";

@@ -1,6 +1,8 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Tr } from "@/components/i18n/LanguageProvider";
+import { TrailNav } from "./TrailNav";
 
 export interface BreadcrumbItem {
   label: string;
@@ -77,8 +79,7 @@ export function Breadcrumb({
 }: BreadcrumbProps) {
   if (variant === "overlay") {
     return (
-      <nav
-        aria-label="Breadcrumb"
+      <TrailNav
         className={cn(
           "pointer-events-auto flex min-w-0 max-w-full items-center rounded-full bg-surface-card px-3 shadow-md ring-1 ring-border",
           className,
@@ -104,7 +105,9 @@ export function Breadcrumb({
                       href={item.href}
                       className="flex min-h-[var(--touch-target-min)] min-w-0 items-center truncate transition-colors hover:text-text-secondary focus-visible:rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-primary"
                     >
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate">
+                        <Tr>{item.label}</Tr>
+                      </span>
                     </Link>
                   ) : (
                     <span
@@ -115,7 +118,7 @@ export function Breadcrumb({
                           : "text-text-secondary",
                       )}
                     >
-                      {item.label}
+                      <Tr>{item.label}</Tr>
                     </span>
                   )}
                 </li>
@@ -123,13 +126,12 @@ export function Breadcrumb({
             );
           })}
         </ol>
-      </nav>
+      </TrailNav>
     );
   }
 
   return (
-    <nav
-      aria-label="Breadcrumb"
+    <TrailNav
       className={cn("mx-auto max-w-5xl px-4 pt-4 sm:px-6 md:px-8", className)}
     >
       <ol className="flex flex-wrap items-center gap-1 text-base text-text-tertiary">
@@ -144,20 +146,22 @@ export function Breadcrumb({
                     href={item.href}
                     className="dik-dik hover:text-text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:rounded-[var(--radius-sm)]"
                   >
-                    {item.label}
+                    <Tr>{item.label}</Tr>
                   </Link>
                 ) : isCurrent ? (
                   <span className="font-medium text-text-primary">
-                    {item.label}
+                    <Tr>{item.label}</Tr>
                   </span>
                 ) : (
-                  <span className="text-text-secondary">{item.label}</span>
+                  <span className="text-text-secondary">
+                    <Tr>{item.label}</Tr>
+                  </span>
                 )}
               </li>
             </Fragment>
           );
         })}
       </ol>
-    </nav>
+    </TrailNav>
   );
 }

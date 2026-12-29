@@ -1,6 +1,6 @@
-//! `GET /air-quality?lat=&lon=`: the EPA AQI from Open-Meteo's Air Quality
-//! API (ported from `api/py/_air_quality.py`), with today's US AQI against
-//! yesterday's at the same hour (`todayUsAqi`, `yesterdayAqi`, `trend`).
+//! `GET /air-quality?lat=&lon=`: the US EPA AQI Open-Meteo publishes for this
+//! hour, the same index the grid carries, with today's against yesterday's at
+//! the same hour (`todayUsAqi`, `yesterdayAqi`, `trend`).
 //!
 //! KV cache for an hour, keyed to about 11 m. Open-Meteo calls go through the
 //! same circuit breaker as the forecast: when it is open the answer is `503`;

@@ -66,7 +66,10 @@ describe("security headers (B05)", () => {
     const csp = buildCsp();
     for (const host of [
       "https://www.googletagmanager.com",
-      "https://api.maptiler.com",
+      // The Cloudflare Web Analytics beacon the edge injects (script only: it
+      // reports to the page's own /cdn-cgi/rum).
+      "https://static.cloudflareinsights.com",
+      "https://maps.nyuchi.com",
       "https://api.open-meteo.com",
       "https://weather-api.mukoko.com",
       "https://weather-tiles.mukoko.com",
@@ -286,7 +289,6 @@ describe("CORS (B06)", () => {
     for (const closed of [
       "/api/ai",
       "/api/keys",
-      "/api/db-init",
       "/api/app-keys",
       "/api/devices",
       "/api/py/stations/ingest",

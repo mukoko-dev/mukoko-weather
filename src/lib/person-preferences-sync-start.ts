@@ -13,7 +13,10 @@
  * online after failing. Never throws into the app.
  */
 
-import { setPersonSyncOverflow } from "./person-preferences-state";
+import {
+  setPersonSyncOverflow,
+  setPersonSyncPass,
+} from "./person-preferences-state";
 import { isKnownActivityId, isWireTimestamp } from "./rxdb/couch-docs";
 import {
   createPersonSyncController,
@@ -130,11 +133,13 @@ export function startPersonPreferencesSync(ownerId: string): () => void {
     const onOnline = () => controller.online();
     window.addEventListener("online", onOnline);
     controller.start(START_DELAY_MS);
+    setPersonSyncPass(async () => (await controller.now()).kind === "synced");
 
     teardown = () => {
       unsubscribe();
       window.removeEventListener("online", onOnline);
       controller.stop();
+      setPersonSyncPass(null);
     };
   };
 

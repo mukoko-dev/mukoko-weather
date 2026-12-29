@@ -1,13 +1,17 @@
 /**
- * Footer — source-level checks (Vitest runs in Node without a DOM renderer).
- * Covers the mobile touch-target audit: social icons and attribution links
- * are small inline controls and must carry the .dik-dik class.
+ * Footer: source-level checks (Vitest runs in Node without a DOM renderer).
+ * Covers the credits its forecasts owe, and the mobile touch targets: the
+ * credit links are small inline controls and carry the .dik-dik class.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 
 const source = readFileSync(resolve(__dirname, "Footer.tsx"), "utf-8");
+const shared = readFileSync(
+  resolve(__dirname, "../ui/mzizi-footer.tsx"),
+  "utf-8",
+);
 
 function linkBlock(marker: string): string {
   const idx = source.indexOf(marker);
@@ -16,9 +20,12 @@ function linkBlock(marker: string): string {
 }
 
 describe("Footer touch targets", () => {
-  it("Twitter and GitHub icon links carry .dik-dik", () => {
-    expect(linkBlock('aria-label="Twitter"')).toContain("dik-dik");
-    expect(linkBlock('aria-label="GitHub"')).toContain("dik-dik");
+  it("credit links carry .dik-dik", () => {
+    expect(source).toMatch(/const CREDIT_LINK =\s*"dik-dik /);
+  });
+
+  it("the footer's own links are 45px tall to a finger", () => {
+    expect(shared).toMatch(/FOOTER_LINK = cn\(\s*"[^"]*min-h-\[45px\]/);
   });
 
   it("credits every forecast model provider (issue #246, CC BY 4.0)", () => {
@@ -44,15 +51,26 @@ describe("Footer touch targets", () => {
     expect(credit.slice(0, 900)).toContain(
       'href="https://creativecommons.org/licenses/by/4.0/"',
     );
-    expect(linkBlock('href="https://www.met.no/en"')).toContain("dik-dik");
+    expect(linkBlock('href="https://www.met.no/en"')).toContain("CREDIT_LINK");
   });
 
-  it("Tomorrow.io and Open-Meteo attribution links carry .dik-dik", () => {
-    expect(linkBlock('href="https://www.tomorrow.io"')).toContain("dik-dik");
-    expect(linkBlock('href="https://open-meteo.com"')).toContain("dik-dik");
+  it("Tomorrow.io and Open-Meteo are linked as credits", () => {
+    expect(linkBlock('href="https://www.tomorrow.io"')).toContain(
+      "CREDIT_LINK",
+    );
+    expect(linkBlock('href="https://open-meteo.com"')).toContain("CREDIT_LINK");
   });
 
   it("keeps the footer contentinfo landmark", () => {
-    expect(source).toContain('role="contentinfo"');
+    // A <footer> outside any section is one by itself.
+    expect(source).toContain("<MziziFooter");
+    expect(shared).toContain("<footer");
+  });
+
+  it("marks Weather in the row of apps and names the company once, in Mzizi", () => {
+    expect(source).toContain('currentApp="weather"');
+    expect(source).not.toMatch(
+      /Nyuchi Africa|twitter\.com|nyuchi\/mukoko-weather/,
+    );
   });
 });

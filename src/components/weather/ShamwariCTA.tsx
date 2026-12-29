@@ -5,6 +5,7 @@ import { SparklesIcon, MapPinIcon } from "@/lib/weather-icons";
 import { useAppStore, type ShamwariContext } from "@/lib/store";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export type ShamwariCTAVariant = "tanzanite" | "primary" | "subtle" | "text";
 
@@ -47,6 +48,7 @@ export function ShamwariCTA({
   icon = "sparkles",
   className,
 }: ShamwariCTAProps) {
+  const tr = useTranslate();
   const setShamwariContext = useAppStore((s) => s.setShamwariContext);
 
   if (!isFeatureEnabled("shamwari_chat")) return null;
@@ -60,7 +62,7 @@ export function ShamwariCTA({
       className={cn(VARIANT_CLASSES[variant], className)}
     >
       <Icon size={VARIANT_ICON_SIZE[variant]} />
-      {label}
+      {tr(label)}
     </Link>
   );
 }

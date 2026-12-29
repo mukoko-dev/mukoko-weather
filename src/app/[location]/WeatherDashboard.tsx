@@ -37,11 +37,11 @@ import { CurrentConditions } from "@/components/weather/CurrentConditions";
 import { AtmosphericSummary } from "@/components/weather/AtmosphericSummary";
 import { HourlyScrollCards } from "@/components/weather/HourlyScrollCards";
 import { SeasonBadge } from "@/components/weather/SeasonBadge";
+import { WeekAheadCard } from "@/components/weather/WeekAheadCard";
 import { LazySection } from "@/components/weather/LazySection";
 import { PlaceKnowledgeRows } from "@/components/weather/PlaceKnowledgeRows";
 import { ChartErrorBoundary } from "@/components/weather/ChartErrorBoundary";
 import { CommunityLane } from "@/components/weather/CommunityLane";
-import { ActivityInvite } from "@/components/weather/ActivityInvite";
 import { CommunityLaneSkeleton } from "@/components/weather/CommunityLaneSkeleton";
 import {
   SectionSkeleton,
@@ -88,7 +88,6 @@ import type { WeatherLocation } from "@/lib/locations";
 import type { AISummaryUser } from "@/components/weather/AISummary";
 import { type Activity, ACTIVITIES } from "@/lib/activities";
 import { InfoRow } from "@/components/ui/info-row";
-import { SectionHeader } from "@/components/ui/section-header";
 import { SupportBanner } from "@/components/weather/SupportBanner";
 import { WeatherBackdrop } from "@/components/weather/WeatherBackdrop";
 import { EnsoOutlook } from "@/components/weather/EnsoOutlook";
@@ -168,6 +167,7 @@ const ModelComparisonChart = lazy(() =>
 import { formatCoords } from "@/lib/utils";
 import { fetchActivities } from "@/lib/activities-client";
 import { seasonLabel } from "@/lib/season-names";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface WeatherDashboardProps {
   weather: WeatherData;
@@ -208,7 +208,8 @@ export function WeatherDashboard({
   isCurrentLocation = false,
   device = null,
 }: WeatherDashboardProps) {
-  // A user-picked forecast model (My Weather → Settings) becomes the
+  const tr = useTranslate();
+  // A user-picked forecast model (Settings → General) becomes the
   // baseline the whole dashboard renders (issue #246). Null = the server
   // seed, which is the Africa-weighted multi-model blend.
   //
@@ -494,7 +495,7 @@ export function WeatherDashboard({
   // where you are). One line, never wrapped: the places in the middle give way
   // first (truncated), Home and the current place stay.
   const breadcrumb = (
-    <nav aria-label="Breadcrumb" data-breadcrumb>
+    <nav aria-label={tr("Breadcrumb")} data-breadcrumb>
       <ol className="flex flex-nowrap items-center gap-x-1.5 overflow-x-clip whitespace-nowrap">
         <li className="shrink-0">
           <Link
@@ -502,36 +503,39 @@ export function WeatherDashboard({
             prefetch={false}
             className="dik-dik hover:underline transition-colors"
           >
-            Home
+            {tr("Home")}
           </Link>
         </li>
         <li aria-hidden="true" className="shrink-0">
           /
         </li>
-        {/* Country — always shown */}
-        {countryName && (
+        {/* Country — skip only if identical to location name (Singapore) */}
+        {countryName && countryName !== location.name && (
           <>
             <li className="min-w-0 shrink-[3] truncate">
-              <span>{countryName}</span>
+              <span>{tr(countryName)}</span>
             </li>
             <li aria-hidden="true" className="shrink-0">
               /
             </li>
           </>
         )}
-        {/* Province — skip only if identical to location name */}
-        {location.province && location.province !== location.name && (
-          <>
-            <li className="min-w-0 shrink-[3] truncate">
-              <span>{location.province}</span>
-            </li>
-            <li aria-hidden="true" className="shrink-0">
-              /
-            </li>
-          </>
-        )}
+        {/* Province — skip if identical to location name, or if the place is
+            its own country: "Central Region / Singapore" reads upside down */}
+        {location.province &&
+          location.province !== location.name &&
+          countryName !== location.name && (
+            <>
+              <li className="min-w-0 shrink-[3] truncate">
+                <span>{tr(location.province)}</span>
+              </li>
+              <li aria-hidden="true" className="shrink-0">
+                /
+              </li>
+            </>
+          )}
         <li aria-current="page" className="min-w-0 truncate">
-          <span>{location.name}</span>
+          <span>{tr(location.name)}</span>
         </li>
       </ol>
     </nav>
@@ -545,7 +549,7 @@ export function WeatherDashboard({
   //    trademark, legal link and the notice that its data was modified); nothing
   //    for the blend or an Open-Meteo model.
   // (The licence notice for observations the server used in `current`, NEA in
-  // Singapore, is an information banner with the alerts, below.)
+  // Singapore, is an information banner of its own, below.)
   const hasSources = Boolean(device || (modelBaseline && modelIsExternal));
   const sources = hasSources ? (
     <>
@@ -565,13 +569,9 @@ export function WeatherDashboard({
   ) : null;
 
   // Banners a person can close, drawn under the hero's top row: the weather
-  // being unavailable, the frost warning, and the data source notice (NEA in
-  // Singapore, when the server used its observations).
-  // (Read inline, with no helper call or const: that made the React Compiler
-  // skip this component. The banner itself draws nothing for a source with no
-  // credit due.)
+  // being unavailable and the frost warning.
   const notices =
-    banner.show || frostAlert || weather.current_overlay?.source ? (
+    banner.show || frostAlert ? (
       <>
         {banner.show && (
           <WeatherUnavailableBanner
@@ -581,14 +581,18 @@ export function WeatherDashboard({
           />
         )}
         {frostAlert && <FrostAlertBanner alert={frostAlert} className="" />}
-        {weather.current_overlay?.source && (
-          <DataSourceBanner
-            source={weather.current_overlay.source}
-            className=""
-          />
-        )}
       </>
     ) : null;
+
+  // The data source notice (NEA in Singapore, when the server used its
+  // observations), a banner a person can close, under the data card: it says
+  // where the numbers come from, so the numbers come first.
+  // (Read inline, with no helper call or const: that made the React Compiler
+  // skip this component. The banner itself draws nothing for a source with no
+  // credit due.)
+  const dataNotice = weather.current_overlay?.source ? (
+    <DataSourceBanner source={weather.current_overlay.source} className="" />
+  ) : null;
 
   return (
     <>
@@ -616,18 +620,19 @@ export function WeatherDashboard({
         <main
           id="main-content"
           className="animate-fade-in mx-auto max-w-7xl overflow-x-clip px-4 pt-[var(--space-section)] pb-[var(--mobile-nav-clearance)] sm:px-6 sm:pb-6 md:px-8"
-          aria-label={`Weather dashboard for ${location.name}`}
+          aria-label={tr(`Weather dashboard for ${location.name}`)}
           {...swipe}
         >
           {/* H1 for SEO — visually integrated but semantically correct */}
           <h1 className="sr-only">
-            {location.name} Weather Forecast — Current Conditions and 7-Day
-            Outlook
+            {tr(
+              `${location.name} Weather Forecast — Current Conditions and 7-Day Outlook`,
+            )}
           </h1>
 
           {/* Screen reader announcement for loading→loaded transition (WCAG) */}
           <div aria-live="polite" className="sr-only">
-            Weather loaded for {location.name}
+            {tr(`Weather loaded for ${location.name}`)}
           </div>
 
           {/* Nothing is drawn above the hero: alerts, credits and the
@@ -678,17 +683,37 @@ export function WeatherDashboard({
                                       weather.utc_offset_seconds
                                     }
                                     variant={skyCard ? "sky" : "card"}
-                                    footer={<SeasonBadge season={season} />}
+                                    now={{
+                                      temperature:
+                                        weather.current.temperature_2m,
+                                      weatherCode: weather.current.weather_code,
+                                      isDay: weather.current.is_day,
+                                    }}
                                     heading={{
                                       headingId: "hourly-scroll-heading",
-                                      title: "Conditions",
+                                      title: "Next 24 hours",
                                       action: {
-                                        label: "Full forecast →",
+                                        label: "24-hour forecast →",
                                         href: `/${location.slug}/forecast`,
                                       },
                                     }}
                                   />
                                 </section>
+                              </ChartErrorBoundary>
+                            </DraggableSection>
+                          );
+                        case "weekAhead":
+                          return (
+                            <DraggableSection
+                              key="weekAhead"
+                              id="weekAhead"
+                              reordering={reordering}
+                            >
+                              <ChartErrorBoundary name="next 7 days">
+                                <WeekAheadCard
+                                  daily={weather.daily}
+                                  slug={location.slug}
+                                />
                               </ChartErrorBoundary>
                             </DraggableSection>
                           );
@@ -712,13 +737,17 @@ export function WeatherDashboard({
                                   isCurrentLocation={isCurrentLocation}
                                   notices={notices}
                                   sources={sources}
+                                  dataNotice={dataNotice}
                                   breadcrumb={breadcrumb}
                                 />
                               </ChartErrorBoundary>
                             </DraggableSection>
                           );
                         case "communityLane":
-                          return (
+                          // Nothing to show until activities are picked: the
+                          // hero card's "Add your activities" row is the
+                          // page's one invitation to pick them.
+                          return selectedActivities.length === 0 ? null : (
                             <DraggableSection
                               key="communityLane"
                               id="communityLane"
@@ -794,21 +823,6 @@ export function WeatherDashboard({
                               </LazySection>
                             </DraggableSection>
                           );
-                        case "activityInvite":
-                          // Once activities are picked their advice lives in
-                          // the Community lane's sheet, so the page carries no
-                          // long section; only the invitation remains.
-                          return selectedActivities.length === 0 ? (
-                            <DraggableSection
-                              key="activityInvite"
-                              id="activityInvite"
-                              reordering={reordering}
-                            >
-                              <ChartErrorBoundary name="activity invitation">
-                                <ActivityInvite />
-                              </ChartErrorBoundary>
-                            </DraggableSection>
-                          ) : null;
                         case "agriculture":
                           return (
                             <DraggableSection
@@ -1026,33 +1040,40 @@ export function WeatherDashboard({
                 <section aria-labelledby={`about-${location.slug}`}>
                   <div className="baobab">
                     <h2 id={`about-${location.slug}`} className="giraffe">
-                      About {location.name}
+                      {tr(`About ${location.name}`)}
                     </h2>
                     <dl className="mt-[var(--space-stack)] space-y-2 text-base">
-                      {countryName && (
-                        <InfoRow label="Country" value={countryName} />
+                      {countryName && countryName !== location.name && (
+                        <InfoRow label={tr("Country")} value={countryName} />
                       )}
-                      <InfoRow label="Province" value={location.province} />
                       <InfoRow
-                        label="Elevation"
+                        label={tr("Province")}
+                        value={location.province}
+                      />
+                      <InfoRow
+                        label={tr("Elevation")}
                         value={`${location.elevation}m`}
                       />
                       <InfoRow
-                        label="Coordinates"
+                        label={tr("Coordinates")}
                         value={
                           <span className="tabular-nums">
-                            {formatCoords(location.lat, location.lon)}
+                            {tr(formatCoords(location.lat, location.lon))}
                           </span>
                         }
                       />
                       {location.nominatimAddress?.displayName && (
                         <InfoRow
-                          label="Address"
+                          label={tr("Address")}
                           value={location.nominatimAddress.displayName}
                         />
                       )}
-                      <InfoRow label="Season" value={seasonLabel(season)} />
                     </dl>
+                    {/* The season and what it means for the place: here, with
+                        the place's facts, not under the hourly strip. */}
+                    <div className="mt-[var(--space-stack)] flex justify-center">
+                      <SeasonBadge season={season} />
+                    </div>
                     <ChartErrorBoundary name="place knowledge">
                       <PlaceKnowledgeRows
                         key={location.slug}
@@ -1077,7 +1098,7 @@ export function WeatherDashboard({
                 type="button"
                 onClick={() => setReordering(true)}
                 className="impala-sm"
-                aria-label="Customise section layout"
+                aria-label={tr("Customise section layout")}
               >
                 <svg
                   width="13"
@@ -1088,16 +1109,18 @@ export function WeatherDashboard({
                 >
                   <path d="M5 3a1 1 0 100 2 1 1 0 000-2zm6 0a1 1 0 100 2 1 1 0 000-2zM5 7a1 1 0 100 2 1 1 0 000-2zm6 0a1 1 0 100 2 1 1 0 000-2zM5 11a1 1 0 100 2 1 1 0 000-2zm6 0a1 1 0 100 2 1 1 0 000-2z" />
                 </svg>
-                Customise layout
+                {tr("Customise layout")}
               </button>
             </div>
           )}
 
           {/* Announces reorder mode to screen readers (always mounted so the change is spoken). */}
           <div role="status" aria-live="polite" className="sr-only">
-            {reordering
-              ? "Reorder mode on: drag sections, then press Done"
-              : ""}
+            {tr(
+              reordering
+                ? "Reorder mode on: drag sections, then press Done"
+                : "",
+            )}
           </div>
 
           {/* Floating Done — reachable from anywhere in the list without scrolling.
@@ -1109,7 +1132,7 @@ export function WeatherDashboard({
                 onClick={() => setReordering(false)}
                 className="kudu-sm pointer-events-auto shadow-lg"
               >
-                Done
+                {tr("Done")}
               </button>
             </div>
           )}

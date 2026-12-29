@@ -56,7 +56,7 @@ export function siteJsonLd(shamwariChat: boolean): Record<string, unknown>[] {
     "@id": `${SITE_URL}/#org`,
     name: "Nyuchi Africa (PVT) Ltd",
     legalName: "Nyuchi Africa (PVT) Ltd",
-    url: "https://nyuchi.com",
+    url: "https://www.nyuchi.com",
     department: {
       "@type": "Organization",
       name: "Mukoko Africa",

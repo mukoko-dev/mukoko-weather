@@ -5,12 +5,15 @@ import { WeatherIcon, nightIcon } from "@/lib/weather-icons";
 import { weatherCodeToInfo, type HourlyWeather } from "@/lib/weather";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { SectionHeader } from "@/components/ui/section-header";
+import { trackEvent } from "@/lib/analytics";
 import { useHydrated } from "@/lib/use-hydrated";
+import { withNowReading, type NowReading } from "@/lib/hourly-now";
 import {
   currentHourIndex,
   locationClockLabel,
   resolveOffsetSeconds,
 } from "@/lib/location-time";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Accessible name for the focusable horizontal scroll region. */
 export const HOURLY_SCROLL_LABEL = "Hourly forecast, scroll horizontally";
@@ -33,6 +36,12 @@ interface Props {
   variant?: "sky" | "card";
   /** Quiet line at the foot of the card (the season). */
   footer?: ReactNode;
+  /**
+   * The current reading (the hero's numeral and sky). The first cell is
+   * labelled "Now", so it shows this, not the forecast for the hour: the
+   * hero and this strip then never name two different "now" temperatures.
+   */
+  now?: NowReading;
 }
 
 /**
@@ -47,7 +56,9 @@ export function HourlyScrollCards({
   heading,
   variant = "card",
   footer,
+  now,
 }: Props) {
+  const tr = useTranslate();
   // The start of the strip is chosen from the current instant (`new Date()`)
   // read in the LOCATION's offset, which the server can't match at SSR time
   // (it renders minutes earlier, possibly a different hour) — computing it
@@ -71,8 +82,16 @@ export function HourlyScrollCards({
     if (!viewport) return;
     viewport.tabIndex = 0;
     viewport.setAttribute("role", "region");
-    viewport.setAttribute("aria-label", HOURLY_SCROLL_LABEL);
-  }, []);
+    viewport.setAttribute("aria-label", tr(HOURLY_SCROLL_LABEL));
+    // One event the first time the strip moves under a finger or a key: is the
+    // strip used, or only looked at?
+    const onScroll = () => trackEvent("hourly_scrolled", {});
+    viewport.addEventListener("scroll", onScroll, {
+      once: true,
+      passive: true,
+    });
+    return () => viewport.removeEventListener("scroll", onScroll);
+  }, [tr]);
 
   return (
     <div
@@ -87,32 +106,47 @@ export function HourlyScrollCards({
       {heading && (
         <SectionHeader
           headingId={heading.headingId}
-          title={heading.title}
-          action={heading.action}
+          title={tr(heading.title)}
+          action={
+            heading.action && {
+              ...heading.action,
+              onClick: () =>
+                trackEvent("forecast_opened", { source: "hourly" }),
+            }
+          }
         />
       )}
       <ScrollArea className="mt-3 w-full" type="hover" viewportRef={scrollRef}>
         <div
           className="flex gap-2.5 pb-2 [overscroll-behavior-x:contain]"
           role="list"
-          aria-label="Hourly weather forecast"
+          aria-label={tr("Hourly weather forecast")}
         >
           {hours.map((time, i) => {
             const idx = start + i;
-            const info = weatherCodeToInfo(hourly.weather_code[idx]);
-            const isDay = hourly.is_day[idx];
-            const temp = Math.round(hourly.temperature_2m[idx]);
-            const timeLabel =
-              hydrated && i === 0 ? "Now" : locationClockLabel(time, offset);
+            const isNow = hydrated && i === 0;
+            // The "Now" cell is the current reading (see `withNowReading`).
+            const cell = withNowReading(
+              {
+                temperature: hourly.temperature_2m[idx],
+                weatherCode: hourly.weather_code[idx],
+                isDay: hourly.is_day[idx],
+              },
+              isNow ? now : null,
+            );
+            const info = weatherCodeToInfo(cell.weatherCode);
+            const isDay = cell.isDay;
+            const temp = Math.round(cell.temperature);
+            const timeLabel = isNow ? "Now" : locationClockLabel(time, offset);
             return (
               <div
                 key={time}
                 role="listitem"
-                aria-label={`${timeLabel}: ${temp} degrees, ${info.label}`}
+                aria-label={tr(`${timeLabel}: ${temp} degrees, ${info.label}`)}
                 className="flex min-w-[60px] flex-col items-center gap-1.5 rounded-[var(--radius-input)] bg-surface-base px-2.5 py-2 transition-colors hover:bg-surface-elevated"
               >
                 <span className="text-base font-normal text-text-secondary">
-                  {timeLabel}
+                  {tr(timeLabel)}
                 </span>
                 <WeatherIcon
                   icon={isDay ? info.icon : nightIcon(info.icon)}

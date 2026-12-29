@@ -1,5 +1,6 @@
 import * as React from "react";
 import { illuminationFromPhase, moonTerminatorPath } from "./geometry";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface MoonDiscProps {
   /** Lunar phase 0–1: 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter. */
@@ -18,6 +19,7 @@ export function MoonDisc({
   illumination,
   southernHemisphere = false,
 }: MoonDiscProps) {
+  const tr = useTranslate();
   const p = ((phase % 1) + 1) % 1;
   const waxing = p < 0.5;
   const pct = Math.round(Math.max(0, Math.min(1, illumination)) * 100);
@@ -29,7 +31,7 @@ export function MoonDisc({
       viewBox="-44 -44 88 88"
       className="h-auto w-full max-w-[var(--size-insight-moon-max)]"
       role="img"
-      aria-label={label}
+      aria-label={tr(label)}
     >
       <circle r={R} className="fill-moon-shadow" />
       {lit && (

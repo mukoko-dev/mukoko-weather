@@ -76,6 +76,33 @@ describe("getMyProfile", () => {
     expect(p.picture).toBe("https://workos.example/pic.png");
   });
 
+  it.each([
+    ["changed in another app", "Mai Moyo", "Mai", "Moyo"],
+    ["with a longer family name", "Mai van der Berg", "Mai", "van der Berg"],
+    ["changed to a single name", "Mai", "Mai", null],
+    ["unchanged", "Bryan Fawcett", "Bryan", "Fawcett"],
+  ])("shows the whole name when it was %s", async (_what, name, given, fam) => {
+    personsFindOne.mockResolvedValue({
+      _id: "person-1",
+      name,
+      givenName: "Bryan",
+      familyName: "Fawcett",
+    });
+    const p = await getMyProfile(user);
+    expect([p.givenName, p.familyName]).toEqual([given, fam]);
+  });
+
+  it("keeps a two-word given name together", async () => {
+    personsFindOne.mockResolvedValue({
+      _id: "person-1",
+      name: "Mary Anne Moyo",
+      givenName: "Mary Anne",
+      familyName: "Moyo",
+    });
+    const p = await getMyProfile(user);
+    expect([p.givenName, p.familyName]).toEqual(["Mary Anne", "Moyo"]);
+  });
+
   it("is fail-soft: a DB error yields the session-claim profile", async () => {
     personsFindOne.mockRejectedValue(new Error("down"));
     const p = await getMyProfile(user);
@@ -123,8 +150,15 @@ describe("updateMyName", () => {
       isActive: { $ne: false },
     });
     expect(Object.keys(update.$set).sort()).toEqual(
-      ["familyName", "givenName", "name", "updatedAt"].sort(),
+      [
+        "familyName",
+        "givenName",
+        "name",
+        "profileUpdatedAt",
+        "updatedAt",
+      ].sort(),
     );
+    expect(update.$set.profileUpdatedAt).toEqual(update.$set.updatedAt);
     expect(update.$set.name).toBe("Bryan Fawcett");
     expect(options).toBeUndefined();
   });

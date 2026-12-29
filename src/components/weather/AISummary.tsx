@@ -10,6 +10,7 @@ import { SafeMarkdown } from "@/components/ui/safe-markdown";
 import { SkeletonLines } from "@/components/ui/skeleton";
 
 import { ShamwariSignInCTA } from "./ShamwariSignInCTA";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Minimal user shape needed to gate the AI summary. Mirrors the subset of
@@ -50,6 +51,7 @@ function waitForIdle(): Promise<void> {
 }
 
 export function AISummary({ weather, location, user, onSummaryLoaded }: Props) {
+  const tr = useTranslate();
   const [insight, setInsight] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -167,30 +169,32 @@ export function AISummary({ weather, location, user, onSummaryLoaded }: Props) {
   if (!isAuthed) {
     return (
       <ShamwariSignInCTA
-        title="Shamwari Weather Insight"
-        body={`Sign in to see Mukoko's AI insights for ${location.name}.`}
+        title={tr("Shamwari Weather Insight")}
+        body={tr(`Sign in to see Mukoko's AI insights for ${location.name}.`)}
         accent="sodalite"
       />
     );
   }
 
   return (
-    <section aria-label="AI weather intelligence summary">
+    <section aria-label={tr("AI weather intelligence summary")}>
       <div className="baobab border-mineral-sodalite/40">
         <div className="flex items-center gap-2">
           <SparklesIcon size={16} className="text-mineral-sodalite" />
-          <h2 className="giraffe">Shamwari Weather Insight</h2>
+          <h2 className="giraffe">{tr("Shamwari Weather Insight")}</h2>
         </div>
 
         <div className="mt-3">
           {loading && (
             <SkeletonLines
               widths={["w-3/4", "w-full", "w-2/3"]}
-              label="Loading AI summary"
+              label={tr("Loading AI summary")}
             />
           )}
 
-          {error && <p className="text-base text-text-secondary">{error}</p>}
+          {error && (
+            <p className="text-base text-text-secondary">{tr(error)}</p>
+          )}
 
           {insight && !loading && (
             <SafeMarkdown content={insight} className="animate-fade-in" />

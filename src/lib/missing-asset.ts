@@ -7,8 +7,14 @@
  * `manifest.json` and so on) are matched, so this only catches a file that
  * doesn't exist. It goes to the plain 404 handler instead of falling through
  * to `[location]`, which would stream "Location not found" with HTTP 200.
+ *
+ * A slug followed by `.rsc` is not a file. Moving to a place inside the app
+ * fetches the page's data, and on Vercel that request for `/harare` reaches
+ * this rewrite as `/harare.rsc`. A 404 there makes the browser load the whole
+ * page again. Every other route is safe: static ones match before the rewrite
+ * and deeper ones have more than one segment. `/old.svg.rsc` stays a 404.
  */
-const SEGMENT = "[^/]*\\.[^/]*";
+const SEGMENT = "(?![^/.]*\\.rsc$)[^/]*\\.[^/]*";
 
 /** path-to-regexp source for the `afterFiles` rewrite. */
 export const MISSING_ASSET_SOURCE = `/:file(${SEGMENT})`;

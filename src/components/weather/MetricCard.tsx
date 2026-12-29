@@ -6,6 +6,7 @@ import {
   resolveColor,
   resolveFallbackColor,
 } from "@/components/ui/chart-colors";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // ---------------------------------------------------------------------------
 // ArcGauge — radial arc gauge (270° sweep, open at bottom)
@@ -135,6 +136,7 @@ export function ArcGauge({
   gradient,
   value,
 }: GaugeConfig & { value: string }) {
+  const tr = useTranslate();
   const clampedPercent = Math.max(0, Math.min(percent, 100));
   const filledLength = (clampedPercent / 100) * ARC_LENGTH;
 
@@ -156,7 +158,7 @@ export function ArcGauge({
       aria-valuenow={Math.round(clampedPercent)}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={`${value}`}
+      aria-label={tr(`${value}`)}
     >
       <svg
         viewBox={`0 0 ${ARC_VIEWBOX} ${ARC_VIEWBOX}`}
@@ -240,6 +242,7 @@ export function MetricCard({
   contextColor = "text-text-tertiary",
   gauge,
 }: MetricCardProps) {
+  const tr = useTranslate();
   return (
     <div className="flex flex-col items-center gap-1.5 baobab p-3 transition-shadow hover:shadow-md text-center">
       {/* Radial gauge with value inside */}
@@ -250,9 +253,11 @@ export function MetricCard({
           <span className="text-text-tertiary" aria-hidden="true">
             {icon}
           </span>
-          <p className="text-base font-medium text-text-secondary">{label}</p>
+          <p className="text-base font-medium text-text-secondary">
+            {tr(label)}
+          </p>
         </div>
-        <p className={`mt-1 text-base ${contextColor}`}>{context}</p>
+        <p className={`mt-1 text-base ${contextColor}`}>{tr(context)}</p>
       </div>
     </div>
   );

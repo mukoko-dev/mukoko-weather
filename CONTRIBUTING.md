@@ -305,7 +305,7 @@ The push deploy above is the normal path. This by-hand path predates it and stay
 
 ## Apple WeatherKit
 
-Apple Weather (`apple_weatherkit`) is a forecast model from the 500,000 WeatherKit calls a month the Apple Developer Program membership includes ([#408](https://github.com/mukoko-dev/mukoko-weather/issues/408)). The rules are `weather_core::weatherkit` (workers/README.md, "Apple WeatherKit"); it is served by Gwaihir, the weather server of the Nyuchi Servers API, not by a Cloudflare Worker, so no `wrangler` secret or Worker deploy is involved. The model is off in the app (`FLAGS.apple_weatherkit`) and in the My Weather picker until Gwaihir serves it.
+Apple Weather (`apple_weatherkit`) is a forecast model from the 500,000 WeatherKit calls a month the Apple Developer Program membership includes ([#408](https://github.com/mukoko-dev/mukoko-weather/issues/408)). The rules are `weather_core::weatherkit` (workers/README.md, "Apple WeatherKit"); it is served by Gwaihir, the weather server of the Nyuchi Servers API, not by a Cloudflare Worker, so no `wrangler` secret or Worker deploy is involved. The model is off in the app (`FLAGS.apple_weatherkit`) and in the forecast-model picker until Gwaihir serves it.
 
 Owner steps (checked against Apple's account help on 2026-11-01; Apple changes these pages, so follow the page if it differs):
 
@@ -340,11 +340,12 @@ The documents the page writes are judged by the validator nyuchi-api installs in
 
 ## Turning on activities that follow the person
 
-A signed-in person's selected activities are kept on their own `identity.persons` record, so a new phone or a cleared browser does not lose them (#484). It ships dark: `PERSON_PREFERENCES_READY` and `PERSON_SAVED_PLACES_READY` in `src/lib/person-preferences-switches.ts` are `false`, and `/api/profile/preferences` answers `503 preferences_unavailable` without touching storage. The interim home is one file, `src/lib/person-preferences-store.ts`; the truth moves to the person's CouchDB database, and the fields that die then are listed in [docs/mongodb-schema-map.md](docs/mongodb-schema-map.md). To turn activities on, in this order:
+A signed-in person's selected activities are kept on their own `identity.persons` record, so a new phone or a cleared browser does not lose them (#484). Activities are on since 2026-12-24 (`PERSON_PREFERENCES_READY` in `src/lib/person-preferences-switches.ts`), and saved places are off (`PERSON_SAVED_PLACES_READY`). The interim home is one file, `src/lib/person-preferences-store.ts`; the truth moves to the person's CouchDB database, and the fields that die then are listed in [docs/mongodb-schema-map.md](docs/mongodb-schema-map.md).
 
-1. nyuchi adds the `activities` and `savedPlaces` slots to `Person` in `nyuchi/data-infra` (`schemas/model/identity.yaml`, then `generate.py`) and applies the regenerated `identity.persons` validator. Neither is done from this repository, and no weather code creates a collection, a validator or an index.
-2. Check it on a preview build with a throwaway test person, never a real one: sign in, add an activity, reload on a second browser, remove it, and watch the Network tab (`GET` then `PUT /api/profile/preferences`, nothing on a signed-out page).
-3. Flip `PERSON_PREFERENCES_READY` in code, and in the same change update `preferences-route-off.test.ts`, which pins the shipped state.
+- **The database needed no change.** The live `identity.persons` validator allows fields it does not name, so it already accepts `activities`. nyuchi/data-infra#212 adds the field to the model.
+- **Do not apply the regenerated `identity.persons` validator as a whole.** On 2026-12-24 it was missing the checks on fields inside `bundu` that the live one has, and applying a validator replaces all of it.
+- **To check a change to the sync:** use a made-up person, never a real one. Sign in, add an activity, open a second browser, remove it there, and watch the Network tab (`GET` then `PUT /api/profile/preferences`, nothing on a signed-out page).
+- **To stop saving:** set the switch to `false`. The route then answers `503 preferences_unavailable`, the browser sends nothing, and activities stay on the device. Interests have no switch: they were already saved by News and Events. `preferences-route-shipped.test.ts` pins the shipped state and changes in the same pull request.
 
 Saved places stay off. They say where a person lives, so data-infra ADR-0002 keeps them encrypted on the device, and nothing here writes one until the key that would encrypt them has a home and the owner has chosen between ciphertext and a readable catalogue slug (the open question in the pull request for #484).
 

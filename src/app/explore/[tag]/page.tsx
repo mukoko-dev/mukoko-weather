@@ -13,6 +13,7 @@ import { getLocationsByTagFromDb, getTagBySlug } from "@/lib/db";
 import { logError } from "@/lib/observability";
 import type { LocationDoc } from "@/lib/db";
 import { locationPath } from "@/lib/slug-migration";
+import { getTranslate } from "@/lib/language-server";
 
 // Cache for 1 hour; regenerates in the background after expiry (ISR).
 export const revalidate = 3600;
@@ -43,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ExploreTagPage({ params }: Props) {
+  const tr = await getTranslate();
   const { tag } = await params;
   const meta = await getTagBySlug(tag).catch(() => null);
 
@@ -86,13 +88,13 @@ export default async function ExploreTagPage({ params }: Props) {
       )}
     >
       <PageHeader
-        title={meta.label}
+        title={tr(meta.label)}
         intro={`${meta.description}. ${locations.length} locations.`}
       />
 
       {locations.length === 0 && (
         <EmptyState className="mt-8">
-          No locations available here yet.
+          {tr("No locations available here yet.")}
         </EmptyState>
       )}
 
@@ -106,7 +108,7 @@ export default async function ExploreTagPage({ params }: Props) {
               id={`province-${province.toLowerCase().replace(/\s+/g, "-")}`}
               className="eland"
             >
-              {province}
+              {tr(province)}
             </h2>
             <div className="herd-grid mt-3">
               {locs
@@ -115,13 +117,13 @@ export default async function ExploreTagPage({ params }: Props) {
                   <ExploreCard
                     key={loc.slug}
                     href={locationPath(loc.slug)}
-                    title={loc.name}
+                    title={tr(loc.name)}
                     meta={`${loc.elevation}m elevation`}
                     badge={loc.tags
                       .filter((t) => t !== tag)
                       .slice(0, 1)
                       .map((t) => (
-                        <TagPill key={t}>{t}</TagPill>
+                        <TagPill key={t}>{tr(t)}</TagPill>
                       ))}
                   />
                 ))}
@@ -136,7 +138,7 @@ export default async function ExploreTagPage({ params }: Props) {
           href="/explore"
           className="text-base font-medium text-primary hover:text-primary/80 transition-colors"
         >
-          Back to all categories
+          {tr("Back to all categories")}
         </Link>
       </div>
     </PageShell>

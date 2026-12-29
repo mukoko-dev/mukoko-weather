@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CloudOff } from "lucide-react";
+import { CloudOff } from "@/lib/icons";
 import { DeviceSnapshot } from "@/components/weather/DeviceSnapshot";
 import { LAST_HOME_PLACE_KEY } from "@/lib/last-location";
 import { recallPlace } from "@/lib/rxdb/weather-places";
 import { readStorage } from "@/lib/safe-storage";
 import { useAppStore } from "@/lib/store";
 import type { DeviceView } from "@/lib/device-weather";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The app shell when there is no network: the service worker answers a page
@@ -18,6 +19,7 @@ import type { DeviceView } from "@/lib/device-weather";
  * so plainly.
  */
 export function OfflineShell() {
+  const tr = useTranslate();
   const selectedLocation = useAppStore((s) => s.selectedLocation);
   // undefined = still looking; null = nothing stored for any candidate.
   const [view, setView] = useState<DeviceView | null | undefined>(undefined);
@@ -65,18 +67,20 @@ export function OfflineShell() {
         <h1
           className={view ? "giraffe" : "text-2xl font-bold text-text-primary"}
         >
-          You&apos;re offline
+          {tr("You're offline")}
         </h1>
         <p className="text-text-secondary">
-          {view
-            ? "This is the last weather saved on this device. It will update when you are back online."
-            : view === null
-              ? "mukoko weather needs an internet connection to fetch the latest data. Nothing is saved on this device yet."
-              : "Looking for weather saved on this device…"}
+          {tr(
+            view
+              ? "This is the last weather saved on this device. It will update when you are back online."
+              : view === null
+                ? "mukoko weather needs an internet connection to fetch the latest data. Nothing is saved on this device yet."
+                : "Looking for weather saved on this device…",
+          )}
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link href="/" className="kudu text-base">
-            Try again
+            {tr("Try again")}
           </Link>
         </div>
       </div>

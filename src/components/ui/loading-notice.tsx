@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * A spinner with a visible status line, in a `role="status"` polite region so
@@ -21,6 +22,7 @@ export function LoadingNotice({
   textClassName?: string;
   spinnerClassName?: string;
 }) {
+  const tr = useTranslate();
   return (
     <div
       role="status"
@@ -28,7 +30,7 @@ export function LoadingNotice({
       className={cn("flex items-center gap-2", className)}
     >
       <Spinner className={spinnerClassName} />
-      <span className={textClassName}>{label}</span>
+      <span className={textClassName}>{tr(label)}</span>
     </div>
   );
 }

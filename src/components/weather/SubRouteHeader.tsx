@@ -1,7 +1,7 @@
 import { SeasonBadge } from "@/components/weather/SeasonBadge";
 import type { WeatherLocation } from "@/lib/locations";
 import type { Season } from "@/lib/weather";
-import { seasonLabel } from "@/lib/season-names";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * The heading block of `/[location]/forecast` and `/[location]/atmosphere`:
@@ -11,7 +11,8 @@ import { seasonLabel } from "@/lib/season-names";
  *
  * A placeholder height (`elevationApproximate`: a spot, the IP fallback) is
  * left out rather than printed as a measured "0m"; the forecast's own terrain
- * height replaces it once it is known.
+ * height replaces it once it is known. The season is the badge's alone: the
+ * place line used to name it as well, right above it.
  */
 export function SubRouteHeader({
   title,
@@ -24,17 +25,17 @@ export function SubRouteHeader({
   };
   season: Season;
 }) {
+  const tr = useTranslate();
   const line = [
     location.province,
     location.elevationApproximate ? "" : `${location.elevation}m`,
-    seasonLabel(season),
   ]
     .filter(Boolean)
     .join(" · ");
   return (
     <>
-      <h1 className="elephant">{title}</h1>
-      <p className="mt-1 text-base text-text-secondary">{line}</p>
+      <h1 className="elephant">{tr(title)}</h1>
+      {line && <p className="mt-1 text-base text-text-secondary">{tr(line)}</p>}
 
       <div className="mt-4 mb-4">
         <SeasonBadge season={season} />

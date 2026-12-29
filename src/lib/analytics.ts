@@ -13,7 +13,9 @@
  * theme preferences) are tracked. No personally identifiable information is collected.
  */
 
+import type { Locale } from "./i18n";
 import { sanitizeEventProps } from "./location-privacy";
+import type { MetricKind } from "./metric-details";
 
 // ── Type-safe event definitions ─────────────────────────────────────────────
 
@@ -36,6 +38,8 @@ export type AnalyticsEvents = {
   activity_toggled: { activityId: string; enabled: boolean };
   /** User changed their theme preference */
   theme_changed: { theme: "light" | "dark" | "system" };
+  /** User chose the language they read the app in */
+  language_changed: { language: Locale };
   /** AI weather summary loaded for a location */
   ai_summary_loaded: { location: string };
   /** User sent a message in AI chat (inline follow-up or Shamwari) */
@@ -63,13 +67,32 @@ export type AnalyticsEvents = {
   /** User opened a modal */
   modal_opened: {
     modal:
-      | "my-weather"
       | "saved-locations"
       | "weather-report"
       | "pwa_install"
       | "activities"
       | "notifications";
   };
+  /** A Conditions tile opened its detail sheet (#366) */
+  metric_detail_opened: { metric: MetricKind | "air_quality" };
+  /** The hourly strip was scrolled sideways (once each time it is on screen) */
+  hourly_scrolled: Record<string, never>;
+  /** A forecast card's link to the full forecast was followed */
+  forecast_opened: { source: "week_ahead" | "hourly" };
+  /** The invitation to pick activities was tapped */
+  activities_invite_clicked: { source: "hero" | "card" };
+  /**
+   * The browser answered the request to turn alerts on (#289): `granted` is
+   * false when the person blocked it. Shared name and shape with #438.
+   */
+  push_enabled: { granted: boolean };
+  /** Alerts were turned off on this device */
+  push_disabled: Record<string, never>;
+  /**
+   * The Share control was tapped (the sheet can still be dismissed, so this is
+   * intent, not a completed share). Shared name and shape with #438.
+   */
+  share: { surface: "place" | "forecast" | "app" };
 };
 
 // ── Core tracking function ──────────────────────────────────────────────────

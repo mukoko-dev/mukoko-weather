@@ -36,5 +36,8 @@
     "redact_query_string": true,
     "logs": { "enabled": true, "invocation_logs": true },
     "traces": { "enabled": true },
+    // Workers Issues: groups exceptions, failed invocations, 5xx responses
+    // and console.error calls. Must stay here or the next deploy turns it off.
+    "issues": { "enabled": true },
   },
 }

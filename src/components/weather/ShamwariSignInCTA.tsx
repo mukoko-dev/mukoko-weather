@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SparklesIcon } from "@/lib/weather-icons";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
  * Accent tokens per call site. Static class strings only — Tailwind cannot
@@ -42,20 +43,21 @@ export function ShamwariSignInCTA({
   body,
   accent,
 }: ShamwariSignInCTAProps) {
+  const tr = useTranslate();
   const pathname = usePathname() ?? "/";
   const href = `/auth/signin?returnTo=${encodeURIComponent(pathname)}`;
   const tone = ACCENTS[accent];
   return (
-    <section aria-label={title}>
+    <section aria-label={tr(title)}>
       <div className={`baobab ${tone.surface}`}>
         <div className="flex items-center gap-2">
           <SparklesIcon size={16} className={tone.icon} />
-          <h2 className="giraffe">{title}</h2>
+          <h2 className="giraffe">{tr(title)}</h2>
         </div>
-        <p className="gazelle mt-3">{body}</p>
+        <p className="gazelle mt-3">{tr(body)}</p>
         <div className="mt-4">
           <Link href={href} prefetch={false} className="kudu-sm">
-            Sign in
+            {tr("Sign in")}
           </Link>
         </div>
       </div>

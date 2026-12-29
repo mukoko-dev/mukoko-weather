@@ -11,7 +11,7 @@ import {
   HOURLY_PLACEHOLDER_COUNT,
   LocationSkeleton,
   TILE_PLACEHOLDER_COUNT,
-  TYPICAL_SEASON_NOTE,
+  WEEK_PLACEHOLDER_COUNT,
 } from "./LocationSkeleton";
 import { TYPICAL_OUTLOOK } from "./HeroSkeleton";
 
@@ -98,10 +98,23 @@ describe("LocationSkeleton — sized by typical copy", () => {
     expect(heroSrc).toContain("[-webkit-mask-image:repeating-linear-gradient(");
   });
 
-  it("sizes the season line with a note of typical length (19 to 51 chars)", () => {
-    expect(TYPICAL_SEASON_NOTE.length).toBeGreaterThanOrEqual(19);
-    expect(TYPICAL_SEASON_NOTE.length).toBeLessThanOrEqual(51);
-    expect(html).toContain(TYPICAL_SEASON_NOTE);
+  it("has no season line in the hourly card (the season is in the About card now)", () => {
+    expect(html).not.toContain("Warming temperatures");
+    expect(html).not.toContain("Wet season");
+  });
+
+  it("holds a day row for each of the week's seven days, between the hourly card and the tiles", () => {
+    expect(html.match(/data-skeleton="week-day"/g)).toHaveLength(
+      WEEK_PLACEHOLDER_COUNT,
+    );
+    expect(WEEK_PLACEHOLDER_COUNT).toBe(7);
+    const order = [
+      'data-skeleton="conditions"',
+      'data-skeleton="week-ahead"',
+      'data-skeleton="tile"',
+    ].map((token) => html.indexOf(token));
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 });
 
@@ -168,21 +181,13 @@ describe("LocationSkeleton — the hero's top row matches the loaded hero", () =
     );
   });
 
-  it("registers itself as the sky hero (without a place), so the group is already clear over it and keeps its look when the hero arrives", () => {
+  it("registers itself as the sky hero without a place, so Share waits for the real one", () => {
     expect(heroSrc).toContain('"use client"');
-    expect(heroSrc).toContain("useRegisterSkyHero(contentRef, null)");
-    expect(heroSrc).toContain("ref={contentRef}");
-    expect(heroSrc).toContain("useRef<HTMLParagraphElement>(null)");
+    expect(heroSrc).toContain("useRegisterSkyHero(null)");
     expect(heroSrc).toContain("data-sky-hero");
   });
 
-  it("keeps the phone-only top row the live hero's height (a disc where the mark is), and the breadcrumb's row under the card", () => {
-    expect(heroSrc).toContain(
-      "flex min-h-[var(--touch-target-min)] items-center justify-between gap-3 pt-1 sm:hidden",
-    );
-    // The breadcrumb no longer sits in the top row, so nothing reserves room
-    // for the group there.
-    expect(heroSrc).not.toContain("pr-[var(--hadeda-reserve)]");
+  it("keeps the breadcrumb's row under the card", () => {
     expect(html.indexOf('data-skeleton="hero-card"')).toBeLessThan(
       html.indexOf('data-skeleton="hero-breadcrumb"'),
     );
@@ -194,41 +199,29 @@ describe("LocationSkeleton — the hero's data card is the live card's box", () 
   const liveSrc = read("HeroDataCard.tsx");
   const curveSrc = read("HeroDayCurve.tsx");
 
-  it("draws the card under the sky, in the same surface, strip, curve, readings and row classes the live card reads", () => {
+  it("draws the card under the sky, in the same surface, curve and row classes the live card reads", () => {
     expect(html.indexOf('data-skeleton="hero"')).toBeLessThan(
       html.indexOf('data-skeleton="hero-card"'),
     );
     for (const name of [
       "HERO_CARD_CLASS",
-      "HERO_STRIP_CLASS",
-      "HERO_STRIP_CELL_CLASS",
       "HERO_CURVE_CLASS",
-      "HERO_READINGS_CLASS",
-      "HERO_READING_CLASS",
       "HERO_ROW_CLASS",
-      "HERO_CAPTION",
-      "HERO_FIGURE",
     ]) {
       expect(cardSrc, name).toContain(`export const ${name}`);
       expect(heroSrc, name).toContain(name);
     }
     // The live card reads the very same strings (one source, so no drift).
-    for (const name of [
-      "HERO_CARD_CLASS",
-      "HERO_STRIP_CLASS",
-      "HERO_READINGS_CLASS",
-      "HERO_READING_CLASS",
-      "HERO_ROW_CLASS",
-    ]) {
+    for (const name of ["HERO_CARD_CLASS", "HERO_ROW_CLASS"]) {
       expect(liveSrc, name).toContain(name);
     }
     expect(curveSrc).toContain("HERO_CURVE_CLASS");
   });
 
-  it("holds as many hour cells as the live strip, three readings, the curve's height and a 49px last row", () => {
-    expect(html.match(/<li class="min-w-0 text-center">/g)).toHaveLength(5);
-    expect(heroSrc).toContain("HERO_STRIP_HOURS");
-    expect(heroSrc).toContain("[0, 1, 2].map");
+  it("holds the curve's height and a 45px last row, and no hour strip or readings (the live card has none)", () => {
+    expect(html).not.toMatch(/<li class="min-w-0 text-center">/);
+    expect(heroSrc).not.toContain("HERO_STRIP");
+    expect(heroSrc).not.toContain("HERO_READING");
     expect(heroSrc).toContain("HERO_CURVE_HEIGHT_CLASS");
     expect(cardSrc).toContain("min-h-[var(--touch-target-min)]");
     expect(cardSrc).toContain("h-[7.25rem]");
@@ -269,7 +262,6 @@ describe("LocationSkeleton — tokens only", () => {
       "--text-h5",
       "--text-body-lg",
       "pt-4 pb-[26px]",
-      "min-h-[var(--touch-target-min)]",
     ]) {
       expect(heroSrc).toContain(cls);
     }

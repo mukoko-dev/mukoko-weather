@@ -157,7 +157,7 @@ describe("everything else", () => {
   it("the tests of the route and the merge do not name the store's database, collection or fields either", () => {
     for (const file of [
       "app/api/profile/preferences/preferences-route.test.ts",
-      "app/api/profile/preferences/preferences-route-off.test.ts",
+      "app/api/profile/preferences/preferences-route-shipped.test.ts",
       "lib/person-preferences-sync.test.ts",
       "lib/person-preferences-sync-start.test.ts",
       "lib/use-person-preferences-sync.test.ts",

@@ -39,6 +39,11 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
+  // Without this a browser repeats the preflight before every request: the
+  // news site sent 233,739 of them in one week (Cloudflare analytics,
+  // 2026-11-22 to 11-29). A day is the most a browser will honour (Chrome
+  // caps it at two hours), so one preflight now serves a whole session.
+  "Access-Control-Max-Age": "86400",
 };
 
 function parseCoord(value: string | null): number | null {

@@ -1,9 +1,10 @@
 "use client";
 
 import { Suspense, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import type { Activity } from "@/lib/activities";
 import type { WeatherData, WeatherInsights } from "@/lib/weather";
-import { useAppStore } from "@/lib/store";
+import { profileHref } from "@/lib/identity-links";
 import { trackEvent } from "@/lib/analytics";
 import { getScrollBehavior } from "@/lib/utils";
 import { DetailSheet } from "@/components/ui/detail-sheet";
@@ -11,6 +12,7 @@ import { ChartErrorBoundary } from "./ChartErrorBoundary";
 import { ActivityInsights } from "./ActivityInsights";
 import { activityCardAnchorId } from "./ActivityCard";
 import { ActivityInsightsSkeleton } from "./SectionSkeleton";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 export interface ActivitiesDetailSheetProps {
   open: boolean;
@@ -40,7 +42,8 @@ export function ActivitiesDetailSheet({
   activities,
   weather,
 }: ActivitiesDetailSheetProps) {
-  const openMyWeather = useAppStore((s) => s.openMyWeather);
+  const tr = useTranslate();
+  const router = useRouter();
 
   useEffect(() => {
     if (open) trackEvent("modal_opened", { modal: "activities" });
@@ -70,10 +73,12 @@ export function ActivitiesDetailSheet({
   return (
     <DetailSheet
       open={open}
-      title="My activities"
+      title={tr("My activities")}
       onClose={onClose}
       returnFocusTo={opener}
-      description="How the forecast affects each activity you picked, hour by hour. Ratings come from the same rules as the Community lane."
+      description={tr(
+        "How the forecast affects each activity you picked, hour by hour. Ratings come from the same rules as the Community lane.",
+      )}
     >
       <ChartErrorBoundary name="activity advice">
         <Suspense fallback={<ActivityInsightsSkeleton />}>
@@ -81,10 +86,10 @@ export function ActivitiesDetailSheet({
             insights={insights}
             activities={activities}
             weather={weather}
-            heading="Advice for today"
+            heading={tr("Advice for today")}
             onEdit={() => {
               onClose();
-              openMyWeather("activities");
+              router.push(profileHref("activities"));
             }}
           />
         </Suspense>

@@ -14,6 +14,9 @@ export const SUMMARY_LOOKAHEAD_HOURS = 12;
 /** Gust threshold (km/h) above which the wind clause is added. */
 export const GUST_MENTION_KMH = 25;
 
+/** Chance of precipitation (%) at which the rain-chance clause is added. */
+export const RAIN_CHANCE_MENTION_PCT = 20;
+
 /**
  * Coarse condition groups — transitions between groups are what the sentence
  * reports. Finer changes (e.g. slight → moderate rain) stay silent.
@@ -35,9 +38,20 @@ export function conditionGroup(code: number): ConditionGroup {
   if (code >= 51 && code <= 57) return "drizzly";
   if (code === 45 || code === 48) return "foggy";
   if (code === 3) return "cloudy";
-  if (code === 1 || code === 2) return "partly cloudy";
+  // Code 1 is "Mainly clear" (a plain sun, in the label and the icon): it is
+  // the same group as code 0, so clear to mainly clear is not a change. Only
+  // code 2 is "Partly cloudy".
+  if (code === 2) return "partly cloudy";
   return "clear";
 }
+
+/** The groups that bring precipitation: the change a person plans around. */
+const WET_GROUPS: ReadonlySet<ConditionGroup> = new Set([
+  "drizzly",
+  "rainy",
+  "snowy",
+  "stormy",
+]);
 
 /** Phrase used when a group ARRIVES ("X expected around 14:00"). */
 const ARRIVAL_PHRASE: Record<ConditionGroup, string> = {
@@ -99,12 +113,43 @@ export function hourlySummary(
       break;
     }
   }
+  // When it is dry now, the change that matters is the first one that brings
+  // precipitation, not a cloud-cover change before it: "Partly cloudy around
+  // 13:00" must not hide the drizzle at 15:00.
+  if (!WET_GROUPS.has(nowGroup)) {
+    for (let i = start + 1; i < end; i++) {
+      if (WET_GROUPS.has(conditionGroup(codes[i]))) {
+        changeIdx = i;
+        break;
+      }
+    }
+  }
 
   let sentence: string;
   if (changeIdx > 0) {
     sentence = `${ARRIVAL_PHRASE[conditionGroup(codes[changeIdx])]} expected around ${hourLabel(times[changeIdx], offset)}.`;
   } else {
     sentence = `${CONTINUE_PHRASE[nowGroup]} will continue for the next ${end - start} hours.`;
+  }
+
+  // Rain-chance clause: said when the sentence is about precipitation (it
+  // arrives, or it is here and continues), with the peak chance over the same
+  // window as the sentence.
+  const wetGroup =
+    changeIdx > 0 && WET_GROUPS.has(conditionGroup(codes[changeIdx]))
+      ? conditionGroup(codes[changeIdx])
+      : changeIdx < 0 && WET_GROUPS.has(nowGroup)
+        ? nowGroup
+        : null;
+  if (wetGroup) {
+    const chances = hourly.precipitation_probability ?? [];
+    let peak = 0;
+    for (let i = start; i < end; i++) {
+      if ((chances[i] ?? 0) > peak) peak = chances[i];
+    }
+    if (peak >= RAIN_CHANCE_MENTION_PCT) {
+      sentence += ` Chance of ${wetGroup === "snowy" ? "snow" : "rain"} up to ${Math.round(peak)}%.`;
+    }
   }
 
   // Wind clause — peak gusts over the same window

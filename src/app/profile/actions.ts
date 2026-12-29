@@ -20,27 +20,27 @@ import { logError, logWarn } from "@/lib/observability";
 import {
   MAX_PROFILE_NAME_LENGTH,
   sanitizeProfileName,
+  splitFullName,
 } from "@/lib/user-display";
 
 export type ProfileResult = { ok: true } | { ok: false; error: string };
 
 export async function updateProfileAction(input: {
-  firstName: string;
-  lastName: string;
+  name: string;
 }): Promise<ProfileResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Sign in required" };
 
-  const first = sanitizeProfileName(input?.firstName);
-  const last = sanitizeProfileName(input?.lastName);
+  // One name on screen; the record and WorkOS keep it in two parts.
+  const [first, last] = splitFullName(input?.name).map(sanitizeProfileName);
   if (first === null || last === null) {
     return {
       ok: false,
-      error: `Names must be ${MAX_PROFILE_NAME_LENGTH} characters or fewer.`,
+      error: `A first or family name can have ${MAX_PROFILE_NAME_LENGTH} letters at most.`,
     };
   }
   if (!first && !last) {
-    return { ok: false, error: "Enter at least a first or last name." };
+    return { ok: false, error: "Enter your name." };
   }
 
   const written = await updateMyName(user.id, first, last);
@@ -53,6 +53,7 @@ export async function updateProfileAction(input: {
 
   await mirrorNameToWorkOS(user.id, first, last);
   revalidatePath("/profile");
+  revalidatePath("/settings");
   return { ok: true };
 }
 

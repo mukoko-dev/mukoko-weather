@@ -75,7 +75,7 @@ const LOCALE_RE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$/;
 const TIME_ZONE_RE = /^[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+){0,2}$/;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 const THEMES: ReadonlySet<string> = new Set(["light", "dark", "system"]);
-const MAX_ACTIVITIES = 30;
+const MAX_ACTIVITIES = 60;
 const MAX_SAVED = 10;
 
 export type PermissionSnapshot = PermissionReport;

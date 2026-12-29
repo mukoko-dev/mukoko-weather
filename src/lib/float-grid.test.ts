@@ -25,7 +25,7 @@ describe("the float grid", () => {
     expect(css.match(/--float-gap:/g)).toHaveLength(1);
     expect(css.match(/--float-pad:/g)).toHaveLength(1);
     expect(css).toContain("--float-inset: 1rem;");
-    expect(css).toContain("--float-gap: 0.5rem;");
+    expect(css).toContain("--float-gap: var(--space-control-between);");
     expect(css).toContain("--float-pad: 0.25rem;");
   });
 

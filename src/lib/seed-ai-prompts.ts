@@ -3,8 +3,8 @@
  *
  * All AI-related text — system prompts, suggested follow-up conditions,
  * chat greetings, and clarification templates — lives here and is synced
- * to MongoDB via /api/db-init. This allows updating AI behaviour without
- * code changes.
+ * to MongoDB (by the /api/db-init endpoint, removed 2026-11-29). This allowed
+ * updating AI behaviour without code changes.
  *
  * Collections:
  *   - ai_prompts       : System prompts keyed by `promptKey`

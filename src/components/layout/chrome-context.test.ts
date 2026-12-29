@@ -78,7 +78,7 @@ describe("showsQuickActions: only the embed's iframe views and the wall display 
     // with the page about it.
     const header = read("Header.tsx");
     const chrome = read("AppChrome.tsx");
-    expect(header.match(/<QuickActions/g)).toHaveLength(1);
+    expect(header).not.toContain("<QuickActions");
     expect(chrome).not.toContain("<QuickActions");
     expect(read("../../app/[location]/map/MapDashboard.tsx")).toContain(
       "<QuickActions",

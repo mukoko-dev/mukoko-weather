@@ -49,7 +49,7 @@ describe("SupportBanner — accessibility", () => {
 
   it("link has descriptive aria-label", () => {
     expect(source).toContain(
-      'aria-label="Support mukoko weather — Buy Me a Coffee"',
+      'aria-label={tr("Support mukoko weather — Buy Me a Coffee")}',
     );
   });
 

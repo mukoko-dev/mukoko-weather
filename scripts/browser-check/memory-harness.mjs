@@ -328,15 +328,15 @@ export async function mockNetwork(context) {
         return json(route, { status: "unavailable", candidates: [] });
       return json(route, { available: false, reason: "mock" });
     }
-    if (url.hostname === "api.maptiler.com") {
-      if (url.pathname.endsWith("style.json"))
+    if (url.hostname === "maps.nyuchi.com") {
+      if (url.pathname.startsWith("/v1/styles/"))
         return json(route, {
           version: 8,
           name: "mock",
           sources: {
             base: {
               type: "raster",
-              tiles: ["https://api.maptiler.com/tiles/mock/{z}/{x}/{y}.png"],
+              tiles: ["https://maps.nyuchi.com/mock/{z}/{x}/{y}.png"],
               tileSize: 256,
             },
           },

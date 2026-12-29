@@ -196,8 +196,13 @@ describe("CurrentLocationHome — never a chooser (#414)", () => {
     expect(source).toContain("return <LocationSkeleton />;");
   });
 
-  it("always offers search as a way forward (the location card opens My Weather)", () => {
-    expect(source).toContain("onSearch={() => openMyWeather()}");
+  it("always offers search as a way forward (the location card leads to the Locations page)", () => {
+    expect(
+      readFileSync(
+        resolve(__dirname, "../components/weather/LocationPromptCard.tsx"),
+        "utf-8",
+      ),
+    ).toContain("href={LOCATIONS_HREF}");
   });
 
   it("keeps the location card and the GPS refresh behaviour", () => {

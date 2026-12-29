@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { updatePreferences, initRxDBBridge, getDeviceId } from "./rxdb/bridge";
+import { trackEvent } from "./analytics";
 import {
   holdStorageForFirstScreen,
   isStorageHeld,
@@ -35,11 +36,7 @@ import {
 export type { ThemePreference };
 export { resolveTheme };
 
-/** Tabs of the My Weather modal (ids match MyWeatherModal's TabsTrigger values). */
-export type MyWeatherTab = "location" | "activities" | "settings";
-
 /** What the notifications centre shows: the list of alerts, or the settings. */
-export type NotificationsView = "list" | "settings";
 
 /**
  * Opens the report wizard already on a report type (and, when the alert is
@@ -123,10 +120,10 @@ export const MAX_SAVED_LOCATIONS = 10;
 export const DEFAULT_SECTION_ORDER = [
   "current",
   "hourlyScroll",
+  "weekAhead",
   "communityLane",
   "atmospheric",
   "reports",
-  "activityInvite",
   "agriculture",
   "aiSummary",
   "aiChat",
@@ -268,11 +265,6 @@ interface AppState {
   /** Windy-style forecast model preference (Open-Meteo model id or "best_match") */
   selectedForecastModel: string;
   setSelectedForecastModel: (model: string) => void;
-  myWeatherOpen: boolean;
-  /** Tab the My Weather modal opens on (not persisted). */
-  myWeatherTab: MyWeatherTab;
-  openMyWeather: (tab?: MyWeatherTab) => void;
-  closeMyWeather: () => void;
   hasOnboarded: boolean;
   completeOnboarding: () => void;
   /** Shamwari context — carries weather/location data between pages (transient, not persisted) */
@@ -296,8 +288,7 @@ interface AppState {
   setNotificationPrefs: (patch: Partial<NotificationPrefs>) => void;
   /** The notifications centre (bell, phone menu, settings entry points). Transient. */
   notificationsOpen: boolean;
-  notificationsView: NotificationsView;
-  openNotifications: (view?: NotificationsView) => void;
+  openNotifications: () => void;
   closeNotifications: () => void;
   /** User-defined section order for the location page primary column */
   sectionOrder: string[];
@@ -417,6 +408,8 @@ export const useAppStore = create<AppState>()((set) => ({
       }
       const next = [...state.savedLocations, slug];
       if (!_suppressRxDBWrites) updatePreferences({ savedLocations: next });
+      // Only a place that was really added: a duplicate or the cap returned above.
+      trackEvent("location_saved", { slug });
       return { savedLocations: next };
     }),
   removeLocation: (rawSlug) =>
@@ -432,6 +425,9 @@ export const useAppStore = create<AppState>()((set) => ({
           savedLocations: next,
           locationLabels: remainingLabels,
         });
+      // Only when something was removed: an unknown slug leaves the list as it was.
+      if (next.length !== state.savedLocations.length)
+        trackEvent("location_removed", { slug });
       return { savedLocations: next, locationLabels: remainingLabels };
     }),
   locationNames: {},
@@ -474,11 +470,6 @@ export const useAppStore = create<AppState>()((set) => ({
     if (!_suppressRxDBWrites)
       updatePreferences({ selectedForecastModel: model });
   },
-  myWeatherOpen: false,
-  myWeatherTab: "location",
-  openMyWeather: (tab) =>
-    set({ myWeatherOpen: true, myWeatherTab: tab ?? "location" }),
-  closeMyWeather: () => set({ myWeatherOpen: false, myWeatherTab: "location" }),
   hasOnboarded: false,
   completeOnboarding: () => {
     set({ hasOnboarded: true });
@@ -501,12 +492,7 @@ export const useAppStore = create<AppState>()((set) => ({
       return { notificationPrefs: next };
     }),
   notificationsOpen: false,
-  notificationsView: "list",
-  openNotifications: (view = "list") =>
-    set({
-      notificationsOpen: true,
-      notificationsView: view === "settings" ? "settings" : "list",
-    }),
+  openNotifications: () => set({ notificationsOpen: true }),
   closeNotifications: () => set({ notificationsOpen: false }),
   // Initialise to the defaults on BOTH the server and the first client render so
   // hydration matches. The persisted order (if any) is applied post-hydration via

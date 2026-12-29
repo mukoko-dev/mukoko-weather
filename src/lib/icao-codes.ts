@@ -29,7 +29,7 @@ export interface AirportDistance {
  * ICAO airports with coordinates for distance lookup and METAR/TAF briefings.
  *
  * This is the canonical seed source for the DB-backed `weather.airports`
- * collection (seeded via `POST /api/db-init` → `syncAirports`). At runtime the
+ * collection (seeded by the retired `/api/db-init` → `syncAirports`). At runtime the
  * aviation UI prefers the DB-backed `$nearSphere` lookup and falls back to the
  * in-memory haversine scan below when the DB/API is unavailable, so nothing
  * breaks offline.

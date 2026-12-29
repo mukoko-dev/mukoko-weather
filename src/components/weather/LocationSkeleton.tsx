@@ -16,24 +16,20 @@ import {
   SIDEBAR_COLUMN_CLASS,
 } from "@/lib/dashboard-layout";
 import { cn } from "@/lib/utils";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** Hour tiles in the Conditions card skeleton (the real strip scrolls past these). */
 export const HOURLY_PLACEHOLDER_COUNT = 8;
 /** Square tiles in the Conditions grid skeleton (2 rows of 2, one row of 4). */
 export const TILE_PLACEHOLDER_COUNT = 4;
 
-/**
- * Typical copy, laid out invisibly to give the placeholder its real height at
- * every width. The season note is 19 to 51 characters (median 37,
- * src/lib/seed-seasons.ts). Never drawn and `aria-hidden` with the rest of the
- * skeleton. (The hero's own typical outlook is in HeroSkeleton.)
- */
-export const TYPICAL_SEASON_NOTE = "Warming temperatures, early rains possible";
+/** Day rows in the "Next 7 days" card skeleton (the live card has seven). */
+export const WEEK_PLACEHOLDER_COUNT = 7;
 
 /**
- * The Conditions card under the hero: the same `.kestrel-card` box, heading
- * row, hour tiles and season footer as `HourlyScrollCards` (variant "sky"),
- * with bars where the text goes.
+ * The "Next 24 hours" card under the hero: the same `.kestrel-card` box,
+ * heading row and hour tiles as `HourlyScrollCards` (variant "sky"), with bars
+ * where the text goes.
  */
 export function ConditionsCardSkeleton() {
   return (
@@ -61,17 +57,39 @@ export function ConditionsCardSkeleton() {
             </div>
           ))}
         </div>
-        <div className="mt-3 flex justify-center border-t border-border pt-3">
-          {/* Sized like the season line: a name and a description that wraps
-              (hidden text, not drawn), so the card has its usual height. */}
-          <Shimmer className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 rounded-[var(--radius-badge)] px-3 py-1 text-center">
-            <span className="invisible text-base font-semibold">
-              Wet season
-            </span>
-            <span className="invisible text-base font-normal">
-              {TYPICAL_SEASON_NOTE}
-            </span>
-          </Shimmer>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The "Next 7 days" card: the same `baobab` card, heading row and day rows as
+ * `WeekAheadCard`, with bars where the text goes.
+ */
+export function WeekAheadSkeleton() {
+  return (
+    <section aria-hidden="true" data-skeleton="week-ahead">
+      <div className="baobab">
+        <div className="flex min-h-[var(--touch-target-min)] items-center justify-between gap-2">
+          <h2 className="giraffe">
+            <Shimmer className="h-[0.7em] w-28" />
+          </h2>
+          <Shimmer className="h-4 w-28" />
+        </div>
+        <div className="mt-3 space-y-1">
+          {Array.from({ length: WEEK_PLACEHOLDER_COUNT }, (_, i) => (
+            <div
+              key={i}
+              data-skeleton="week-day"
+              className="flex min-h-[3.25rem] items-center gap-2 border-t border-border first:border-t-0 sm:gap-3"
+            >
+              <Shimmer className="h-[0.7em] w-12 shrink-0" />
+              <Shimmer className="size-5 shrink-0 rounded-full" />
+              <Shimmer className="h-[0.7em] w-9 shrink-0" />
+              <Shimmer className="mx-1 h-2 flex-1 rounded-full" />
+              <Shimmer className="h-[0.7em] w-9 shrink-0" />
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -144,6 +162,7 @@ export function SidebarSkeleton() {
  *   tech; every drawn block is `aria-hidden`.
  */
 export function LocationSkeleton({ slug }: { slug?: string | null }) {
+  const tr = useTranslate();
   // The home page has no slug in its URL: it shows the place the visitor
   // last picked, so its hint is that place's.
   const [look, setLook] = useState<SkeletonLook>(() => skeletonLook(null));
@@ -164,15 +183,16 @@ export function LocationSkeleton({ slug }: { slug?: string | null }) {
       <div className="relative z-10" data-location-skeleton="">
         <div
           role="status"
-          aria-label="Loading"
+          aria-label={tr("Loading")}
           aria-busy="true"
           className="mx-auto max-w-7xl overflow-x-clip px-4 pt-[var(--space-section)] pb-[var(--mobile-nav-clearance)] sm:px-6 sm:pb-6 md:px-8"
         >
-          <span className="sr-only">Loading weather</span>
+          <span className="sr-only">{tr("Loading weather")}</span>
           <div className="grid gap-[var(--space-section)] lg:grid-cols-3 xl:grid-cols-4">
             <div className={`relative ${MAIN_COLUMN_CLASS}`}>
               <HeroSkeleton />
               <ConditionsCardSkeleton />
+              <WeekAheadSkeleton />
               <TileGridSkeleton />
             </div>
             <SidebarSkeleton />

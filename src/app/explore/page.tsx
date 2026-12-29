@@ -15,6 +15,7 @@ import { CTACard } from "@/components/ui/cta-card";
 import { ExploreSearch } from "@/components/explore/ExploreSearch";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { SITE_URL } from "@/lib/site";
+import { getTranslate } from "@/lib/language-server";
 
 // Cache for 1 hour; regenerates in the background after expiry (ISR).
 // Location data changes rarely — this eliminates cold-start DB latency for visitors.
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ExplorePage() {
+  const tr = await getTranslate();
   let tagCounts: { tag: string; count: number }[] = [];
   let totalLocations = 0;
   let featuredTags: TagDoc[] = [];
@@ -66,7 +68,7 @@ export default async function ExplorePage() {
       className="animate-fade-in overflow-x-clip"
     >
       <PageHeader
-        title="Explore"
+        title={tr("Explore")}
         intro="Browse weather locations worldwide by category, country, and province."
       />
 
@@ -82,11 +84,13 @@ export default async function ExplorePage() {
         <CTACard
           variant="accent"
           as="h2"
-          title="Ask Shamwari"
-          description="Chat with our AI weather assistant for real-time insights and activity advice"
+          title={tr("Ask Shamwari")}
+          description={tr(
+            "Chat with our AI weather assistant for real-time insights and activity advice",
+          )}
           action={
             <Link href="/shamwari" className="kudu-sm">
-              Start chatting
+              {tr("Start chatting")}
             </Link>
           }
           className="mt-6"
@@ -96,15 +100,15 @@ export default async function ExplorePage() {
       {/* Category browse section */}
       <section aria-labelledby="browse-heading" className="mt-8">
         <h2 id="browse-heading" className="eland">
-          Browse by Category
+          {tr("Browse by Category")}
         </h2>
         <p className="mt-1 text-base text-text-secondary">
-          {totalLocations || "265+"} locations worldwide
+          {tr(`${totalLocations || "265+"} locations worldwide`)}
         </p>
 
         {tagCounts.length === 0 && (
           <EmptyState className="mt-6">
-            No locations available here yet.
+            {tr("No locations available here yet.")}
           </EmptyState>
         )}
 
@@ -118,11 +122,11 @@ export default async function ExplorePage() {
                 key={tag}
                 href={`/explore/${tag}`}
                 as="h3"
-                title={meta.label}
+                title={tr(meta.label)}
                 badge={<CountPill>{count}</CountPill>}
               >
                 <p className="mt-2 text-base text-text-secondary line-clamp-2">
-                  {meta.description}
+                  {tr(meta.description)}
                 </p>
               </ExploreCard>
             );
@@ -131,11 +135,13 @@ export default async function ExplorePage() {
 
         {/* Country browse card */}
         <CTACard
-          title="Browse by Country"
-          description="Explore weather worldwide — grouped by country and province"
+          title={tr("Browse by Country")}
+          description={tr(
+            "Explore weather worldwide — grouped by country and province",
+          )}
           action={
             <Link href="/explore/country" className="kudu-sm">
-              Browse countries
+              {tr("Browse countries")}
             </Link>
           }
           className="mt-6"

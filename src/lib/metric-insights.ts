@@ -13,6 +13,7 @@
 
 import type { WeatherData, HourlyWeather, DailyWeather } from "./weather";
 import { windDirection, uvLevel } from "./weather";
+import { seaLevelPressure } from "./pressure";
 import { cloudLabel } from "./weather-labels";
 import { UV_SCALE_MAX } from "./weather-scales";
 import { dewPointFromTempHumidity } from "./activity-feasibility";
@@ -766,14 +767,21 @@ export function pressureInsight(w: WeatherData, now: Date): PressureInsight {
   [w, now] = locationFrame(w, now);
   const hourly = w?.hourly;
   const idx = currentIndex(hourly, now);
-  const current =
-    finite(w?.current?.surface_pressure) ?? at(hourly?.surface_pressure, idx);
+  // The feed gives station pressure; the dial, the thresholds below and every
+  // barometer a person knows are sea level (see `seaLevelPressure`).
+  const reduce = (hPa: number | null): number | null =>
+    hPa === null
+      ? null
+      : seaLevelPressure(hPa, w?.elevation, w?.current?.temperature_2m);
+  const current = reduce(
+    finite(w?.current?.surface_pressure) ?? at(hourly?.surface_pressure, idx),
+  );
   if (current === null) {
     return { hPa: 0, trend: "steady", sentence: "Pressure data unavailable." };
   }
 
-  const past = at(hourly?.surface_pressure, idx - PRESSURE_SPAN_HOURS);
-  const ahead = at(hourly?.surface_pressure, idx + PRESSURE_SPAN_HOURS);
+  const past = reduce(at(hourly?.surface_pressure, idx - PRESSURE_SPAN_HOURS));
+  const ahead = reduce(at(hourly?.surface_pressure, idx + PRESSURE_SPAN_HOURS));
   const deltas: number[] = [];
   if (past !== null) deltas.push(current - past);
   if (ahead !== null) deltas.push(ahead - current);

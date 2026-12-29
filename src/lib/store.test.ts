@@ -27,6 +27,8 @@ vi.mock("./rxdb/bridge", () => ({
   _resetBridge: vi.fn(),
 }));
 
+vi.mock("./analytics", () => ({ trackEvent: vi.fn() }));
+
 vi.mock("./rxdb/replication", () => ({
   startReplication: vi.fn().mockResolvedValue(undefined),
   stopReplication: vi.fn().mockResolvedValue(undefined),
@@ -248,6 +250,45 @@ describe("savedLocations", () => {
     ]);
   });
 
+  it("fires location_saved once for a place that was really added", async () => {
+    const { trackEvent } = await import("./analytics");
+    vi.mocked(trackEvent).mockClear();
+    useAppStore.getState().saveLocation("bulawayo");
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith("location_saved", {
+      slug: c("bulawayo"),
+    });
+    // Already saved: no second event.
+    useAppStore.getState().saveLocation("bulawayo");
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it("fires no location_saved at the cap", async () => {
+    const { trackEvent } = await import("./analytics");
+    vi.mocked(trackEvent).mockClear();
+    useAppStore.setState({
+      savedLocations: Array.from(
+        { length: MAX_SAVED_LOCATIONS },
+        (_, i) => `loc-${i}`,
+      ),
+    });
+    useAppStore.getState().saveLocation("one-more");
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+
+  it("fires location_removed only when a place was removed", async () => {
+    const { trackEvent } = await import("./analytics");
+    vi.mocked(trackEvent).mockClear();
+    useAppStore.setState({ savedLocations: [c("harare"), c("bulawayo")] });
+    useAppStore.getState().removeLocation("bulawayo");
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith("location_removed", {
+      slug: c("bulawayo"),
+    });
+    useAppStore.getState().removeLocation("unknown");
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+  });
+
   it("saveLocation triggers RxDB persistence", async () => {
     const { updatePreferences } = await import("./rxdb/bridge");
     vi.mocked(updatePreferences).mockClear();
@@ -257,59 +298,6 @@ describe("savedLocations", () => {
         savedLocations: expect.arrayContaining([c("gweru")]),
       }),
     );
-  });
-});
-
-describe("myWeatherOpen", () => {
-  it("defaults to false", () => {
-    expect(useAppStore.getState().myWeatherOpen).toBe(false);
-  });
-
-  it("openMyWeather sets it to true", () => {
-    useAppStore.getState().openMyWeather();
-    expect(useAppStore.getState().myWeatherOpen).toBe(true);
-  });
-
-  it("closeMyWeather sets it back to false", () => {
-    useAppStore.getState().openMyWeather();
-    useAppStore.getState().closeMyWeather();
-    expect(useAppStore.getState().myWeatherOpen).toBe(false);
-  });
-});
-
-describe("myWeatherTab", () => {
-  it("defaults to location", () => {
-    expect(useAppStore.getState().myWeatherTab).toBe("location");
-  });
-
-  it("openMyWeather() with no argument opens on location (existing callers)", () => {
-    useAppStore.getState().openMyWeather();
-    expect(useAppStore.getState().myWeatherTab).toBe("location");
-  });
-
-  it("openMyWeather(tab) opens on the requested tab", () => {
-    useAppStore.getState().openMyWeather("activities");
-    expect(useAppStore.getState().myWeatherOpen).toBe(true);
-    expect(useAppStore.getState().myWeatherTab).toBe("activities");
-    useAppStore.getState().closeMyWeather();
-    useAppStore.getState().openMyWeather("settings");
-    expect(useAppStore.getState().myWeatherTab).toBe("settings");
-  });
-
-  it("closeMyWeather resets the tab to location", () => {
-    useAppStore.getState().openMyWeather("settings");
-    useAppStore.getState().closeMyWeather();
-    expect(useAppStore.getState().myWeatherTab).toBe("location");
-  });
-
-  it("is not persisted (never written on any persistence path)", () => {
-    const source = readFileSync(resolve(__dirname, "store.ts"), "utf-8");
-    const persistenceLines = source
-      .split("\n")
-      .filter((line) => /updatePreferences|localStorage|partialize/.test(line));
-    for (const line of persistenceLines) {
-      expect(line).not.toContain("myWeatherTab");
-    }
   });
 });
 
@@ -521,35 +509,12 @@ describe("notificationPrefs", () => {
 });
 
 describe("the notifications centre", () => {
-  it("is closed by default, on the list", () => {
+  it("is closed by default, opens and closes", () => {
     expect(useAppStore.getState().notificationsOpen).toBe(false);
-    expect(useAppStore.getState().notificationsView).toBe("list");
-  });
-
-  it("opens on the list, or on the settings when asked, and closes", () => {
     useAppStore.getState().openNotifications();
-    expect(useAppStore.getState()).toMatchObject({
-      notificationsOpen: true,
-      notificationsView: "list",
-    });
-    useAppStore.getState().openNotifications("settings");
-    expect(useAppStore.getState().notificationsView).toBe("settings");
+    expect(useAppStore.getState().notificationsOpen).toBe(true);
     useAppStore.getState().closeNotifications();
     expect(useAppStore.getState().notificationsOpen).toBe(false);
-    // The next open starts on the list again.
-    useAppStore.getState().openNotifications();
-    expect(useAppStore.getState().notificationsView).toBe("list");
-    useAppStore.getState().closeNotifications();
-  });
-
-  it("is safe to use as a click handler: an event opens the list", () => {
-    (
-      useAppStore.getState().openNotifications as unknown as (
-        e: unknown,
-      ) => void
-    )({ type: "click" });
-    expect(useAppStore.getState().notificationsView).toBe("list");
-    useAppStore.getState().closeNotifications();
   });
 });
 
@@ -721,7 +686,6 @@ describe("sectionOrder", () => {
     expect(sectionOrder).toContain("hourlyScroll");
     expect(sectionOrder).toContain("current");
     expect(sectionOrder).toContain("atmospheric");
-    expect(sectionOrder).toContain("activityInvite");
     expect(sectionOrder).toContain("aiSummary");
     expect(sectionOrder.length).toBeGreaterThan(5);
   });
@@ -777,10 +741,10 @@ describe("sectionOrder", () => {
     expect([...DEFAULT_SECTION_ORDER]).toEqual([
       "current",
       "hourlyScroll",
+      "weekAhead",
       "communityLane",
       "atmospheric",
       "reports",
-      "activityInvite",
       "agriculture",
       "aiSummary",
       "aiChat",
@@ -807,10 +771,10 @@ describe("mergeSectionOrder (Bug 2 — union stored order with defaults)", () =>
     expect(merged).toEqual([
       "current",
       "hourlyScroll",
+      "weekAhead",
       "communityLane",
       "atmospheric",
       "reports",
-      "activityInvite",
       "agriculture",
       "aiSummary",
       "aiChat",
@@ -877,18 +841,21 @@ describe("mergeSectionOrder (Bug 2 — union stored order with defaults)", () =>
 });
 
 describe("mergeSectionOrder — the retired activityInsights section", () => {
-  // The long "My Activities" section moved into the Community lane's sheet.
-  // A layout saved before that (localStorage or a synced copy) still lists
-  // its old id; it must be ignored without a crash or a gap, and the small
-  // invitation must appear at its default place.
-  it("drops a stored activityInsights and slots activityInvite in at its default position", () => {
+  // The long "My Activities" section moved into the Community lane's sheet,
+  // and the small invitation section was retired after it (the hero card's
+  // row is the page's one invitation). A layout saved before either (local
+  // storage or a synced copy) still lists those ids; they must be ignored
+  // without a crash or a gap.
+  it("drops a stored activityInsights and activityInvite without a gap", () => {
     const stored = [
       "current",
       "hourlyScroll",
+      "weekAhead",
       "communityLane",
       "atmospheric",
       "reports",
       "activityInsights",
+      "activityInvite",
       "agriculture",
       "aiSummary",
       "aiChat",
@@ -896,6 +863,7 @@ describe("mergeSectionOrder — the retired activityInsights section", () => {
     ];
     const merged = mergeSectionOrder(stored);
     expect(merged).not.toContain("activityInsights");
+    expect(merged).not.toContain("activityInvite");
     expect(merged).toEqual([...DEFAULT_SECTION_ORDER]);
   });
 
@@ -932,7 +900,7 @@ describe("mergeSectionOrder — the retired activityInsights section", () => {
       expect(() => useAppStore.getState().hydrateSectionOrder()).not.toThrow();
       const order = useAppStore.getState().sectionOrder;
       expect(order).not.toContain("activityInsights");
-      expect(order).toContain("activityInvite");
+      expect(order).not.toContain("activityInvite");
       expect(JSON.parse(store.get("mukoko-section-order")!)).toEqual(order);
     } finally {
       vi.unstubAllGlobals();
@@ -955,11 +923,15 @@ describe("selectedForecastModel", () => {
 });
 
 describe("sectionOrder — Community Lane placement", () => {
-  it("places the community lane right after the hourly strip, before the activity invitation", () => {
+  it("places the week ahead right after the hourly strip, and the community lane right after that", () => {
     const order = [...DEFAULT_SECTION_ORDER] as string[];
-    const lane = order.indexOf("communityLane");
-    expect(lane).toBe(order.indexOf("hourlyScroll") + 1);
-    expect(lane).toBeLessThan(order.indexOf("activityInvite"));
+    const week = order.indexOf("weekAhead");
+    expect(week).toBe(order.indexOf("hourlyScroll") + 1);
+    expect(order.indexOf("communityLane")).toBe(week + 1);
+  });
+
+  it("has no activity-invitation section: the hero card's row is the page's one invitation", () => {
+    expect(DEFAULT_SECTION_ORDER).not.toContain("activityInvite");
   });
 });
 

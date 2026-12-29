@@ -12,7 +12,7 @@
  */
 
 export const DEFAULT_LOCALE = "en";
-export const SUPPORTED_LOCALES = ["en", "sn", "nd"] as const;
+export const SUPPORTED_LOCALES = ["en", "zh", "sn", "nd"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 // ── Messages ────────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ const messages: Record<string, Record<string, string>> = {
     "nav.locationFailed": "Unable to detect your location. Select one below.",
 
     // Geolocation status — the single source for denied/error copy, shared
-    // by HomeLanding and MyWeatherModal (previously three hand-rolled copies).
+    // by every place that asks for the position.
     "geo.denied": "Location access denied — please search for your city.",
     "geo.error": "Could not detect location — please search for your city.",
 
@@ -136,6 +136,7 @@ export function t(
 // formatting (e.g., DD/MM/YYYY for en-ZW instead of MM/DD/YYYY for en-US).
 const LOCALE_MAP: Record<Locale, string> = {
   en: "en-ZW",
+  zh: "zh-Hans-CN",
   sn: "sn-ZW",
   nd: "nd-ZW",
 };

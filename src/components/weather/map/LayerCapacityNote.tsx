@@ -1,6 +1,7 @@
 "use client";
 
 import { busySubject, capacityNoteText } from "@/lib/map-capacity";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /** What the retry button is doing; sets its words and whether it takes a tap. */
 export type RetryStatus = "idle" | "checking" | "recent";
@@ -21,7 +22,7 @@ const RETRY_WORDS: Record<RetryStatus, string> = {
  * The words are announced by the page's live region (see useLayerCapacity),
  * which stays mounted; this node is plain content, so it is not read twice.
  *
- * "Try again" is a Mzizi pill control (49 px minimum). While it is checking, or
+ * "Try again" is a Mzizi pill control (45 px minimum). While it is checking, or
  * has just checked, it is `aria-disabled`, not `disabled`: a disabled button
  * drops keyboard focus, and the person would lose their place. The tap is
  * ignored instead. It shows "Checking…" only while its one request is out, and
@@ -42,6 +43,7 @@ export function LayerCapacityNote({
   status: RetryStatus;
   onRetry: () => void;
 }) {
+  const tr = useTranslate();
   const idle = status === "idle";
   return (
     <div
@@ -49,7 +51,7 @@ export function LayerCapacityNote({
       className="mt-2 flex flex-wrap items-center justify-between gap-[var(--gap-floor)]"
     >
       <p className="min-w-0 flex-1 basis-48 text-sm text-text-primary">
-        {capacityNoteText(layerId, fallbackLabel)}
+        {tr(capacityNoteText(layerId, fallbackLabel))}
       </p>
       <button
         type="button"
@@ -59,12 +61,12 @@ export function LayerCapacityNote({
         aria-disabled={idle ? undefined : true}
         aria-busy={status === "checking" ? true : undefined}
         // The visible words stay whole inside the name (label in name).
-        aria-label={
-          idle ? `Try again: ${busySubject(layerId).toLowerCase()}` : undefined
-        }
+        aria-label={tr(
+          idle ? `Try again: ${busySubject(layerId).toLowerCase()}` : undefined,
+        )}
         className="impala-sm shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
       >
-        {RETRY_WORDS[status]}
+        {tr(RETRY_WORDS[status])}
       </button>
     </div>
   );
@@ -75,12 +77,13 @@ export function LayerCapacityNote({
  * is held back, so the map is not silently empty under a legend.
  */
 export function LayerCheckingLine({ layerId }: { layerId: string }) {
+  const tr = useTranslate();
   return (
     <p
       data-slot="layer-checking-line"
       className="mt-2 text-sm text-text-secondary"
     >
-      {`Checking ${busySubject(layerId).toLowerCase()}…`}
+      {tr(`Checking ${busySubject(layerId).toLowerCase()}…`)}
     </p>
   );
 }

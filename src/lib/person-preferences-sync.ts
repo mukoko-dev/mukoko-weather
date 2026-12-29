@@ -490,6 +490,8 @@ export interface PersonSyncController {
   localChanged(): void;
   /** The browser came back online. */
   online(): void;
+  /** The person opened their activities: one pass at once, and its outcome. */
+  now(): Promise<SyncOutcome>;
   stop(): void;
 }
 
@@ -498,10 +500,12 @@ export function createPersonSyncController(
   scheduler: Scheduler,
 ): PersonSyncController {
   let timer: unknown = null;
-  let running = false;
+  let running: Promise<SyncOutcome> | null = null;
   let dirty = false;
   let failures = 0;
+  /** The last answer will not change by waiting; only the person asking again tries it. */
   let stopped = false;
+  let disposed = false;
 
   const clear = () => {
     if (timer !== null) scheduler.clearTimeout(timer);
@@ -521,15 +525,22 @@ export function createPersonSyncController(
       dirty = true;
       return;
     }
-    running = true;
-    let outcome: SyncOutcome;
-    try {
-      outcome = await run();
-    } catch {
-      outcome = { kind: "retry" };
-    }
-    running = false;
-    if (stopped) return;
+    await runNow();
+  }
+
+  function runNow(): Promise<SyncOutcome> {
+    running = run()
+      .catch((): SyncOutcome => ({ kind: "retry" }))
+      .then((outcome) => {
+        running = null;
+        settle(outcome);
+        return outcome;
+      });
+    return running;
+  }
+
+  function settle(outcome: SyncOutcome): void {
+    if (disposed) return;
     if (outcome.kind === "stopped") {
       stopped = true;
       clear();
@@ -562,7 +573,18 @@ export function createPersonSyncController(
       if (stopped || running || failures === 0) return;
       schedule(1_000);
     },
+    now: () => {
+      if (disposed) {
+        return Promise.resolve({ kind: "stopped", reason: "disposed" });
+      }
+      // A pass in the air answers for both.
+      if (running) return running;
+      stopped = false;
+      clear();
+      return runNow();
+    },
     stop: () => {
+      disposed = true;
       stopped = true;
       clear();
     },

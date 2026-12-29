@@ -8,6 +8,7 @@
 
 import type { WeatherData, HourlyWeather, DailyWeather } from "./weather";
 import { windDirection, uvLevel } from "./weather";
+import { seaLevelPressure } from "./pressure";
 import { dewPointFromTempHumidity } from "./activity-feasibility";
 import { currentHourIndex, locationClockLabel } from "./location-time";
 import {
@@ -103,6 +104,8 @@ export function metricSeries(
   hourly: HourlyWeather | undefined,
   offsetSeconds: number,
   now: Date,
+  /** The place's height (m): pressure is read at sea level (see `pressure.ts`). */
+  elevationM?: number | null,
 ): MetricSeriesPoint[] {
   if (!hourly?.time?.length) return [];
   const start = currentHourIndex(hourly.time, offsetSeconds, now);
@@ -130,7 +133,9 @@ export function metricSeries(
           ? dew
           : dewPointFromTempHumidity(temp, rh),
       ),
-      pressure: Math.round(num(hourly.surface_pressure?.[idx])),
+      pressure: Math.round(
+        seaLevelPressure(num(hourly.surface_pressure?.[idx]), elevationM, temp),
+      ),
     });
   }
   return points;
@@ -175,7 +180,7 @@ const ABOUT: Record<MetricKind, string> = {
   humidity:
     "Relative humidity is how full the air is with water vapour. The dew point is the temperature at which that vapour turns to dew: above 20 degrees the air feels muggy.",
   pressure:
-    "Air pressure at the surface. A steady fall often comes before wind and rain, a steady rise before fair weather.",
+    "Air pressure, reduced to sea level so places at any height read on the same scale. A steady fall often comes before wind and rain, a steady rise before fair weather.",
   sun: "Sunrise and sunset in the place's own time zone, and how long the day is. The dotted line shows where the sun is on its arc now.",
   moon: "The moon phase and how much of its face is lit. The phase is the same everywhere on Earth, but it looks mirrored in the southern hemisphere.",
   averages:

@@ -12,9 +12,11 @@ import { describe, expect, it } from "vitest";
 import {
   SHARE_PAGE_LABEL,
   ShareControl,
+  ShareNote,
   buildShareData,
   pageAddress,
   shareLabel,
+  shareSurface,
 } from "./ShareControl";
 
 const source = readFileSync(resolve(__dirname, "ShareControl.tsx"), "utf-8");
@@ -65,10 +67,13 @@ describe("ShareControl: one control for every page", () => {
   });
 
   it("shows its note on a card surface: readable over the sky and over the cards that scroll under the group", () => {
-    const note = source.match(/"(serval [^"]*)"/)?.[1] ?? "";
-    expect(note).toContain("text-text-primary");
-    expect(note).toContain("absolute top-full right-0");
-    expect(note).not.toContain("sky-fg");
+    const html = renderToStaticMarkup(
+      createElement(ShareNote, { note: "Link copied", className: "fixed" }),
+    );
+    expect(html).toContain("serval fixed");
+    expect(html).toContain("text-text-primary");
+    expect(html).toContain("Link copied");
+    expect(source).not.toContain("sky-fg");
   });
 });
 
@@ -154,23 +159,44 @@ describe("ShareControl: behaviour", () => {
     );
     expect(source).toContain("Link copied");
     expect(source).toContain("Copy failed");
-    expect(source).toContain("setCopied(true)");
-    expect(source).toContain("setCopyFailed(true)");
+    expect(source).toContain('setNote("Link copied")');
+    expect(source).toContain('setNote("Copy failed")');
     // No clipboard (an insecure origin) is a failure to say, not a throw.
     expect(source).toContain("!navigator.clipboard");
   });
 
   it("clears each note after 2 seconds, and its timer on unmount", () => {
-    expect(
-      source.match(
-        /setTimeout\(\(\) => set(Copied|CopyFailed)\(false\), 2000\)/g,
-      ),
-    ).toHaveLength(2);
-    expect(source.match(/return \(\) => clearTimeout\(t\)/g)).toHaveLength(2);
+    expect(source).toContain('setTimeout(() => setNote(""), 2000)');
+    expect(source).toContain("return () => clearTimeout(t)");
   });
 
   it("links a place to https://weather.mukoko.com/{slug}", () => {
     expect(source).toContain('const BASE_URL = "https://weather.mukoko.com"');
     expect(source).toContain("`${BASE_URL}/${place.slug}`");
+  });
+});
+
+describe("shareSurface: what the share event names", () => {
+  const harare = { name: "Harare", slug: "harare" };
+
+  it("is the place for a place's own page", () => {
+    expect(shareSurface(harare, "/harare")).toBe("place");
+  });
+
+  it("is the forecast for a place's forecast page, with or without a trailing slash", () => {
+    expect(shareSurface(harare, "/harare/forecast")).toBe("forecast");
+    expect(shareSurface(harare, "/harare/forecast/")).toBe("forecast");
+  });
+
+  it("is the app for any page with no place on screen", () => {
+    expect(shareSurface(null, "/help")).toBe("app");
+    expect(shareSurface(undefined, "/")).toBe("app");
+  });
+
+  it("is sent when the control is tapped, and carries the surface, never the place", () => {
+    expect(source).toContain('trackEvent("share", {');
+    expect(source).toContain(
+      "surface: shareSurface(place, window.location.pathname)",
+    );
   });
 });

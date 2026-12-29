@@ -9,6 +9,11 @@
 //! | `*/15 * * * *`    | warm           | refresh the forecast cache for the popular places          |
 //! | `30 21 * * *`     | history        | one `place_daily` row per seed place (23:30 in Harare)      |
 //! | `15 2 * * *`      | maintenance    | `station_daily` rollup, retention to R2, raw cleanup, limits |
+//! | `5 0,12 * * *`    | verify         | the forecast for the verification airports, at 00Z and 12Z  |
+//!
+//! The verify tick and the METAR pairing that rides on the maintenance tick
+//! do nothing unless `VERIFY_ENABLED` is `true` (#634): the table they write
+//! is a D1 migration the owner applies first.
 
 use chrono::{DateTime, Duration, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
@@ -16,6 +21,7 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
 use crate::places::{resolve_seed, seed, Place};
+use crate::verification::{issue_slot, AIRPORTS};
 
 /// The cache-warming schedule. Every tick refreshes each popular place once,
 /// so the provider budget is `places x 96` calls a day.
@@ -25,6 +31,9 @@ pub const CRON_WARM: &str = "*/15 * * * *";
 pub const CRON_HISTORY: &str = "30 21 * * *";
 /// The maintenance schedule: rollups and retention, at a quiet hour.
 pub const CRON_MAINTENANCE: &str = "15 2 * * *";
+/// The forecast-verification schedule: five minutes after the 00Z and 12Z
+/// slots, so the forecast read is the one a person would have got then (#634).
+pub const CRON_VERIFY: &str = "5 0,12 * * *";
 /// Ticks a day of [`CRON_WARM`].
 pub const WARM_TICKS_PER_DAY: usize = 96;
 
@@ -65,6 +74,13 @@ pub enum Job {
     RawCleanup { prefix: String },
     /// Delete rate-limit events older than this.
     RateEvents { before_ms: i64 },
+    /// Record the forecast for these airports (ICAO codes) at the 00Z or 12Z
+    /// slot `issued_ms`, for the verification scoreboard (#634). The slot is
+    /// fixed when the job is planned, so a retry records the same slot.
+    VerifyForecast { icaos: Vec<String>, issued_ms: i64 },
+    /// Pair the recorded forecasts of these airports with the METARs that
+    /// followed (#634).
+    VerifyObserve { icaos: Vec<String> },
 }
 
 /// Which schedule fired.
@@ -73,6 +89,7 @@ pub enum Tick {
     Warm,
     History,
     Maintenance,
+    Verify,
 }
 
 impl Tick {
@@ -82,6 +99,7 @@ impl Tick {
             CRON_WARM => Some(Tick::Warm),
             CRON_HISTORY => Some(Tick::History),
             CRON_MAINTENANCE => Some(Tick::Maintenance),
+            CRON_VERIFY => Some(Tick::Verify),
             _ => None,
         }
     }
@@ -93,9 +111,20 @@ pub struct Settings {
     pub warm_places: Option<String>,
     pub retention_days: Option<String>,
     pub raw_retention_days: Option<String>,
+    pub verify_enabled: Option<String>,
 }
 
 impl Settings {
+    /// `VERIFY_ENABLED`: the verification jobs run only when it is `true` (or
+    /// `1`). Off by default, so a deploy before the D1 migration is applied
+    /// plans nothing and fails nothing.
+    pub fn verify_enabled(&self) -> bool {
+        matches!(
+            self.verify_enabled.as_deref().map(str::trim),
+            Some("true" | "1")
+        )
+    }
+
     /// `RETENTION_DAYS`, never below a week.
     pub fn retention_days(&self) -> u32 {
         parse_days(self.retention_days.as_deref(), DEFAULT_RETENTION_DAYS, 7)
@@ -148,6 +177,14 @@ fn slug_batches<'a>(places: impl Iterator<Item = &'a Place>) -> Vec<Vec<String>>
         .collect()
 }
 
+/// The verification airports in queue messages of [`PLACES_PER_MESSAGE`].
+fn icao_batches() -> Vec<Vec<String>> {
+    AIRPORTS
+        .chunks(PLACES_PER_MESSAGE)
+        .map(|chunk| chunk.iter().map(|c| (*c).to_owned()).collect())
+        .collect()
+}
+
 /// The jobs one tick puts on the queue.
 pub fn plan(tick: Tick, now: DateTime<Utc>, settings: &Settings) -> Vec<Job> {
     match tick {
@@ -159,6 +196,14 @@ pub fn plan(tick: Tick, now: DateTime<Utc>, settings: &Settings) -> Vec<Job> {
             .into_iter()
             .map(|slugs| Job::PlaceHistory { slugs })
             .collect(),
+        Tick::Verify if !settings.verify_enabled() => Vec::new(),
+        Tick::Verify => {
+            let issued_ms = issue_slot(now).timestamp_millis();
+            icao_batches()
+                .into_iter()
+                .map(|icaos| Job::VerifyForecast { icaos, issued_ms })
+                .collect()
+        }
         Tick::Maintenance => {
             let mut jobs = vec![Job::StationRollup {
                 date: previous_utc_day(now).format("%Y-%m-%d").to_string(),
@@ -179,6 +224,13 @@ pub fn plan(tick: Tick, now: DateTime<Utc>, settings: &Settings) -> Vec<Job> {
             jobs.push(Job::RateEvents {
                 before_ms: (now - Duration::days(1)).timestamp_millis(),
             });
+            if settings.verify_enabled() {
+                jobs.extend(
+                    icao_batches()
+                        .into_iter()
+                        .map(|icaos| Job::VerifyObserve { icaos }),
+                );
+            }
             jobs
         }
     }
@@ -327,6 +379,7 @@ mod tests {
         assert_eq!(Tick::from_cron("*/15 * * * *"), Some(Tick::Warm));
         assert_eq!(Tick::from_cron("30 21 * * *"), Some(Tick::History));
         assert_eq!(Tick::from_cron("15 2 * * *"), Some(Tick::Maintenance));
+        assert_eq!(Tick::from_cron("5 0,12 * * *"), Some(Tick::Verify));
         assert_eq!(Tick::from_cron("0 0 * * *"), None);
     }
 
@@ -383,6 +436,89 @@ mod tests {
                 before_ms: (now - Duration::days(1)).timestamp_millis()
             })
         );
+    }
+
+    fn enabled() -> Settings {
+        Settings {
+            verify_enabled: Some("true".into()),
+            ..Settings::default()
+        }
+    }
+
+    #[test]
+    fn verification_is_off_unless_switched_on() {
+        for v in [None, Some(""), Some("false"), Some("0"), Some("yes")] {
+            let s = Settings {
+                verify_enabled: v.map(String::from),
+                ..Settings::default()
+            };
+            assert!(!s.verify_enabled(), "{v:?}");
+            assert!(plan(Tick::Verify, at(2026, 12, 5, 0), &s).is_empty());
+            assert!(!plan(Tick::Maintenance, at(2026, 12, 5, 2), &s)
+                .iter()
+                .any(|j| matches!(j, Job::VerifyObserve { .. })));
+        }
+        for v in ["true", " true ", "1"] {
+            let s = Settings {
+                verify_enabled: Some(v.into()),
+                ..Settings::default()
+            };
+            assert!(s.verify_enabled(), "{v:?}");
+        }
+    }
+
+    #[test]
+    fn verify_plan_covers_every_airport_once_in_the_slot() {
+        // A run a few minutes after 12Z belongs to the 12Z slot.
+        let now = Utc.with_ymd_and_hms(2026, 12, 5, 12, 5, 0).unwrap();
+        let jobs = plan(Tick::Verify, now, &enabled());
+        let slot = at(2026, 12, 5, 12).timestamp_millis();
+        let mut seen: Vec<String> = Vec::new();
+        for j in &jobs {
+            let Job::VerifyForecast { icaos, issued_ms } = j else {
+                panic!("unexpected job {j:?}");
+            };
+            assert_eq!(*issued_ms, slot);
+            assert!(icaos.len() <= PLACES_PER_MESSAGE);
+            seen.extend(icaos.iter().cloned());
+        }
+        let expected: Vec<String> = AIRPORTS.iter().map(|c| (*c).to_owned()).collect();
+        assert_eq!(seen, expected);
+    }
+
+    #[test]
+    fn maintenance_pairs_every_airport_when_enabled() {
+        let jobs = plan(Tick::Maintenance, at(2026, 12, 5, 2), &enabled());
+        let paired: Vec<String> = jobs
+            .iter()
+            .filter_map(|j| match j {
+                Job::VerifyObserve { icaos } => Some(icaos.clone()),
+                _ => None,
+            })
+            .flatten()
+            .collect();
+        let expected: Vec<String> = AIRPORTS.iter().map(|c| (*c).to_owned()).collect();
+        assert_eq!(paired, expected);
+        // The rest of the maintenance plan is unchanged.
+        assert!(matches!(jobs[0], Job::StationRollup { .. }));
+    }
+
+    #[test]
+    fn verify_jobs_survive_the_queue() {
+        let jobs = vec![
+            Job::VerifyForecast {
+                icaos: vec!["FVRG".into(), "FAOR".into()],
+                issued_ms: 1_796_428_800_000,
+            },
+            Job::VerifyObserve {
+                icaos: vec!["FVRG".into()],
+            },
+        ];
+        let text = serde_json::to_string(&jobs).unwrap();
+        assert!(text.contains(r#""job":"verify_forecast""#));
+        assert!(text.contains(r#""job":"verify_observe""#));
+        let back: Vec<Job> = serde_json::from_str(&text).unwrap();
+        assert_eq!(back, jobs);
     }
 
     #[test]

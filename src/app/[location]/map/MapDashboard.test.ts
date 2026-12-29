@@ -37,7 +37,7 @@ describe("MapDashboard — close and legend", () => {
     expect(source).toContain('id="map-legend-title"');
     expect(source).toContain("chip.legend.segments");
     expect(source).toContain("{chip.legend.unit}");
-    expect(source).toMatch(/Legend, \{chip\.legend\.unit\}/);
+    expect(source).toMatch(/Legend, \$\{chip\.legend\.unit\}/);
     expect(source).toContain("chip?.legend.note");
   });
 });
@@ -143,7 +143,7 @@ describe("MapDashboard — bottom sheet", () => {
   it("collapses chips, model picker and timeline but always keeps the legend and credits", () => {
     expect(source).toContain("hidden={!sheetOpen}");
     expect(source).toMatch(
-      /aria-label=\{\s*sheetOpen \? "Collapse map layers" : "Expand map layers"/,
+      /aria-label=\{tr\(\s*sheetOpen \? "Collapse map layers" : "Expand map layers"/,
     );
     // The credits sit outside the collapsible body.
     const body = source.indexOf("hidden={!sheetOpen}");
@@ -217,11 +217,10 @@ describe("MapDashboard — timeline load speed (#266)", () => {
     expect(source).toContain('import("maplibre-gl").catch(');
   });
 
-  it("preconnects to MapTiler from the server page", () => {
+  it("fetches the base map's index from the server page, as MapLibre will ask for it", () => {
     const page = readFileSync(resolve(__dirname, "page.tsx"), "utf-8");
-    expect(page).toContain('import { preconnect } from "react-dom";');
     expect(page).toContain(
-      'preconnect("https://api.maptiler.com", { crossOrigin: "anonymous" });',
+      'preload(BASE_MAP_TILEJSON_URL, { as: "fetch", crossOrigin: "anonymous" });',
     );
   });
 });
@@ -260,8 +259,8 @@ describe("MapDashboard — overlay sources and credits", () => {
     expect(source).toContain(
       '<MapCredits credits={credits} className="text-center" />',
     );
-    // No hand-written MapTiler line left behind.
-    expect(source).not.toContain('href="https://www.maptiler.com/"');
+    // No hand-written credit line.
+    expect(source).not.toContain("openstreetmap.org/copyright");
   });
 
   it("looks up the GIBS frames that exist before animating satellite imagery", () => {
@@ -295,7 +294,7 @@ describe("MapDashboard — overlay sources and credits", () => {
 describe("MapDashboard — wildfire legend", () => {
   it("prints the marker's swatch with its name, ringed like every data fill", () => {
     expect(source).toContain("chip?.legend.marker");
-    expect(source).toContain("{chip.legend.marker.label}");
+    expect(source).toContain("{tr(chip.legend.marker.label)}");
     expect(source).toContain("chip.legend.marker.className,");
     // The swatch is decorative: the name beside it carries the meaning.
     expect(source).toMatch(
@@ -309,13 +308,13 @@ describe("MapDashboard — wildfire legend", () => {
     expect(limitsAt).toBeGreaterThan(-1);
     // The legend header is always shown; the layer chips and timeline collapse.
     expect(limitsAt).toBeLessThan(bodyAt);
-    expect(source).toContain("{chip.legend.limits}");
+    expect(source).toContain("{tr(chip.legend.limits)}");
     // Full width, not squeezed between the layer icon and the chevron; the
     // note and the day on screen sit with it (one line, not two).
     const block = source.slice(limitsAt, source.indexOf("<div id={sheetId}"));
     expect(block).toContain('<div className="mt-2 text-sm">');
-    expect(block).toContain("{chip.legend.note}");
-    expect(block).toContain("{chip.legend.limits}");
+    expect(block).toContain("{tr(chip.legend.note)}");
+    expect(block).toContain("{tr(chip.legend.limits)}");
   });
 
   it("says which UTC day the frame on screen is (and 'so far' for today)", () => {

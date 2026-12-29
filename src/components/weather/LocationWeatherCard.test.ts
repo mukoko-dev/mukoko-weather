@@ -19,7 +19,7 @@ describe("LocationWeatherCard — structure", () => {
   });
 
   it("renders the ready card as one link named by accessibleName", () => {
-    expect(source).toMatch(/<Link\s[^>]*aria-label=\{accessibleName\}/);
+    expect(source).toMatch(/<Link\s[^>]*aria-label=\{tr\(accessibleName\)\}/);
   });
 
   it("paints a mineral plate from the condition and day/night, with a mineral border on all four sides", () => {
@@ -43,7 +43,7 @@ describe("LocationWeatherCard — structure", () => {
 
 describe("LocationWeatherCard — loading and error states", () => {
   it("shows a same-size skeleton with role=status and aria-label=Loading", () => {
-    expect(source).toMatch(/role="status"\s+aria-label="Loading"/);
+    expect(source).toMatch(/role="status"\s+aria-label=\{tr\("Loading"\)\}/);
     expect(source).toContain('aria-busy="true"');
     expect(source).toContain("chameleon");
   });
@@ -57,7 +57,9 @@ describe("LocationWeatherCard — loading and error states", () => {
 describe("LocationWeatherCard — edit mode", () => {
   it("swaps the link for a non-navigating tile with a remove control", () => {
     expect(source).toContain("editing && onRemove");
-    expect(source).toContain("aria-label={removeLabel ?? `Remove ${name}`}");
+    expect(source).toContain(
+      "aria-label={tr(removeLabel ?? `Remove ${name}`)}",
+    );
   });
 
   it("hides the ⋯ menu while editing", () => {

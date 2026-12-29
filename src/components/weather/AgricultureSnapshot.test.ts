@@ -38,7 +38,7 @@ describe("AgricultureSnapshot", () => {
   });
 
   it("asks signed-in users without crops to pick them", () => {
-    expect(src).toContain('openMyWeather("activities")');
+    expect(src).toContain('profileHref("activities")');
   });
 
   it("offers sign-in to anonymous users with a returnTo", () => {
@@ -84,6 +84,8 @@ describe("AgricultureSnapshot", () => {
 
   it("has an accessible, aspect-matched skeleton", () => {
     expect(skeletons).toContain("export function AgricultureSnapshotSkeleton");
-    expect(skeletons).toContain('aria-label="Loading agriculture snapshot"');
+    expect(skeletons).toContain(
+      'aria-label={tr("Loading agriculture snapshot")}',
+    );
   });
 });

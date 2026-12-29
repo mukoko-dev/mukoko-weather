@@ -20,6 +20,7 @@ import {
 import { AIR_QUALITY_LAYER_ID, writeStoredMapLayer } from "@/lib/map-layers";
 import { GradientScale } from "./widgets";
 import { MetricValue } from "./MetricValue";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface Props {
   open: boolean;
@@ -44,6 +45,7 @@ function rememberAirQualityLayer() {
  * Colour is never the only signal: each band has its name and range printed.
  */
 export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
+  const tr = useTranslate();
   const band = aqiBand(reading.aqi);
   const guidance = guidanceFor(reading);
   const rows = pollutantRows(reading);
@@ -52,7 +54,7 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent
-        heading="Air quality"
+        heading={tr("Air quality")}
         headingClassName="hornbill text-sm"
         aria-describedby="air-quality-guidance"
         className="pb-6"
@@ -61,16 +63,20 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
           <header className="flex flex-col gap-1">
             <MetricValue>
               {reading.aqi}{" "}
-              <span className="giraffe">{AQI_BAND_LABELS[band]}</span>
+              <span className="giraffe">{tr(AQI_BAND_LABELS[band])}</span>
             </MetricValue>
-            <p className="dove">US EPA Air Quality Index, 0 to 500</p>
+            <p className="dove">
+              {tr(
+                "US EPA Air Quality Index, 0 to 500. It averages particles over the last 24 hours; the amounts below are for right now.",
+              )}
+            </p>
           </header>
 
-          <section aria-label="Where the index sits on the scale">
+          <section aria-label={tr("Where the index sits on the scale")}>
             <GradientScale
               positionPct={aqiScalePct(reading.aqi)}
               stops="aqi"
-              label={`US AQI ${reading.aqi}, ${AQI_BAND_LABELS[band]}`}
+              label={tr(`US AQI ${reading.aqi}, ${AQI_BAND_LABELS[band]}`)}
             />
             <ul className="mt-[var(--space-stack)] grid grid-cols-2 gap-x-3 gap-y-1 text-sm text-text-secondary">
               {AQI_RANGES.map(({ band: b, range }) => (
@@ -81,8 +87,8 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
                     b === band ? "font-medium text-text-primary" : undefined
                   }
                 >
-                  {AQI_BAND_LABELS[b]}{" "}
-                  <span className="tabular-nums">{range}</span>
+                  {tr(AQI_BAND_LABELS[b])}{" "}
+                  <span className="tabular-nums">{tr(range)}</span>
                 </li>
               ))}
             </ul>
@@ -90,12 +96,12 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
 
           <section aria-labelledby="aq-guidance-heading">
             <h3 id="aq-guidance-heading" className="giraffe mb-1">
-              What it means for you
+              {tr("What it means for you")}
             </h3>
             <DialogDescription id="air-quality-guidance" className="gazelle">
-              {guidance.text}
+              {tr(guidance.text)}
             </DialogDescription>
-            <p className="dove mt-2">{guidance.disclaimer}</p>
+            <p className="dove mt-2">{tr(guidance.disclaimer)}</p>
           </section>
 
           <section aria-labelledby="aq-pollutants-heading">
@@ -103,7 +109,7 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
               id="aq-pollutants-heading"
               className="giraffe mb-[var(--space-stack)]"
             >
-              Pollutants
+              {tr("Pollutants")}
             </h3>
             <ul className="flex flex-col">
               {rows.map((r) => (
@@ -119,33 +125,38 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
                       </span>
                       {r.isMain && (
                         <span className="ml-2 inline-block whitespace-nowrap rounded-[var(--radius-sm)] bg-surface-dim px-1.5 py-0.5 text-sm font-medium text-text-primary">
-                          Main pollutant
+                          {tr("Main pollutant")}
                         </span>
                       )}
                     </p>
-                    {r.who && <p className="dove">{r.who}</p>}
+                    {r.who && <p className="dove">{tr(r.who)}</p>}
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="tabular-nums text-text-primary">
-                      {r.valueText ?? "No data"}
+                      {tr(r.valueText ?? "No data")}
                     </p>
                     {r.subIndex !== null && (
-                      <p className="dove tabular-nums">Index {r.subIndex}</p>
+                      <p className="dove tabular-nums">
+                        {tr(`Index ${r.subIndex}`)}
+                      </p>
                     )}
                   </div>
                 </li>
               ))}
             </ul>
             <p className="dove mt-2">
-              WHO 2021 guidelines are 24-hour values; these are current
-              readings, so the comparison is a guide only.
+              {tr(
+                "WHO 2021 guidelines are 24-hour values; these are current readings, so the comparison is a guide only.",
+              )}
             </p>
           </section>
 
           <p className="dove">
-            {[reading.source ? `Source: ${reading.source}` : null, updated]
-              .filter(Boolean)
-              .join(" · ")}
+            {tr(
+              [reading.source ? `Source: ${reading.source}` : null, updated]
+                .filter(Boolean)
+                .join(" · "),
+            )}
           </p>
 
           {slug && (
@@ -154,7 +165,7 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
               onClick={rememberAirQualityLayer}
               className="impala w-full text-center"
             >
-              See air quality on the map
+              {tr("See air quality on the map")}
             </Link>
           )}
 
@@ -162,9 +173,9 @@ export function AirQualityDetail({ open, reading, slug, now, onClose }: Props) {
             <Button
               variant="outline"
               className="w-full"
-              aria-label="Close sheet"
+              aria-label={tr("Close sheet")}
             >
-              Close
+              {tr("Close")}
             </Button>
           </DialogClose>
         </div>

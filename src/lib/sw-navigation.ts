@@ -31,6 +31,7 @@
  *   caches of every other version when it activates, so a deploy never serves
  *   HTML that names chunks the new build no longer has.
  */
+import { LANGUAGE_PARAM } from "./language";
 
 /** Response header the edge proxy sets on a page that is safe to keep. */
 export const SHELL_HEADER = "x-mukoko-shell";
@@ -69,6 +70,7 @@ export const RESERVED_ROUTES: ReadonlySet<string> = new Set([
   "auth",
   "callback",
   "profile",
+  "settings",
   "developers",
   "releases",
   "login",
@@ -141,11 +143,13 @@ export type NavigationKind = "shell" | "auth" | "other";
 
 /**
  * `shell`: a page the worker may serve from its copy. `auth`: signing in or
- * out, which drops every copy. `other`: network first, offline shell as the
+ * out, or changing language, which drops every copy. `other`: network first, offline shell as the
  * fallback.
  */
 export function classifyNavigation(url: URL): NavigationKind {
   const path = url.pathname;
+  // `?lang=` opens the app in another language: every copy is in the old one.
+  if (url.searchParams.has(LANGUAGE_PARAM)) return "auth";
   if (path === "/callback" || path === "/auth" || path.startsWith("/auth/")) {
     return "auth";
   }

@@ -25,7 +25,7 @@ import { fetchAgriculture } from "@/lib/agriculture-client";
 import type { WeatherLocation } from "@/lib/locations";
 import type { Season } from "@/lib/weather";
 import type { AISummaryUser } from "@/components/weather/AISummary";
-import { seasonLabel } from "@/lib/season-names";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 const AgricultureSnapshot = lazy(() =>
   import("@/components/weather/AgricultureSnapshot").then((m) => ({
@@ -74,6 +74,7 @@ type Result =
   | { key: string; ok: false };
 
 export function AgricultureDashboard({ location, season, user }: Props) {
+  const tr = useTranslate();
   const selected = useAppStore((s) => s.selectedActivities);
   const crops = useMemo(() => farmingActivities(selected), [selected]);
   const url = agricultureUrl(location, crops);
@@ -102,7 +103,7 @@ export function AgricultureDashboard({ location, season, user }: Props) {
   return (
     <PageShell
       width="wide"
-      label={`Agriculture insights for ${location.name}`}
+      label={tr(`Agriculture insights for ${location.name}`)}
       className="overflow-x-clip"
       breadcrumb={[
         { label: "Home", href: "/" },
@@ -110,14 +111,13 @@ export function AgricultureDashboard({ location, season, user }: Props) {
         { label: "Agriculture" },
       ]}
     >
-      <h1 className="elephant">{location.name} Agriculture</h1>
+      <h1 className="elephant">{tr(`${location.name} Agriculture`)}</h1>
       <p className="mt-1 text-base text-text-secondary">
-        {location.province} &middot; {location.elevation}m &middot;{" "}
-        {data?.season ? seasonLabel(data.season) : seasonLabel(season)}
+        {tr(`${location.province} · ${location.elevation}m`)}
       </p>
 
       <div className="mt-4 mb-6">
-        <SeasonBadge season={season} />
+        <SeasonBadge season={data?.season ?? season} />
       </div>
 
       <div className="herd">
@@ -133,10 +133,11 @@ export function AgricultureDashboard({ location, season, user }: Props) {
 
         {unavailable && (
           <p role="status" className="acacia gazelle">
-            Farm data is unavailable right now. Check back shortly; the
-            location&apos;s forecast is still on its{" "}
+            {tr(
+              "Farm data is unavailable right now. Check back shortly; the location's forecast is still on its ",
+            )}
             <Link href={`/${location.slug}/forecast`} className="sunbird">
-              forecast page
+              {tr("forecast page")}
             </Link>
             .
           </p>
@@ -229,7 +230,7 @@ export function AgricultureDashboard({ location, season, user }: Props) {
           </ChartErrorBoundary>
         </LazySection>
 
-        {data?.attribution && <p className="dove">{data.attribution}</p>}
+        {data?.attribution && <p className="dove">{tr(data.attribution)}</p>}
       </div>
     </PageShell>
   );
