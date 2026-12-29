@@ -2,7 +2,6 @@
 
 import { lazy, Suspense, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { NotificationsMount } from "@/components/layout/NotificationsMount";
 import {
@@ -26,7 +25,7 @@ import { LOCATIONS_HREF } from "@/lib/locations-href";
 import { useSkyHero } from "@/lib/sky-hero";
 import { useAppStore } from "@/lib/store";
 import { useAlertBadge } from "@/lib/use-alerts";
-import { isValidImageUrl, type PublicUser } from "@/lib/user-display";
+import { useProfilePicture } from "@/lib/use-profile-picture";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 // Code-split: neither is in a page's first JavaScript.
@@ -64,10 +63,7 @@ export function SiteHeader() {
   const place = useSkyHero()?.place ?? null;
   const share = useShare(place);
   const alerts = useAlertBadge();
-  // AuthKit's `useAuth()` is hydrated via `<AuthKitProvider initialAuth={…}>`
-  // in the root layout, so this renders with the right state on first paint.
-  const user = useAuth().user as PublicUser | null;
-  const picture = user?.profilePictureUrl;
+  const picture = useProfilePicture();
   const onClick = useInAppLinks();
   // The widget inside other people's pages has the name and nothing to press.
   const full = showsQuickActions(pathname);
@@ -112,10 +108,7 @@ export function SiteHeader() {
                       active:
                         pathname === profileHref() ||
                         pathname === settingsHref(),
-                      avatarUrl:
-                        picture && isValidImageUrl(picture)
-                          ? picture
-                          : undefined,
+                      avatarUrl: picture,
                       unread: alerts,
                     },
                   }

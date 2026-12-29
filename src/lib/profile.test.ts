@@ -26,7 +26,12 @@ vi.mock("./observability", () => ({
   logWarn: vi.fn(),
 }));
 
-import { getMyProfile, getMyOrganizations, updateMyName } from "./profile";
+import {
+  getMyOrganizations,
+  getMyPicture,
+  getMyProfile,
+  updateMyName,
+} from "./profile";
 
 const user = {
   id: "user_01",
@@ -108,6 +113,46 @@ describe("getMyProfile", () => {
     const p = await getMyProfile(user);
     expect(p.personId).toBeNull();
     expect(p.givenName).toBe("Session");
+  });
+});
+
+describe("getMyPicture", () => {
+  const PHOTO = "https://profile-images.mukoko.com/person/p1/avatar-1.jpg";
+
+  it("is the photo on the caller's own record", async () => {
+    personsFindOne.mockResolvedValue({ _id: "p1", picture: PHOTO });
+    expect(await getMyPicture("user_01")).toBe(PHOTO);
+    expect(personsFindOne.mock.calls[0][0]).toEqual({
+      workosUserId: "user_01",
+    });
+  });
+
+  it("follows a joined account to the one it was joined to", async () => {
+    personsFindOne
+      .mockResolvedValueOnce({
+        _id: "p2",
+        isActive: false,
+        picture: null,
+        mergedIntoPersonId: "p1",
+      })
+      .mockResolvedValueOnce({ _id: "p1", isActive: true, picture: PHOTO });
+    expect(await getMyPicture("user_02")).toBe(PHOTO);
+    expect(personsFindOne.mock.calls[1][0]).toEqual({ _id: "p1" });
+  });
+
+  it.each([
+    ["no record", null],
+    ["no photo", { _id: "p1", picture: null }],
+    ["a closed account", { _id: "p1", isActive: false, picture: PHOTO }],
+    ["accounts joined in a loop", { _id: "p1", mergedIntoPersonId: "p1" }],
+  ])("is null for %s", async (_what, doc) => {
+    personsFindOne.mockResolvedValue(doc);
+    expect(await getMyPicture("user_01")).toBeNull();
+  });
+
+  it("rejects when the record could not be read", async () => {
+    personsFindOne.mockRejectedValue(new Error("down"));
+    await expect(getMyPicture("user_01")).rejects.toThrow("down");
   });
 });
 
