@@ -202,6 +202,14 @@ describe("resolveOwnerPersonId", () => {
     expect(upsertPlatformPerson).not.toHaveBeenCalled();
   });
 
+  it("is the account a joined one was joined to", async () => {
+    personsFindOne
+      .mockResolvedValueOnce({ _id: "person-old", mergedIntoPersonId: "main" })
+      .mockResolvedValueOnce({ _id: "main" });
+    expect(await resolveOwnerPersonId(user)).toBe("main");
+    expect(upsertPlatformPerson).not.toHaveBeenCalled();
+  });
+
   it("creates the person when missing and returns the new _id", async () => {
     personsFindOne.mockResolvedValueOnce(null);
     upsertPlatformPerson.mockResolvedValueOnce({

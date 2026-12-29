@@ -19,7 +19,7 @@
  * (owner decision, 2026-11-04: "the most logical and the easiest to migrate"),
  * written like `updateMyName` in `profile.ts` and `updateProfileAction`:
  * matched on the verified WorkOS user id from the session (never an id from
- * the request), through the shared `identityDb()` accessor of `mongo.ts`, an
+ * the request) and followed to the account it was joined to, through the shared `identityDb()` accessor of `mongo.ts`, an
  * allowlist of two fields (and the record's `updatedAt`), no upsert (the
  * record is made at sign-in by `upsertPlatformPerson`; making one here could
  * race that). No new client, no new URL, and no collection or index is created
@@ -48,6 +48,7 @@
  */
 
 import { identityDb } from "./mongo";
+import { readOwnPerson } from "./own-person";
 import {
   ACTIVITY_ID_RE,
   SAVED_PLACE_ID_RE,
@@ -179,12 +180,9 @@ function listFrom<T>(
   return out;
 }
 
-const personFilter = (workosUserId: string): Doc => ({
-  workosUserId,
-  isActive: { $ne: false },
-});
-
 interface Snapshot {
+  /** Matches the record that was read, and only that one. */
+  filter: Doc;
   activities: Listed<ActivityItem>;
   savedPlaces: Listed<SavedPlaceItem>;
   /** The record's `updatedAt` as found: the guard of the write. */
@@ -197,11 +195,15 @@ async function snapshot(
   col: PersonsCollectionLike,
   workosUserId: string,
 ): Promise<Snapshot | null> {
-  const doc = await col.findOne(personFilter(workosUserId), {
-    projection: { activities: 1, savedPlaces: 1, updatedAt: 1 },
+  const own = await readOwnPerson(col, workosUserId, {
+    activities: 1,
+    savedPlaces: 1,
+    updatedAt: 1,
   });
-  if (!doc) return null;
+  if (!own) return null;
+  const { doc, filter } = own;
   return {
+    filter,
     activities: listFrom(doc.activities, activityFromStored, activityIdOf),
     savedPlaces: listFrom(
       doc.savedPlaces,
@@ -359,7 +361,7 @@ export function createIdentityPersonsStore(
         // The record's updatedAt moves once, and always forward.
         set.updatedAt = new Date(Math.max(now.getTime(), snap.versionMs + 1));
         const result = await col.updateOne(
-          { ...personFilter(workosUserId), updatedAt: snap.version },
+          { ...snap.filter, updatedAt: snap.version },
           { $set: set },
         );
         if (result.matchedCount > 0) return { kind: "ok", stored: merged };
