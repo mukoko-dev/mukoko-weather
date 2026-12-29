@@ -663,7 +663,7 @@ describe("the app shell the service worker may keep (x-mukoko-shell)", () => {
 });
 
 describe("proxy — the AuthKit refresh buffer for the CouchDB sync credential", () => {
-  it("asks AuthKit to keep the access token fresh on /api/couch/session only", async () => {
+  it("asks AuthKit to keep the access token fresh on /api/couch/session", async () => {
     const mocked = vi.mocked(authkit);
     mocked.mockClear();
     await proxy(
@@ -675,6 +675,13 @@ describe("proxy — the AuthKit refresh buffer for the CouchDB sync credential",
     expect(mocked.mock.calls[0][1]).toEqual({
       refreshBufferSeconds: COUCH_ACCESS_TOKEN_REFRESH_BUFFER_SECONDS,
     });
+  });
+
+  it("keeps most of a token's five minutes for the Mukoko account site", async () => {
+    const mocked = vi.mocked(authkit);
+    mocked.mockClear();
+    await proxy(new NextRequest("https://weather.mukoko.com/auth/account"));
+    expect(mocked.mock.calls[0][1]).toEqual({ refreshBufferSeconds: 240 });
   });
 
   it("leaves AuthKit's own buffer alone on every other path", async () => {

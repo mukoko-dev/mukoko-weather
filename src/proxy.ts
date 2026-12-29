@@ -41,12 +41,15 @@ const strictResolve = (slug: string) =>
   resolveLocationSlug(slug, { strict: true });
 
 /**
- * AuthKit options per path. Only the CouchDB sync's credential route asks for
- * more: the WorkOS access token it exchanges must have life left, because the
+ * AuthKit options per path. Two ask for more. The WorkOS access token that the
+ * CouchDB sync's credential route exchanges must have life left, because the
  * credential it yields never outlives that token (`couch-session-timing.ts`).
+ * And the one handed to the Mukoko account site is all that site has until it
+ * asks again, so it gets at least four of a token's five minutes.
  * Every other path keeps AuthKit's own refresh buffer.
  */
 function authkitOptionsFor(pathname: string) {
+  if (pathname === "/auth/account") return { refreshBufferSeconds: 240 };
   return pathname === COUCH_SESSION_PATH
     ? { refreshBufferSeconds: COUCH_ACCESS_TOKEN_REFRESH_BUFFER_SECONDS }
     : {};

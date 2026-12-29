@@ -89,6 +89,7 @@ fn directives() -> Vec<(&'static str, Vec<&'static str>)> {
                 "https://maps.nyuchi.com",
                 "https://gibs.earthdata.nasa.gov",
                 "https://weather-tiles.mukoko.com",
+                "https://profile-images.mukoko.com",
                 "https://*.googleusercontent.com",
                 "https://*.workoscdn.com",
                 "https://avatars.githubusercontent.com",

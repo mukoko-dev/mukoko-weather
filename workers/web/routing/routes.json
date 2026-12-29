@@ -135,6 +135,12 @@
       "phase": "3"
     },
     {
+      "pattern": "/api/profile/picture",
+      "next_file": "src/app/api/profile/picture/route.ts",
+      "status": "not_migrated",
+      "phase": "3"
+    },
+    {
       "pattern": "/api/profile/preferences",
       "next_file": "src/app/api/profile/preferences/route.ts",
       "status": "not_migrated",
@@ -143,6 +149,12 @@
     {
       "pattern": "/api/retired",
       "next_file": "src/app/api/retired/route.ts",
+      "status": "not_migrated",
+      "phase": "3"
+    },
+    {
+      "pattern": "/auth/account",
+      "next_file": "src/app/auth/account/route.ts",
       "status": "not_migrated",
       "phase": "3"
     },
