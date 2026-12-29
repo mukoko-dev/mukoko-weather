@@ -5,7 +5,7 @@
  * holds what this app can really do; a setting it does not have is left out.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   BookOpen,
@@ -16,18 +16,11 @@ import {
   Info,
   Lock,
   LogOut,
-  Monitor,
   Shield,
-  Smartphone,
-  Tablet,
   User,
 } from "@/lib/icons";
 import { ForecastCredit } from "@/components/ui/forecast-credit";
-import {
-  DeviceList,
-  ThemeChoice,
-  type SignedInDevice as DeviceRow,
-} from "@/components/ui/mzizi-profile-parts";
+import { ThemeChoice } from "@/components/ui/mzizi-profile-parts";
 import {
   SettingsChoice,
   SettingsLinkRow,
@@ -40,16 +33,15 @@ import { isFeatureEnabled } from "@/lib/feature-flags";
 import type { Locale } from "@/lib/i18n";
 import { LANGUAGES, OFFERED_LANGUAGES } from "@/lib/language";
 import { setLanguage } from "@/lib/set-language";
-import {
-  blockedHint,
-  lastActiveLabel,
-  permissionWord,
-} from "@/lib/device-display";
-import type { SignedInDevice } from "@/lib/device-sessions";
+import { blockedHint, permissionWord } from "@/lib/device-display";
 import { readDeviceState, type DeviceState } from "@/lib/device-state";
-import { fetchJsonOrThrow } from "@/lib/fetch-json";
 import { modelOptions } from "@/lib/forecast-model-options";
-import { SETTINGS_TABS, settingsHref, signInHref } from "@/lib/identity-links";
+import {
+  ACCOUNT_SECURITY_URL,
+  SETTINGS_TABS,
+  settingsHref,
+  signInHref,
+} from "@/lib/identity-links";
 import { requestInstall } from "@/lib/install-app";
 import { navDestination, type NavDestinationId } from "@/lib/nav-destinations";
 import { useAppStore } from "@/lib/store";
@@ -286,95 +278,43 @@ function PrivacyTab() {
 
 // ── Security ───────────────────────────────────────────────────────────────
 
-/** The person's signed-in devices; throws on any failure. */
-async function readDevices(): Promise<SignedInDevice[]> {
-  const body = await fetchJsonOrThrow<{ devices?: SignedInDevice[] }>(
-    "/api/devices",
-    { init: { credentials: "same-origin" } },
-  );
-  return body.devices ?? [];
-}
-
-const DEVICE_ICONS = {
-  phone: <Smartphone />,
-  tablet: <Tablet />,
-  desktop: <Monitor />,
-};
-
-/** A signed-in device in the words Mzizi's list shows. */
-export function deviceRow(device: SignedInDevice, now: number): DeviceRow {
-  return {
-    id: device.id,
-    name: device.label,
-    current: device.current,
-    detail: lastActiveLabel(device.lastActiveAt, now),
-    icon: DEVICE_ICONS[device.formFactor],
-  };
-}
-
+/**
+ * Devices, password and passkeys are on the account's own page, the same for
+ * every Mukoko app. Signing out here stays in the app, so it works without it.
+ */
 function SecurityTab({ signedIn }: { signedIn: boolean }) {
   const tr = useTranslate();
-  if (signedIn) return <Devices />;
-  return (
-    <SettingsSection title={tr("Your account")} quiet rows>
-      <SettingsLinkRow
-        icon={<User />}
-        label={tr("Sign in")}
-        value={tr("Then you can see where you are signed in")}
-        href={signInHref(settingsHref("security"))}
-      />
-    </SettingsSection>
-  );
-}
-
-function Devices() {
-  const tr = useTranslate();
-  const [devices, setDevices] = useState<DeviceRow[]>();
-  const [failed, setFailed] = useState(false);
-  const [asked, setAsked] = useState(0);
-
-  useEffect(() => {
-    // Only the newest answer counts, and none after the tab is left.
-    let current = true;
-    readDevices().then(
-      (list) => {
-        if (!current) return;
-        const now = Date.now();
-        setDevices(list.map((d) => deviceRow(d, now)));
-        setFailed(false);
-      },
-      () => {
-        if (current) setFailed(true);
-      },
+  if (!signedIn)
+    return (
+      <SettingsSection title={tr("Your account")} quiet rows>
+        <SettingsLinkRow
+          icon={<User />}
+          label={tr("Sign in")}
+          value={tr("Then you can see where you are signed in")}
+          href={signInHref(settingsHref("security"))}
+        />
+      </SettingsSection>
     );
-    return () => {
-      current = false;
-    };
-  }, [asked]);
-
-  const signOut = useCallback(async (id: string) => {
-    const res = await fetch(`/api/devices/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-    });
-    // A device that is already gone is signed out, which is what was asked for.
-    if (!res.ok && res.status !== 404) throw new Error("bad status");
-    setDevices((list) => list?.filter((d) => d.id !== id));
-  }, []);
-
   return (
-    <SettingsSection title={tr("Where you are signed in")} quiet rows>
-      <DeviceList
-        devices={devices}
-        loading={!devices && !failed}
-        failed={!devices && failed}
-        onRetry={() => {
-          setFailed(false);
-          setAsked((n) => n + 1);
-        }}
-        onSignOut={signOut}
-      />
-    </SettingsSection>
+    <>
+      <SettingsSection title={tr("Your account")} quiet rows>
+        <SettingsLinkRow
+          icon={<Shield />}
+          label={tr("Where you are signed in")}
+          value={tr(
+            "See your devices and sign out a lost one, on your Mukoko account",
+          )}
+          href={ACCOUNT_SECURITY_URL}
+        />
+      </SettingsSection>
+      <SettingsSection title={tr("On this device")} quiet rows>
+        <SettingsLinkRow
+          icon={<LogOut />}
+          label={tr("Sign out")}
+          tone="danger"
+          href="/auth/signout"
+        />
+      </SettingsSection>
+    </>
   );
 }
