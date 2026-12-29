@@ -109,7 +109,12 @@
     { "binding": "MONGO_BRIDGE", "service": "mukoko-weather-mongo-bridge" },
     // The Nyuchi Servers API: live place search, and stored places when
     // PLACES_BACKEND is "servers". Internal: no public hop.
-    { "binding": "SERVERS_API", "service": "nyuchi-servers-api-edge" },
+    {
+      "binding": "SERVERS_API",
+      "service": "nyuchi-servers-api-edge",
+      // Says which Worker is asking, so that the key can go later.
+      "props": { "caller": "mukoko-weather-places" },
+    },
   ],
   "ratelimits": [
     {
