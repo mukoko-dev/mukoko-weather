@@ -30,3 +30,9 @@ export const settingsHref = (tab: SettingsTabId = "general") =>
 /** Sign in, then come back to the page the person was on. */
 export const signInHref = (returnTo: string) =>
   `/auth/signin?returnTo=${encodeURIComponent(returnTo)}`;
+
+/**
+ * The one Security page of the Mukoko account, for every app: the devices a
+ * person is signed in on, their password, passkeys and authenticator app.
+ */
+export const ACCOUNT_SECURITY_URL = "https://identity.mukoko.com/security";

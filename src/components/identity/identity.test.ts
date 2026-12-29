@@ -45,7 +45,7 @@ import { SHARED_INTERESTS } from "@/lib/shared-interests";
 import { inAppHref } from "@/hooks/use-in-app-links";
 import { AddressRows } from "./Addresses";
 import { ProfileView, allowsLine } from "./ProfileView";
-import { SettingsView, deviceRow } from "./SettingsView";
+import { SettingsView } from "./SettingsView";
 
 const read = (p: string) =>
   readFileSync(resolve(__dirname, "../..", p), "utf-8");
@@ -195,39 +195,14 @@ describe("Settings", () => {
     expect(settings("tab=notifications")).toContain("Quiet hours");
     expect(settings("tab=privacy")).toContain("Privacy Policy");
     expect(settings("tab=security")).toContain("/auth/signin");
-    expect(settings("tab=security", person)).toContain(
-      "Where you are signed in",
-    );
   });
 
-  it("offers no security setting the app does not have", () => {
-    expect(settings("tab=security", person)).not.toMatch(
-      /passkey|two-step|password/i,
-    );
-  });
-
-  it("puts a signed-in device in plain words", () => {
-    const now = Date.parse("2026-12-24T12:00:00Z");
-    expect(
-      deviceRow(
-        {
-          id: "s1",
-          label: "Chrome on Android",
-          os: "android",
-          browser: "chrome",
-          formFactor: "phone",
-          current: false,
-          signedInAt: "2026-12-20T12:00:00Z",
-          lastActiveAt: "2026-12-24T09:00:00Z",
-        } as never,
-        now,
-      ),
-    ).toMatchObject({
-      id: "s1",
-      name: "Chrome on Android",
-      current: false,
-      detail: "Active 3 hours ago",
-    });
+  it("Security: the account's one page for devices, and sign out here", () => {
+    const out = settings("tab=security", person);
+    expect(out).toContain("Where you are signed in");
+    expect(out).toContain('href="https://identity.mukoko.com/security"');
+    expect(out).toContain('href="/auth/signout"');
+    expect(settings("tab=security")).not.toContain("/auth/signout");
   });
 });
 
