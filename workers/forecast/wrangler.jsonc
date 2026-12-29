@@ -96,7 +96,12 @@
   "services": [
     // The Nyuchi Servers API, asked only when SEASONS_BACKEND is "servers".
     // Internal: no public hop.
-    { "binding": "SERVERS_API", "service": "nyuchi-servers-api-edge" },
+    {
+      "binding": "SERVERS_API",
+      "service": "nyuchi-servers-api-edge",
+      // Says which Worker is asking, so that the key can go later.
+      "props": { "caller": "mukoko-weather-forecast" },
+    },
   ],
   "kv_namespaces": [
     // Forecasts (15 min), air quality (1 h) and place lookups (1 day / 1 hour
