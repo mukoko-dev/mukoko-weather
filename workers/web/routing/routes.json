@@ -153,6 +153,12 @@
       "phase": "3"
     },
     {
+      "pattern": "/auth/account",
+      "next_file": "src/app/auth/account/route.ts",
+      "status": "not_migrated",
+      "phase": "3"
+    },
+    {
       "pattern": "/auth/signin",
       "next_file": "src/app/auth/signin/route.ts",
       "status": "not_migrated",
