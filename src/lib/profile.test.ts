@@ -26,7 +26,12 @@ vi.mock("./observability", () => ({
   logWarn: vi.fn(),
 }));
 
-import { getMyProfile, getMyOrganizations, updateMyName } from "./profile";
+import {
+  getMyOrganizations,
+  getMyPicture,
+  getMyProfile,
+  updateMyName,
+} from "./profile";
 
 const user = {
   id: "user_01",
@@ -48,8 +53,25 @@ describe("getMyProfile", () => {
     await getMyProfile(user);
     expect(personsFindOne.mock.calls[0][0]).toEqual({
       workosUserId: "user_01",
-      isActive: { $ne: false },
     });
+  });
+
+  it("is the profile of the account a joined one was joined to", async () => {
+    personsFindOne
+      .mockResolvedValueOnce({
+        _id: "p2",
+        isActive: false,
+        givenName: "Old",
+        mergedIntoPersonId: "p1",
+      })
+      .mockResolvedValueOnce({ _id: "p1", givenName: "Mai" });
+    const p = await getMyProfile(user);
+    expect([p.personId, p.givenName]).toEqual(["p1", "Mai"]);
+  });
+
+  it("is the session's own claims for a closed account", async () => {
+    personsFindOne.mockResolvedValue({ _id: "p1", isActive: false });
+    expect((await getMyProfile(user)).personId).toBeNull();
   });
 
   it("prefers identity.persons fields over the session claims", async () => {
@@ -111,6 +133,46 @@ describe("getMyProfile", () => {
   });
 });
 
+describe("getMyPicture", () => {
+  const PHOTO = "https://profile-images.mukoko.com/person/p1/avatar-1.jpg";
+
+  it("is the photo on the caller's own record", async () => {
+    personsFindOne.mockResolvedValue({ _id: "p1", picture: PHOTO });
+    expect(await getMyPicture("user_01")).toBe(PHOTO);
+    expect(personsFindOne.mock.calls[0][0]).toEqual({
+      workosUserId: "user_01",
+    });
+  });
+
+  it("follows a joined account to the one it was joined to", async () => {
+    personsFindOne
+      .mockResolvedValueOnce({
+        _id: "p2",
+        isActive: false,
+        picture: null,
+        mergedIntoPersonId: "p1",
+      })
+      .mockResolvedValueOnce({ _id: "p1", isActive: true, picture: PHOTO });
+    expect(await getMyPicture("user_02")).toBe(PHOTO);
+    expect(personsFindOne.mock.calls[1][0]).toEqual({ _id: "p1" });
+  });
+
+  it.each([
+    ["no record", null],
+    ["no photo", { _id: "p1", picture: null }],
+    ["a closed account", { _id: "p1", isActive: false, picture: PHOTO }],
+    ["accounts joined in a loop", { _id: "p1", mergedIntoPersonId: "p1" }],
+  ])("is null for %s", async (_what, doc) => {
+    personsFindOne.mockResolvedValue(doc);
+    expect(await getMyPicture("user_01")).toBeNull();
+  });
+
+  it("rejects when the record could not be read", async () => {
+    personsFindOne.mockRejectedValue(new Error("down"));
+    await expect(getMyPicture("user_01")).rejects.toThrow("down");
+  });
+});
+
 describe("getMyOrganizations", () => {
   it("returns [] without a personId and never queries", async () => {
     expect(await getMyOrganizations(null)).toEqual([]);
@@ -141,6 +203,27 @@ describe("getMyOrganizations", () => {
 });
 
 describe("updateMyName", () => {
+  beforeEach(() => personsFindOne.mockResolvedValue({ _id: "p1" }));
+
+  it("changes the account a joined one was joined to", async () => {
+    personsFindOne
+      .mockReset()
+      .mockResolvedValueOnce({ _id: "p2", mergedIntoPersonId: "p1" })
+      .mockResolvedValueOnce({ _id: "p1" });
+    personsUpdateOne.mockResolvedValue({ matchedCount: 1 });
+    expect(await updateMyName("user_02", "Mai", "Moyo")).toBe(true);
+    expect(personsUpdateOne.mock.calls[0][0]).toEqual({
+      _id: "p1",
+      isActive: { $ne: false },
+    });
+  });
+
+  it("writes nothing for a person with no active record", async () => {
+    personsFindOne.mockResolvedValue({ _id: "p1", isActive: false });
+    expect(await updateMyName("user_01", "Mai", "Moyo")).toBe(false);
+    expect(personsUpdateOne).not.toHaveBeenCalled();
+  });
+
   it("updates only the caller's record, allowlisted fields, no upsert", async () => {
     personsUpdateOne.mockResolvedValue({ matchedCount: 1 });
     expect(await updateMyName("user_01", "Bryan", "Fawcett")).toBe(true);

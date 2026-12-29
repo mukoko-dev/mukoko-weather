@@ -25,12 +25,13 @@ it("reads the person's own record, without removed activities", async () => {
     interests: ["agriculture"],
     activities: ["running"],
   });
-  expect(col.findOne.mock.calls[0][0]).toEqual(own);
+  expect(col.findOne.mock.calls[0][0]).toEqual({ workosUserId: "user_1" });
   col.findOne.mockResolvedValue(null);
   expect(await readPicks("user_1")).toBeNull();
 });
 
 it("changes only the person's own record, never makes one, and says if it was there", async () => {
+  col.findOne.mockResolvedValue({ _id: "p1" });
   col.updateOne.mockResolvedValue({ matchedCount: 1 });
   expect(await savePick("user_1", "interests", "agriculture", true)).toBe(true);
   const [filter, update, options] = col.updateOne.mock.calls[0];
@@ -41,4 +42,24 @@ it("changes only the person's own record, never makes one, and says if it was th
   expect(await savePick("user_1", "interests", "agriculture", true)).toBe(
     false,
   );
+});
+
+it("changes the account a joined one was joined to", async () => {
+  col.findOne
+    .mockResolvedValueOnce({ _id: "p2", mergedIntoPersonId: "p1" })
+    .mockResolvedValueOnce({ _id: "p1" });
+  col.updateOne.mockResolvedValue({ matchedCount: 1 });
+  expect(await savePick("user_2", "interests", "agriculture", true)).toBe(true);
+  expect(col.updateOne.mock.calls[0][0]).toEqual({
+    _id: "p1",
+    isActive: { $ne: false },
+  });
+});
+
+it("writes nothing when the person has no record", async () => {
+  col.findOne.mockResolvedValue(null);
+  expect(await savePick("user_9", "interests", "agriculture", true)).toBe(
+    false,
+  );
+  expect(col.updateOne).not.toHaveBeenCalled();
 });

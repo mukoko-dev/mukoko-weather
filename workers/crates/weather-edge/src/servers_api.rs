@@ -1,5 +1,6 @@
 //! `GET` from the Nyuchi Servers API over the `SERVERS_API` service binding,
-//! with this app's caller key (`weather_core::secrets::SERVERS_API_KEY`).
+//! which says which Worker is asking (`props.caller` in its wrangler.jsonc).
+//! There is no key.
 //!
 //! The places Worker has its own copy of this call, with KV markers and its
 //! own log line (`places/src/sources.rs`); it should move onto this one.
@@ -8,7 +9,6 @@ use std::time::Duration;
 
 use futures::future::{select, Either};
 use serde_json::Value;
-use weather_core::secrets;
 use worker::{Delay, Env, Headers, Method, Request, RequestInit};
 
 /// The service binding's name on every Worker that calls the API.
@@ -18,7 +18,7 @@ const HOST: &str = "https://api.nyuchiservers.com";
 /// Why there is no answer: words for a log line, never a URL, key or body.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ServersError {
-    /// The key or the binding is missing, or the request could not be built.
+    /// The binding is missing, or the request could not be built.
     NotConfigured,
     /// No answer in time, or none at all.
     NoAnswer,
@@ -33,13 +33,10 @@ pub async fn get(
     path_and_query: &str,
     timeout: Duration,
 ) -> Result<Value, ServersError> {
-    let key = crate::secret(env, secrets::SERVERS_API_KEY)
-        .await
-        .ok_or(ServersError::NotConfigured)?;
     let fetcher = env
         .service(BINDING)
         .map_err(|_| ServersError::NotConfigured)?;
-    let req = request(&key, path_and_query).map_err(|_| ServersError::NotConfigured)?;
+    let req = request(path_and_query).map_err(|_| ServersError::NotConfigured)?;
     let call = Box::pin(fetcher.fetch_request(req));
     let timer = Box::pin(Delay::from(timeout));
     let first = select(call, timer).await;
@@ -56,12 +53,9 @@ pub async fn get(
     }
 }
 
-fn request(key: &str, path_and_query: &str) -> worker::Result<Request> {
+fn request(path_and_query: &str) -> worker::Result<Request> {
     let headers = Headers::new();
     headers.set("Accept", "application/json")?;
-    for (name, value) in secrets::servers_api_headers(key) {
-        headers.set(name, value)?;
-    }
     let mut init = RequestInit::new();
     init.with_method(Method::Get).with_headers(headers);
     Request::new_with_init(&format!("{HOST}{path_and_query}"), &init)

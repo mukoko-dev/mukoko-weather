@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { User as UserIcon } from "@/lib/icons";
 import { profileHref, settingsHref } from "@/lib/identity-links";
-import { isValidImageUrl, type PublicUser } from "@/lib/user-display";
+import { useProfilePicture } from "@/lib/use-profile-picture";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 /**
@@ -13,8 +12,7 @@ import { useTranslate } from "@/components/i18n/LanguageProvider";
  */
 export function ProfileSlot({ pathname }: { pathname: string }) {
   const tr = useTranslate();
-  const user = useAuth().user as PublicUser | null;
-  const picture = user?.profilePictureUrl;
+  const picture = useProfilePicture();
   return (
     <Link
       href={profileHref()}
@@ -27,7 +25,7 @@ export function ProfileSlot({ pathname }: { pathname: string }) {
       }
       className="plover press-scale relative flex size-[var(--touch-target-min)] shrink-0 items-center justify-center rounded-full text-foreground"
     >
-      {picture && isValidImageUrl(picture) ? (
+      {picture ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={picture}

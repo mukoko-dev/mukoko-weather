@@ -58,13 +58,6 @@
       "secret_name": "MUKOKO_WEATHER_NYUCHI_API_KEY",
     },
     {
-      // The Nyuchi Servers API caller key (client nyk_weather; weather-read),
-      // the same store secret as mukoko-weather-places.
-      "binding": "MUKOKO_WEATHER_SERVERS_API_KEY",
-      "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
-      "secret_name": "MUKOKO_WEATHER_SERVERS_API_KEY",
-    },
-    {
       // The paid Open-Meteo plan's key. The store secret is named
       // OPEN_METEO_API_KEY (created that way by the owner); only the binding
       // carries the app prefix. Without a key every call stays on the free
@@ -96,7 +89,12 @@
   "services": [
     // The Nyuchi Servers API, asked only when SEASONS_BACKEND is "servers".
     // Internal: no public hop.
-    { "binding": "SERVERS_API", "service": "nyuchi-servers-api-edge" },
+    {
+      "binding": "SERVERS_API",
+      "service": "nyuchi-servers-api-edge",
+      // How the Servers API knows this Worker: there is no key.
+      "props": { "caller": "mukoko-weather-forecast" },
+    },
   ],
   "kv_namespaces": [
     // Forecasts (15 min), air quality (1 h) and place lookups (1 day / 1 hour

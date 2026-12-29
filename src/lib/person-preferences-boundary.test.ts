@@ -85,7 +85,7 @@ describe("the store module", () => {
 
   it("reaches storage only through the shared mongo.ts accessor", () => {
     expect(importsOf(source).sort()).toEqual(
-      ["./mongo", "./person-preferences"].sort(),
+      ["./mongo", "./own-person", "./person-preferences"].sort(),
     );
     const fromMongo = source.match(/import\s*\{([^}]*)\}\s*from\s*"\.\/mongo"/);
     expect(fromMongo?.[1].trim()).toBe("identityDb");

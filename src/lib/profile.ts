@@ -13,7 +13,8 @@
  * an empty organisation list, so `/profile` still renders rather than 500ing.
  *
  * Writes are scoped to the caller's OWN record (matched on the verified
- * `workosUserId`, never a client-supplied id) and an allowlist of
+ * `workosUserId`, never a client-supplied id, and followed to the account it
+ * was joined to, `own-person.ts`) and an allowlist of
  * person-owned fields. No upsert — the person record is created on sign-in by
  * `upsertPlatformPerson`; creating one here could race that and mint a second
  * record for the same human.
@@ -21,6 +22,7 @@
 
 import { personsCollection, entityMembershipsCollection } from "./db";
 import { logError } from "./observability";
+import { readOwnPerson, type PersonsReader } from "./own-person";
 import type { WorkOSUser } from "./auth";
 import { capabilitiesForRole, type EntityCapability } from "./user-display";
 
@@ -44,6 +46,8 @@ export interface ProfileOrganization {
   title: string | null;
   capabilities: EntityCapability[];
 }
+
+const persons = () => personsCollection() as unknown as PersonsReader;
 
 function toStringOrNull(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
@@ -89,21 +93,17 @@ export async function getMyProfile(user: WorkOSUser): Promise<MyProfile> {
   };
 
   try {
-    const doc = (await personsCollection().findOne(
-      { workosUserId: user.id, isActive: { $ne: false } },
-      {
-        projection: {
-          _id: 1,
-          givenName: 1,
-          familyName: 1,
-          name: 1,
-          preferredUsername: 1,
-          picture: 1,
-          interests: 1,
-        },
-      },
-    )) as Record<string, unknown> | null;
-    if (!doc) return fallback;
+    const own = await readOwnPerson(persons(), user.id, {
+      _id: 1,
+      givenName: 1,
+      familyName: 1,
+      name: 1,
+      preferredUsername: 1,
+      picture: 1,
+      interests: 1,
+    });
+    if (!own) return fallback;
+    const { doc } = own;
 
     // The session's name fills a gap only for a person with no whole name saved:
     // beside a single name they chose it would add a surname they don't use.
@@ -135,6 +135,19 @@ export async function getMyProfile(user: WorkOSUser): Promise<MyProfile> {
     });
     return fallback;
   }
+}
+
+/**
+ * The photo on the signed-in person's Mukoko account, or null when there is
+ * none. An account that was joined to another one is followed to that one, so a
+ * person sees their photo whichever of their addresses they signed in with.
+ * Rejects when the record could not be read: that is not "no photo".
+ */
+export async function getMyPicture(
+  workosUserId: string,
+): Promise<string | null> {
+  const own = await readOwnPerson(persons(), workosUserId, { picture: 1 });
+  return own ? toStringOrNull(own.doc.picture) : null;
 }
 
 /**
@@ -217,8 +230,12 @@ export async function updateMyName(
 ): Promise<boolean> {
   const now = new Date();
   try {
+    const own = await readOwnPerson(persons(), workosUserId);
+    if (!own) return false;
     const result = await personsCollection().updateOne(
-      { workosUserId, isActive: { $ne: false } },
+      own.filter as Parameters<
+        ReturnType<typeof personsCollection>["updateOne"]
+      >[0],
       {
         $set: {
           givenName,
