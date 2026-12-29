@@ -200,7 +200,9 @@ describe("Settings", () => {
   it("Security: the account's one page for devices, and sign out here", () => {
     const out = settings("tab=security", person);
     expect(out).toContain("Where you are signed in");
-    expect(out).toContain('href="https://identity.mukoko.com/security"');
+    expect(out).toContain(
+      'href="https://identity.mukoko.com/security?app=weather"',
+    );
     expect(out).toContain('href="/auth/signout"');
     expect(settings("tab=security")).not.toContain("/auth/signout");
   });

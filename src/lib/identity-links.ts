@@ -33,6 +33,8 @@ export const signInHref = (returnTo: string) =>
 
 /**
  * The one Security page of the Mukoko account, for every app: the devices a
- * person is signed in on, their password, passkeys and authenticator app.
+ * person is signed in on, their password, passkeys and authenticator app. The
+ * name says which app to ask who is signed in (`account-handover.ts`).
  */
-export const ACCOUNT_SECURITY_URL = "https://identity.mukoko.com/security";
+export const ACCOUNT_SECURITY_URL =
+  "https://identity.mukoko.com/security?app=weather";
