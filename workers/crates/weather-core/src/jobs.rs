@@ -636,7 +636,7 @@ mod tests {
         assert!(daily_record(&json!({"daily": {"time": []}})).is_none());
     }
 
-    fn enabled(v: &str) -> Settings {
+    fn alerts_set(v: &str) -> Settings {
         Settings {
             alerts_enabled: Some(v.into()),
             ..Settings::default()
@@ -655,10 +655,10 @@ mod tests {
         for v in [
             "", " ", "false", "False", "0", "1", "yes", "on", "tru", "enabled",
         ] {
-            assert!(!enabled(v).alerts_enabled(), "{v:?}");
+            assert!(!alerts_set(v).alerts_enabled(), "{v:?}");
         }
         for v in ["true", "TRUE", " true "] {
-            assert!(enabled(v).alerts_enabled(), "{v:?}");
+            assert!(alerts_set(v).alerts_enabled(), "{v:?}");
         }
     }
 
@@ -666,14 +666,14 @@ mod tests {
     fn with_the_switch_off_the_alert_tick_plans_nothing() {
         let now = at(2026, 11, 14, 22);
         assert!(plan(Tick::Alerts, now, &Settings::default()).is_empty());
-        assert!(plan(Tick::Alerts, now, &enabled("false")).is_empty());
-        assert!(plan(Tick::Alerts, now, &enabled("")).is_empty());
+        assert!(plan(Tick::Alerts, now, &alerts_set("false")).is_empty());
+        assert!(plan(Tick::Alerts, now, &alerts_set("")).is_empty());
     }
 
     #[test]
     fn with_the_switch_on_each_push_place_is_one_job_defaulting_to_the_warm_places() {
         let now = at(2026, 11, 14, 22);
-        let jobs = plan(Tick::Alerts, now, &enabled("true"));
+        let jobs = plan(Tick::Alerts, now, &alerts_set("true"));
         let want: Vec<Job> = DEFAULT_WARM_PLACES
             .split(',')
             .map(|s| Job::Alerts { slug: s.into() })
