@@ -202,10 +202,10 @@ const SERVERS_HISTORY_TIMEOUT: Duration = Duration::from_secs(5);
 /// A place's platform slugs hardly change; the bridge keeps them an hour too.
 const HISTORY_ALIASES_TTL: u64 = 3_600;
 
-/// `GET` a Servers API path with this app's caller key: the status (200 or
-/// 404, the two answers a read can have) and the JSON body. `Err` when the
-/// binding or key is missing, the API gave anything else or nothing in time,
-/// or `down_key` says it failed lately.
+/// `GET` a Servers API path as this Worker, which its binding names: there is no
+/// key. The status (200 or 404, the two answers a read can have) and the JSON
+/// body. `Err` when the binding is missing, the API gave anything else or
+/// nothing in time, or `down_key` says it failed lately.
 async fn servers_get(env: &Env, path_and_query: &str, down_key: &str) -> Result<(u16, Value), ()> {
     servers_get_within(env, path_and_query, down_key, SERVERS_TIMEOUT).await
 }
@@ -216,10 +216,6 @@ async fn servers_get_within(
     down_key: &str,
     timeout: Duration,
 ) -> Result<(u16, Value), ()> {
-    let Some(key) = secret(env, secrets::SERVERS_API_KEY).await else {
-        worker::console_warn!("places: SERVERS_API_KEY is not bound; using the other sources");
-        return Err(());
-    };
     let fetcher = env.service(SERVERS_API).map_err(|_| {
         worker::console_warn!("places: SERVERS_API is not bound; using the other sources");
     })?;
@@ -228,9 +224,6 @@ async fn servers_get_within(
     }
     let headers = Headers::new();
     headers.set("Accept", "application/json").map_err(|_| ())?;
-    for (name, value) in secrets::servers_api_headers(&key) {
-        headers.set(name, value).map_err(|_| ())?;
-    }
     let mut init = worker::RequestInit::new();
     init.with_method(Method::Get).with_headers(headers);
     let url = format!("https://api.nyuchiservers.com{path_and_query}");
