@@ -44,7 +44,7 @@
     "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",
     "react-markdown": "^10.1.0",
-    "rxdb": "^17.7.2",
+    "rxdb": "^17.6.0",
     "rxjs": "^7.8.2",
     "serwist": "^9.5.11",
     "tailwind-merge": "^3.7.3",
