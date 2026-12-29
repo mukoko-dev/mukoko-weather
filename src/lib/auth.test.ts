@@ -213,6 +213,70 @@ describe("upsertPlatformPerson", () => {
     });
   });
 
+  describe("an account the person joined to another one", () => {
+    const joined = {
+      _id: "joined-uuid",
+      workosUserId: sampleUser.id,
+      email: "old@nyuchi.com",
+      isActive: false,
+      mergedIntoPersonId: "main-uuid",
+    };
+    const main = {
+      _id: "main-uuid",
+      workosUserId: "user_main",
+      email: "main@nyuchi.com",
+      isActive: true,
+    };
+    const loggedFor = () => mockActivityLog.insertOne.mock.calls[0][0];
+
+    it("opens the other one, and neither record nor credential changes", async () => {
+      mockPersons.findOne
+        .mockResolvedValueOnce(joined)
+        .mockResolvedValueOnce(main);
+
+      const result = await upsertPlatformPerson(sampleUser);
+
+      expect(result).toEqual({ person: main, created: false });
+      expect(mockPersons.findOne.mock.calls[1][0]).toEqual({ _id: main._id });
+      expect(mockPersons.updateOne).not.toHaveBeenCalled();
+      expect(mockPersons.insertOne).not.toHaveBeenCalled();
+      expect(mockCredentials.updateOne).not.toHaveBeenCalled();
+      expect(mockCredentials.insertOne).not.toHaveBeenCalled();
+      expect(loggedFor()).toMatchObject({
+        personId: main._id,
+        eventType: "signin",
+      });
+    });
+
+    it("is linked, never switched on, when found by its address", async () => {
+      mockPersons.findOne
+        .mockResolvedValueOnce(null) // no record with this WorkOS id
+        .mockResolvedValueOnce({ ...joined, workosUserId: null })
+        .mockResolvedValueOnce(main);
+
+      const { person } = await upsertPlatformPerson(sampleUser);
+
+      expect(person._id).toBe(main._id);
+      expect(mockPersons.updateOne.mock.calls).toEqual([
+        [
+          { _id: joined._id },
+          {
+            $set: { workosUserId: sampleUser.id, updatedAt: expect.any(Date) },
+          },
+        ],
+      ]);
+    });
+
+    it("stays off when the other one is missing", async () => {
+      mockPersons.findOne
+        .mockResolvedValueOnce(joined)
+        .mockResolvedValueOnce(null);
+      const { person } = await upsertPlatformPerson(sampleUser);
+      expect(person).toEqual(joined);
+      expect(mockPersons.updateOne).not.toHaveBeenCalled();
+    });
+  });
+
   it("claims legacy email-only person records (no workosUserId)", async () => {
     const legacyDoc = {
       _id: "legacy-person-uuid",

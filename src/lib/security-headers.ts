@@ -52,6 +52,8 @@ export const CSP_DIRECTIVES: Record<string, string[]> = {
     "https://gibs.earthdata.nasa.gov",
     // Weather overlay tiles from the Rust tiles Worker (src/lib/map-layers.ts).
     "https://weather-tiles.mukoko.com",
+    // The photos people keep on their Mukoko account.
+    "https://profile-images.mukoko.com",
     "https://*.googleusercontent.com",
     "https://*.workoscdn.com",
     "https://avatars.githubusercontent.com",
