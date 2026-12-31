@@ -13,6 +13,15 @@
 export function sanitizeReturnPath(raw: string | null): string | undefined {
   if (!raw) return undefined;
   if (!raw.startsWith("/")) return undefined;
+  // Browsers remove tabs and newlines before parsing a URL. Reject controls
+  // instead of allowing them to change the destination during normalization.
+  if (
+    Array.from(raw).some(
+      (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
+    )
+  ) {
+    return undefined;
+  }
   if (raw.startsWith("//")) return undefined; // protocol-relative URL
   // `/\evil.com` — a backslash after the leading slash. Browsers normalise
   // backslashes to forward slashes, turning this into a protocol-relative
