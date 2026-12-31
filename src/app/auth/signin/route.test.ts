@@ -5,7 +5,13 @@
  * state so gated pages can send the user back where they started. That value
  * is attacker-controllable, so it must never resolve to an off-origin URL.
  */
-import { describe, it, expect } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
+import { NextRequest } from "next/server";
+
+const { getSignInUrl } = vi.hoisted(() => ({ getSignInUrl: vi.fn() }));
+vi.mock("@workos-inc/authkit-nextjs", () => ({ getSignInUrl }));
+
+import { GET } from "./route";
 import { sanitizeReturnPath } from "./sanitize";
 
 describe("sanitizeReturnPath", () => {
@@ -42,5 +48,56 @@ describe("sanitizeReturnPath", () => {
   it("rejects values that do not start with a slash", () => {
     expect(sanitizeReturnPath("evil.com")).toBeUndefined();
     expect(sanitizeReturnPath("javascript:alert(1)")).toBeUndefined();
+  });
+});
+
+describe("GET /auth/signin", () => {
+  beforeEach(() => {
+    getSignInUrl.mockReset();
+  });
+
+  const request = (returnTo?: string) => {
+    const url = new URL("https://weather.mukoko.com/auth/signin");
+    if (returnTo !== undefined) url.searchParams.set("returnTo", returnTo);
+    return new NextRequest(url);
+  };
+
+  it("keeps the requested local path and leaves PKCE/state creation to the SDK", async () => {
+    const provider = "https://accounts.example.org/?state=synthetic";
+    getSignInUrl.mockResolvedValueOnce(provider);
+    const res = await GET(request("/profile?tab=places"));
+    expect(getSignInUrl).toHaveBeenCalledWith({
+      returnTo: "/profile?tab=places",
+    });
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(provider);
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+  it("starts a fresh authorization for every visit, including retries", async () => {
+    getSignInUrl
+      .mockResolvedValueOnce("https://accounts.example.org/?state=first")
+      .mockResolvedValueOnce("https://accounts.example.org/?state=second");
+    const first = await GET(request());
+    const second = await GET(request());
+    expect(getSignInUrl).toHaveBeenCalledTimes(2);
+    expect(first.headers.get("location")).not.toBe(
+      second.headers.get("location"),
+    );
+    expect(first.headers.get("cache-control")).toBe("private, no-store");
+    expect(second.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it.each([
+    "//evil.example",
+    "/\\evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "/\r/evil.example",
+  ])("drops redirect target %j before creating the OAuth flow", async (target) => {
+    getSignInUrl.mockResolvedValueOnce("https://accounts.example.org/");
+    await GET(request(target));
+    expect(getSignInUrl).toHaveBeenCalledWith(undefined);
   });
 });
