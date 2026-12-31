@@ -95,9 +95,12 @@ describe("GET /auth/signin", () => {
     "/\t/evil.example",
     "/\n/evil.example",
     "/\r/evil.example",
-  ])("drops redirect target %j before creating the OAuth flow", async (target) => {
-    getSignInUrl.mockResolvedValueOnce("https://accounts.example.org/");
-    await GET(request(target));
-    expect(getSignInUrl).toHaveBeenCalledWith(undefined);
-  });
+  ])(
+    "drops redirect target %j before creating the OAuth flow",
+    async (target) => {
+      getSignInUrl.mockResolvedValueOnce("https://accounts.example.org/");
+      await GET(request(target));
+      expect(getSignInUrl).toHaveBeenCalledWith(undefined);
+    },
+  );
 });
