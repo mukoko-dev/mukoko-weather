@@ -38,8 +38,9 @@ const redeem = (body: unknown) =>
       body: typeof body === "string" ? body : JSON.stringify(body),
     }),
   );
-const codeOf = (res: Response) =>
-  new URL(res.headers.get("location")!).searchParams.get("code");
+const sentBack = (res: Response) =>
+  new URL(res.headers.get("location")!).searchParams;
+const codeOf = (res: Response) => sentBack(res).get("code");
 
 beforeEach(() => {
   vi.stubEnv("WORKOS_COOKIE_PASSWORD", KEY);
@@ -77,6 +78,13 @@ describe("/auth/account", () => {
     expect(codeOf(await ask())).toBeNull();
     vi.stubEnv("WORKOS_COOKIE_PASSWORD", "");
     expect(codeOf(await ask())).toBeNull();
+  });
+
+  it("says which app answers, with a code or without, as the account site lists it", async () => {
+    const listed = ["https://weather.mukoko.com"];
+    expect(sentBack(await ask()).getAll("iss")).toEqual(listed);
+    withAuth.mockResolvedValueOnce({ user: null });
+    expect(sentBack(await ask()).getAll("iss")).toEqual(listed);
   });
 
   it("sends nobody to a site that is not ours", async () => {
