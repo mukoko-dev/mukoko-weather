@@ -27,11 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await getTagBySlug(tag).catch(() => null);
 
   if (!meta) {
-    return { title: "Not Found | mukoko weather" };
+    return { title: "Not Found" };
   }
 
   return {
-    title: `${meta.label} Weather Locations | mukoko weather`,
+    title: `${meta.label} Weather Locations`,
     description: meta.description,
     alternates: {
       canonical: `${SITE_URL}/explore/${tag}`,

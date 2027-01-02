@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = country?.name ?? code.toUpperCase();
   const flag = getFlagEmoji(code.toUpperCase());
   return {
-    title: `${flag} ${name} Weather | mukoko weather`,
+    title: `${flag} ${name} Weather`,
     description: `Browse weather forecasts across provinces and cities in ${name}.`,
     alternates: {
       canonical: `${SITE_URL}/explore/country/${code.toLowerCase()}`,

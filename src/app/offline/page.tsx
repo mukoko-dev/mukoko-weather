@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { OfflineShell } from "./OfflineShell";
 
 export const metadata: Metadata = {
-  title: "Offline — mukoko weather",
+  title: "Offline",
   description:
     "You appear to be offline. Connect to the internet to get the latest weather data.",
   alternates: { canonical: "https://weather.mukoko.com/offline" },

@@ -56,7 +56,6 @@ export function DeviceSnapshot({
               fetchedAt={view.fetchedAt}
               freshness={view.freshness}
               weather={weather}
-              placeName={location.name}
             />
           </div>
           {frostAlert && <FrostAlertBanner alert={frostAlert} />}

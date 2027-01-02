@@ -213,4 +213,11 @@ describe("AviationWeather — nearest-report wiring", () => {
     const effectIdx = renderBody.indexOf("useEffect(");
     expect(callbackIdx).toBeGreaterThan(effectIdx);
   });
+
+  it("sizes the METAR columns by their content, so a long category never covers the temperature", () => {
+    const table = src.slice(src.indexOf("<table"), src.indexOf("</table>"));
+    expect(table).not.toContain("table-fixed");
+    expect(table).not.toMatch(/\bw-\[\d+%\]/);
+    expect(table).not.toContain("truncate");
+  });
 });

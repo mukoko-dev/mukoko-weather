@@ -10,7 +10,7 @@ import { SITE_URL } from "@/lib/site";
 // A personal list (current location + saved places). Not a search landing
 // page, so it is kept out of the index; the canonical still names the URL.
 export const metadata: Metadata = {
-  title: "Weather | mukoko weather",
+  title: "Places",
   description:
     "Live weather for your current location and the places you have saved.",
   robots: { index: false, follow: false },

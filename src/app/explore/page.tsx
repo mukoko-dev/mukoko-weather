@@ -21,7 +21,7 @@ import { getTranslate } from "@/lib/language-server";
 // Location data changes rarely — this eliminates cold-start DB latency for visitors.
 export const revalidate = 3600;
 export const metadata: Metadata = {
-  title: "Explore Weather | mukoko weather",
+  title: "Explore Weather",
   description:
     "Browse weather locations worldwide by category, country, and province. Discover cities, farming regions, national parks, and more.",
   alternates: {

@@ -557,7 +557,6 @@ export function WeatherDashboard({
           fetchedAt={device.fetchedAt}
           freshness={device.freshness}
           weather={weather}
-          placeName={location.name}
           className=""
         />
       )}

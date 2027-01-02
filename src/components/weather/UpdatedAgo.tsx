@@ -14,14 +14,19 @@ interface Props {
   fetchedAt: number;
   freshness: Freshness;
   weather: WeatherData;
-  placeName: string;
+  /**
+   * The place to give the clock of ("15:01 in Singapore"). Left out where the
+   * hero on the same screen already says the place and its time: one page, one
+   * clock.
+   */
+  placeName?: string;
   /** The line's own spacing; the default leaves the gap the home page wants below it. */
   className?: string;
 }
 
 /**
  * The quiet line above a dashboard painted from the device: how old the data
- * is and the place's own time. For data past the "current" window it says
+ * is and, where nothing else on the screen says it, the place's own time. For data past the "current" window it says
  * the conditions shown are this hour's forecast. Client-only by design — it
  * is only rendered for device payloads, which never exist during SSR.
  */
@@ -40,7 +45,7 @@ export function UpdatedAgo({
   }, []);
 
   const ago = updatedAgoLabel(fetchedAt, now);
-  const clock = placeClockLabel(weather, now);
+  const clock = placeName ? placeClockLabel(weather, now) : null;
   return (
     <p
       className={`dove flex flex-wrap items-center gap-1.5 ${className}`}

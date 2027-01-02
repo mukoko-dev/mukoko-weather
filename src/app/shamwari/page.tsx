@@ -7,7 +7,7 @@ import { isFeatureEnabled } from "@/lib/feature-flags";
 import { ShamwariPageClient } from "./ShamwariPageClient";
 
 export const metadata: Metadata = {
-  title: "Shamwari | mukoko weather",
+  title: "Shamwari",
   description:
     "Chat with Shamwari, your AI weather assistant. Get real-time weather insights, activity advice, and location comparisons across Africa.",
   alternates: {
