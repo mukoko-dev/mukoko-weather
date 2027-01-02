@@ -166,6 +166,7 @@ const ModelComparisonChart = lazy(() =>
 
 import { formatCoords } from "@/lib/utils";
 import { fetchActivities } from "@/lib/activities-client";
+import { seasonLabel } from "@/lib/season-names";
 import { useTranslate } from "@/components/i18n/LanguageProvider";
 
 interface WeatherDashboardProps {
@@ -890,7 +891,7 @@ export function WeatherDashboard({
                                       weather={weather}
                                       location={location}
                                       initialSummary={aiSummary}
-                                      season={`${season.localName} (${season.name})`}
+                                      season={seasonLabel(season)}
                                       user={user}
                                     />
                                   </Suspense>
