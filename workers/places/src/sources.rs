@@ -20,7 +20,7 @@ use worker::{Env, Headers, Method, Url};
 
 use crate::bridge::{self, Answer};
 
-const CACHE: &str = "CACHE";
+pub const CACHE: &str = "CACHE";
 const TIMEOUT: Duration = Duration::from_secs(5);
 /// The canonical-places lookup behind `/search` only enriches the answer, so
 /// it gets a short leash: a slow upstream must not slow every search.
@@ -314,9 +314,10 @@ async fn history_aliases(env: &Env, slug: &str, lat: f64, lon: f64) -> Result<Ve
 }
 
 /// Places whose name matches `q` from the Nyuchi Servers API's live search
-/// (`GET /v1/places/search`): Kweli places first, then OpenStreetMap
-/// candidates, which Fundi also queues for Kweli. `Err` when the API did not
-/// answer with a search.
+/// (`GET /v1/places/search`), Kweli's places. What somebody is typing says
+/// nothing of where, so this brings no OpenStreetMap candidates and imports
+/// nothing; the place they then open does (`weather_core::place_opened`). `Err`
+/// when the API did not answer with a search.
 async fn servers_search(env: &Env, q: &str, limit: usize) -> Result<Vec<LocationDoc>, ()> {
     let url = with_query(
         "https://api.nyuchiservers.com/v1/places/search",

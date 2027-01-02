@@ -23,8 +23,8 @@
 //! Nyuchi Servers API first when `PLACES_BACKEND=servers`), and geocoding from
 //! Open-Meteo and Nominatim (`weather_core::locations`).
 //! `geo?autoCreate=true` names the point and answers its `{name}--{geohash}`
-//! slug, which needs no record to resolve; it does not write a canonical place
-//! (the Nyuchi API has no endpoint for that yet). History is read from D1 `place_daily`, written by
+//! slug, which needs no record to resolve; it then tells Kweli of the place
+//! (`weather_core::place_opened`), which imports what it lacks there. History is read from D1 `place_daily`, written by
 //! `mukoko-weather-jobs`.
 
 mod bridge;
@@ -38,8 +38,9 @@ use serde_json::{json, Value};
 use weather_core::budget::Action;
 use weather_core::geo::valid_coordinates;
 use weather_core::locations::{self, LocationDoc, PlacesBackend, SlugBranch};
+use weather_core::place_opened::Opened;
 use weather_core::resolve::{self, Naming, PointAnswer, SpotKind};
-use weather_edge::{error, json, query_pairs};
+use weather_edge::{error, json, place_opened, query_pairs};
 use worker::{event, Context, Env, Method, Request, Response, Result};
 
 const GEOCODE_LIMITER: &str = "GEOCODE_LIMITER";
@@ -98,7 +99,7 @@ pub async fn fetch(mut req: Request, env: Env, ctx: Context) -> Result<Response>
         }
         "/locations" => locations_route(&env, &q).await,
         "/search" => search_route(&req, &env, &q).await,
-        "/geo" => geo_route(&req, &env, &q).await,
+        "/geo" => geo_route(&req, &env, &ctx, &q).await,
         "/history" => history_route(&req, &env, &ctx, &q).await,
         _ => error(404, "not_found", "No such route."),
     }
@@ -398,7 +399,7 @@ fn no_store(resp: Result<Response>, degraded: bool) -> Result<Response> {
     Ok(resp)
 }
 
-async fn geo_route(req: &Request, env: &Env, q: &Query) -> Result<Response> {
+async fn geo_route(req: &Request, env: &Env, ctx: &Context, q: &Query) -> Result<Response> {
     let (Some(lat), Some(lon)) = (q.num("lat"), q.num("lon")) else {
         return error(422, "invalid_request", "Give both `lat` and `lon`.");
     };
@@ -429,6 +430,16 @@ async fn geo_route(req: &Request, env: &Env, q: &Query) -> Result<Response> {
                 Err(()) => Naming::Skipped,
             }
         };
+        let opened = match &naming {
+            Naming::Named(place) => Opened::new(&place.name, lat, lon),
+            _ => None,
+        };
+        if let Some(opened) = opened {
+            let (env, caller) = (env.clone(), budget::Caller::from_request(req));
+            ctx.wait_until(async move {
+                place_opened::tell_kweli(&env, sources::CACHE, &caller, &opened).await;
+            });
+        }
         resolve::create_answer(lat, lon, &naming)
     } else {
         // A seed within 150 km wins without any lookup; only past that is the

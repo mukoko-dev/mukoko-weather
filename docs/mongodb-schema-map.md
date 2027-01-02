@@ -348,12 +348,15 @@ join, `upsert_placesgeo_city`, Overpass naming, Fundi seed queue, AI season
 enrichment, the place-knowledge build hook) were deleted with `api/py`. A
 `mukoko_user` placesGeo document is now only one that an earlier version wrote.
 
-What a visitor gets instead, with no write anywhere:
+What a visitor gets instead, with no write from this repo:
 
 - `GET https://weather-api.mukoko.com/v1/geo?lat=&lon=&autoCreate=true` (the
   places Worker) names the exact place with one cached, budgeted Nominatim
   lookup and answers its `{name}--{geohash}` spot slug. The spot renders from
   its slug alone (`src/lib/smart-slug.ts`), so no record has to exist first.
+- The place they open makes Kweli grow there: the Workers ask the Servers API's
+  live place search for it, and Fundi imports the surroundings when Kweli lacks
+  it (`workers/README.md`, "Opened places grow Kweli").
 - A place that should become a canonical, shareable record is contributed
   through the Nyuchi API: `POST https://api.nyuchi.com/v1/places`
   (`gateway/routers/places.py` `create_place` in `nyuchi/nyuchi-api`; a signed-in

@@ -32,9 +32,11 @@ use weather_core::breaker::{self, Breaker};
 use weather_core::budget::Action;
 use weather_core::cache::Slot;
 use weather_core::climate_normals as nm;
+use weather_core::place_opened::Opened;
 use weather_core::place_profile as pp;
 use weather_edge::{
-    config, error, get_with_timeout, json, log_throttled, now, now_ms, query_pairs, servers_api,
+    budget, config, error, get_with_timeout, json, log_throttled, now, now_ms, place_opened,
+    query_pairs, servers_api,
 };
 use weather_mongo::conn::FindOptions;
 use worker::wasm_bindgen::{JsCast, JsValue};
@@ -421,6 +423,15 @@ async fn resolve_place(
     Some(place)
 }
 
+/// The place a page was opened for: a spot by its own name and point (`place` is
+/// then the shipped place near it), any other by the place found.
+fn opened(slug: &str, place: &pp::PlaceIn) -> Option<Opened> {
+    match pp::from_slug(slug) {
+        pp::FromSlug::Spot { name, lat, lon } => Opened::new(&name?, lat, lon),
+        _ => Opened::new(place.name.as_deref()?, place.lat, place.lon),
+    }
+}
+
 // ---------------------------------------------------------------------------
 // The route
 // ---------------------------------------------------------------------------
@@ -463,6 +474,12 @@ pub async fn profile(req: &Request, env: &Env, ctx: &Context) -> Result<Response
     let Some(place) = resolve_place(env, slug, lat, lon, country.as_deref()).await else {
         return error(404, "not_found", "Location not found");
     };
+    if let Some(opened) = slug.and_then(|s| opened(s, &place)) {
+        let (env, caller) = (env.clone(), budget::Caller::from_request(req));
+        ctx.wait_until(async move {
+            place_opened::tell_kweli(&env, CACHE_BINDING, &caller, &opened).await;
+        });
+    }
 
     // What the caches hold, then what is missing.
     let nkey = normals_key(place.lat, place.lon);

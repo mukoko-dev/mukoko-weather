@@ -48,6 +48,7 @@ pub mod nea_current;
 pub mod normalize;
 pub mod normals;
 pub mod open_meteo;
+pub mod place_opened;
 pub mod place_profile;
 pub mod places;
 pub mod push;
