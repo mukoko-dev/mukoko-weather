@@ -46,6 +46,9 @@ pub enum Action {
     /// A place-profile request that needs an upstream (a 30-year archive
     /// request, SoilGrids): a cache hit is free.
     PlaceProfile,
+    /// Telling Kweli that a place was opened (`place_opened`): one search, and
+    /// maybe an import of its surroundings.
+    PlaceOpened,
     /// A community weather report submitted (a write to MongoDB).
     WeatherReport,
     /// A new device profile created without a caller-supplied id (unbounded
@@ -90,6 +93,7 @@ impl Action {
             Action::HistoryNasaPower => "history-nasa-power",
             Action::HistoryOpenMeteo => "history-open-meteo",
             Action::PlaceProfile => "place-profile",
+            Action::PlaceOpened => "place-opened",
             Action::WeatherReport => "weather-report",
             Action::DeviceCreate => "device-create",
             Action::AiSummary => "ai-summary",
@@ -158,6 +162,12 @@ impl Action {
             Action::PlaceProfile => Limits {
                 per_client: 120,
                 global: 600,
+            },
+            // A person opens a few new places an hour; the service-wide hour
+            // is half of what may wait for import at once (Fundi takes 200).
+            Action::PlaceOpened => Limits {
+                per_client: 20,
+                global: 100,
             },
             // As in the Python backend: 5 reports an hour per client. The
             // service-wide hour bounds a flood of fresh addresses writing to

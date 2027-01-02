@@ -9,6 +9,7 @@ pub mod budget;
 pub mod cors;
 pub mod feed_transport;
 pub mod open_meteo;
+pub mod place_opened;
 pub mod responses;
 pub mod servers_api;
 pub mod service;
