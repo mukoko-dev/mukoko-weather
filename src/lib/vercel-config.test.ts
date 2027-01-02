@@ -7,13 +7,14 @@ const vercel = JSON.parse(
 ) as { regions?: unknown };
 
 describe("vercel.json function region (issue 551)", () => {
-  // The app's on-demand pages run as Vercel functions, and the MongoDB Atlas
-  // cluster is in AWS af-south-1 (Cape Town). Without `regions`, the project's
-  // default region applies (Washington DC unless the project says otherwise),
-  // so a visitor in Zimbabwe reaches a function an ocean away from both of
-  // them. `cpt1` is Vercel's Cape Town region, in af-south-1 itself: the
-  // nearest to the visitors and to the database.
-  it("pins the functions to Cape Town, one region", () => {
-    expect(vercel.regions).toEqual(["cpt1"]);
+  // The app's on-demand pages run as Vercel functions and read MongoDB Atlas.
+  // Without `regions`, the project's default region applies (Washington DC
+  // unless the project says otherwise). The Atlas cluster moves from AWS
+  // af-south-1 (Cape Town) to eu-central-1 (Frankfurt) because Fly closes
+  // Johannesburg compute (nyuchi/data-infra#209), so the functions follow it to
+  // `fra1`, Vercel's Frankfurt region: one database round trip per read stays
+  // inside one region, which matters more than the visitor's first hop.
+  it("pins the functions to Frankfurt, next to the database, one region", () => {
+    expect(vercel.regions).toEqual(["fra1"]);
   });
 });
