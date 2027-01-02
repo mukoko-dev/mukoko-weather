@@ -1,7 +1,7 @@
 /**
  * Telling the Mukoko account site who is signed in here, so that somebody who
- * opens Security from this app does not sign in a second time. The same file is
- * in every Mukoko app; the other half is `handover.rs` in
+ * opens Security from this app does not sign in a second time. The same file,
+ * but for `APP_URL`, is in every Mukoko app; the other half is `handover.rs` in
  * mukoko-dev/nyuchi-identity.
  *
  * 1. The account site sends the browser to `/auth/account` with a `state` and a
@@ -25,6 +25,11 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
+/**
+ * This app's address, exactly as the account site's own list has it. Fixed, so
+ * that a preview or another address of this app answers the same.
+ */
+const APP_URL = "https://weather.mukoko.com";
 /** The account site, live and preview. A browser is sent back nowhere else. */
 const SITES = ["https://identity.mukoko.com", "https://id-worker.mukoko.com"];
 const CALLBACK = "/auth/callback/app";
@@ -78,10 +83,14 @@ export function readAsk(params: URLSearchParams): Ask | null {
   return good ? { site, state, challenge } : null;
 }
 
-/** Back to the account site: with a code, or without one when nobody is signed in. */
+/**
+ * Back to the account site, saying which app answers: with a code, or without
+ * one when nobody is signed in.
+ */
 export function backTo(ask: Ask, code: string | null): string {
   const url = new URL(CALLBACK, ask.site);
   url.searchParams.set("state", ask.state);
+  url.searchParams.set("iss", APP_URL);
   if (code) url.searchParams.set("code", code);
   return url.href;
 }
