@@ -13,7 +13,7 @@ import { getTranslate } from "@/lib/language-server";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
-  title: "Browse Weather by Country | mukoko weather",
+  title: "Browse Weather by Country",
   description:
     "Explore weather forecasts worldwide — browse by country and region.",
   alternates: {

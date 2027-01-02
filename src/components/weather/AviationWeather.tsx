@@ -501,22 +501,25 @@ export function AviationWeather({ slug, lat, lon }: Props) {
               ) : (
                 <>
                   {/* Compact sidebar table: four short columns that fit the
-                      card width without a sideways scroll; the full decode
+                      card width without a sideways scroll. The columns take
+                      their width from what is in them (not fixed shares), so
+                      a long category badge (MVFR, LIFR) never runs into the
+                      temperature beside it; only a long wind wraps. The full decode
                       (visibility, weather, clouds, pressure, raw) rides on each
                       row's title and lives on the /aviation planner. */}
                   <table
-                    className="w-full table-fixed border-collapse text-sm"
+                    className="w-full border-collapse text-sm"
                     aria-label={tr(`METAR observations for ${view.icao}`)}
                   >
                     <thead>
                       <tr className="bg-surface-base text-left text-text-secondary">
-                        <th className="w-[22%] px-1 py-1.5 font-semibold">
+                        <th className="px-1 py-1.5 font-semibold">
                           {tr("Time")}
                         </th>
-                        <th className="w-[20%] px-1 py-1.5 font-semibold">
+                        <th className="px-1 py-1.5 font-semibold">
                           {tr("Cat")}
                         </th>
-                        <th className="w-[28%] px-1 py-1.5 font-semibold">
+                        <th className="px-1 py-1.5 font-semibold">
                           <abbr title={tr("Temperature / dew point")}>
                             {tr("T / Dp")}
                           </abbr>
@@ -536,7 +539,7 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                           title={`${obs.time} · ${obs.raw}`}
                           className="border-t border-surface-dim"
                         >
-                          <td className="truncate px-1 py-1.5 tabular-nums text-text-secondary">
+                          <td className="px-1 py-1.5 whitespace-nowrap tabular-nums text-text-secondary">
                             {formatShortTime(obs.time)}
                           </td>
                           <td className="px-1 py-1.5">
@@ -549,7 +552,7 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                               {obs.flight_category}
                             </span>
                           </td>
-                          <td className="truncate px-1 py-1.5 tabular-nums text-text-primary">
+                          <td className="px-1 py-1.5 whitespace-nowrap tabular-nums text-text-primary">
                             {tr(
                               obs.temp !== null
                                 ? `${Math.round(obs.temp)}°`
@@ -562,7 +565,7 @@ export function AviationWeather({ slug, lat, lon }: Props) {
                                 : "—",
                             )}
                           </td>
-                          <td className="truncate px-1 py-1.5 tabular-nums text-text-primary">
+                          <td className="px-1 py-1.5 tabular-nums text-text-primary">
                             {tr(formatWind(obs))}
                           </td>
                         </tr>

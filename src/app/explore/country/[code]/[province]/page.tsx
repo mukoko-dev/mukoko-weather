@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const provinceName = province?.name ?? provinceSlug;
   const flag = getFlagEmoji(code.toUpperCase());
   return {
-    title: `${flag} ${provinceName}, ${countryName} Weather | mukoko weather`,
+    title: `${flag} ${provinceName}, ${countryName} Weather`,
     description: `Browse weather forecasts for locations in ${provinceName}, ${countryName}.`,
     alternates: {
       canonical: `${SITE_URL}/explore/country/${code.toLowerCase()}/${provinceSlug}`,

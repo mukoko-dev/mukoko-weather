@@ -6,7 +6,7 @@ import { AviationPlanner } from "./AviationPlanner";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Aviation Weather Briefing | mukoko weather",
+  title: "Aviation Weather Briefing",
   description:
     "Pre-flight weather briefing for pilots. METAR, TAF, flight conditions, and PDF trip plan generation for African and global airports.",
   alternates: { canonical: `${SITE_URL}/aviation` },

@@ -47,8 +47,14 @@ describe("device paint on the location loading boundary (issue #269)", () => {
     expect(snapshot).toContain("(saved on this device)");
     expect(snapshot).toContain('aria-labelledby="device-hourly-heading"');
   });
-  it("shows how old the data is and the place's own time", () => {
+  it("shows how old the data is, and leaves the place's time to the hero", () => {
+    const line = (source: string) =>
+      source.slice(source.indexOf("<UpdatedAgo")).split("/>")[0];
     expect(snapshot).toContain("<UpdatedAgo");
+    // One clock on a screen: the hero beside this line has it. The pages with
+    // no hero (forecast, atmosphere) name the place and get its clock here.
+    expect(line(snapshot)).not.toContain("placeName");
+    expect(line(dashboard)).not.toContain("placeName");
     expect(updatedAgo).toContain("placeClockLabel");
     expect(updatedAgo).toContain("Forecast for this hour");
     expect(updatedAgo).toContain('aria-hidden="true"');
